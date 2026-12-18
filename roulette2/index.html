@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Roulette</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #07090b;
+            --slate-bg: #111820;
+            --slate-card: #17212c;
+            --slate-border: rgba(255, 255, 255, 0.1);
+            --gold: #f5b82e;
+            --gold-bright: #ffe07d;
+            --red-num: #d91e36;
+            --black-num: #1a222d;
+            --green-zero: #16a34a;
+            --bet-green: #18793b;
+            --bet-green-hover: #1e9449;
+            --text-main: #ffffff;
+            --text-muted: #9fb0c2;
+            --danger: #e53935;
+            --win: #00e676;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: #040506;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .roulette-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0e141b 0%, #121a24 55%, #0c1218 100%);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 42px rgba(0, 0, 0, 0.92);
+        }
+
+        /* Top Mini App Bar */
+        .mini-top-bar {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 25;
+        }
+
+        .back-pill {
+            background: #1a1d20;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1d242b;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15191e;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast Alert */
+        .toast-banner {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+        }
+
+        .toast-banner.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-banner.hidden {
+            display: none;
+        }
+
+        /* Roulette Header Bar */
+        .game-header {
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #0d131a;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .game-title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .icon-ghost-btn {
+            background: transparent;
+            border: none;
+            color: #60a5fa;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .header-right-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #e2e8f0;
+        }
+
+        /* History Strip (2.00x / 0.00x) */
+        .history-strip {
+            padding: 8px 10px;
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .history-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hist-chip {
+            flex: 1 0 54px;
+            padding: 6px 4px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 800;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .hist-chip.hit {
+            background: #0e4a2d;
+            color: #4ade80;
+            border-color: #16a34a;
+        }
+
+        .hist-chip.miss {
+            background: #1b2430;
+            color: #94a3b8;
+        }
+
+        /* Wheel Stage */
+        .wheel-stage {
+            position: relative;
+            padding: 8px 12px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 256px;
+        }
+
+        .last-win-box {
+            position: absolute;
+            left: 12px;
+            top: 22px;
+            width: 54px;
+            height: 54px;
+            border-radius: 8px;
+            background: #232d3a;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--gold-bright);
+        }
+
+        .wheel-outer-ring {
+            width: 244px;
+            height: 244px;
+            border-radius: 50%;
+            background: #090c10;
+            border: 3px solid #263240;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 14px solid var(--gold);
+            z-index: 12;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+        }
+
+        .wheel-spinner {
+            width: 230px;
+            height: 230px;
+            border-radius: 50%;
+            position: relative;
+            will-change: transform;
+        }
+
+        .wheel-hub {
+            position: absolute;
+            width: 116px;
+            height: 116px;
+            border-radius: 50%;
+            background: #0d1218;
+            border: 2px solid #2b3847;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hub-bar-h {
+            width: 84px;
+            height: 9px;
+            background: linear-gradient(90deg, #b47b14, #ffd54f, #b47b14);
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+        }
+
+        .hub-bar-v {
+            position: absolute;
+            width: 9px;
+            height: 84px;
+            background: linear-gradient(180deg, #b47b14, #ffd54f, #b47b14);
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+        }
+
+        .hub-cap {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff59d, #f5b82e 65%, #9c6608);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Undo / Clear Controls */
+        .board-actions-bar {
+            padding: 4px 12px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .action-link-btn {
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Betting Grid */
+        .betting-table-wrap {
+            padding: 0 10px 8px;
+        }
+
+        .main-grid-row {
+            display: grid;
+            grid-template-columns: 32px 1fr 40px;
+            gap: 3px;
+        }
+
+        .zero-cell {
+            background: var(--green-zero);
+            border-radius: 6px 0 0 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 900;
+            color: #fff;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nums-1-36 {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: repeat(3, 34px);
+            gap: 3px;
+        }
+
+        .num-tile {
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #fff;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.1s ease;
+        }
+
+        .num-tile:active {
+            transform: scale(0.94);
+        }
+
+        .num-tile.red {
+            background: var(--red-num);
+        }
+
+        .num-tile.black {
+            background: var(--black-num);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .num-tile.winner-hit {
+            outline: 2px solid var(--gold-bright);
+            box-shadow: 0 0 10px rgba(255, 224, 125, 0.85);
+            z-index: 4;
+        }
+
+        .cols-2to1 {
+            display: grid;
+            grid-template-rows: repeat(3, 34px);
+            gap: 3px;
+        }
+
+        .col-2to1-btn {
+            background: #1c2632;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 3px;
+            color: #e2e8f0;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .dozens-row {
+            margin-top: 4px;
+            padding-left: 35px;
+            padding-right: 43px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+
+        .dozen-btn {
+            background: #1c2632;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            padding: 8px 4px;
+            color: #e2e8f0;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .even-money-row {
+            margin-top: 4px;
+            padding-left: 35px;
+            padding-right: 43px;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 4px;
+        }
+
+        .even-btn {
+            background: #1c2632;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            padding: 8px 2px;
+            color: #e2e8f0;
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .even-btn.sw-red {
+            background: var(--red-num);
+        }
+
+        .even-btn.sw-black {
+            background: var(--black-num);
+        }
+
+        .chip-marker {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #111;
+            border: 2px solid #fff;
+            font-size: 8px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Primary Green Bet CTA */
+        .bet-cta-wrap {
+            padding: 6px 12px 8px;
+        }
+
+        .main-bet-cta {
+            width: 100%;
+            padding: 13px;
+            border-radius: 8px;
+            border: none;
+            background: var(--bet-green);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(24, 121, 59, 0.35);
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+
+        .main-bet-cta:hover {
+            background: var(--bet-green-hover);
+        }
+
+        .main-bet-cta:active {
+            transform: scale(0.99);
+        }
+
+        /* Chip Value Selector Strip */
+        .chip-dock {
+            margin-top: auto;
+            padding: 4px 10px 14px;
+        }
+
+        .chip-val-caption {
+            font-size: 12px;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            padding-left: 4px;
+        }
+
+        .chip-carousel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .carousel-arrow {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .chip-coin {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 3px dashed #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 900;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .chip-coin.selected {
+            transform: translateY(-4px) scale(1.08);
+            box-shadow: 0 0 0 2.5px var(--gold-bright), 0 6px 14px rgba(0, 0, 0, 0.7);
+        }
+
+        .chip-4 { background: #16a34a; }
+        .chip-10 { background: #2563eb; }
+        .chip-20 { background: #9333ea; }
+        .chip-50 { background: #ea580c; }
+        .chip-100 { background: #db2777; }
+
+        /* Rules Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 150;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 365px;
+            background: #141d28;
+            border: 1.5px solid var(--gold);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="roulette-shell">
+        <!-- Top System Bar -->
+        <div class="mini-top-bar">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.00</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-banner hidden" id="toastBanner">
+            <span id="toastMessage">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Roulette Header -->
+        <div class="game-header">
+            <div class="game-title-group">
+                <i class="fa-solid fa-dharmachakra" style="color:#38bdf8;"></i>
+                <span>Roulette</span>
+                <button type="button" class="icon-ghost-btn" onclick="toggleSound()" title="Toggle Sound">
+                    <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+                </button>
+            </div>
+
+            <div class="header-right-group">
+                <span id="gameHeaderBal">0.00 ETB</span>
+                <button type="button" style="background:none;border:none;color:#e2e8f0;font-size:16px;cursor:pointer;" onclick="toggleRulesModal(true)" title="Rules">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- History Strip -->
+        <div class="history-strip" id="historyStrip">
+            <div class="hist-chip hit">2.00x</div>
+            <div class="hist-chip miss">0.00x</div>
+            <div class="hist-chip miss">0.00x</div>
+            <div class="hist-chip hit">2.00x</div>
+            <div class="hist-chip hit">2.00x</div>
+            <div class="hist-chip miss">0.00x</div>
+            <div class="hist-chip miss">0.00x</div>
+        </div>
+
+        <!-- Roulette Wheel Stage -->
+        <div class="wheel-stage">
+            <div class="last-win-box" id="lastWinBox" title="Last Payout">
+                <span style="font-size:9px;color:#94a3b8;">WIN</span>
+                <span id="lastWinVal">0.00</span>
+            </div>
+
+            <div class="wheel-outer-ring">
+                <div class="wheel-pointer"></div>
+                <div class="wheel-spinner" id="wheelSpinner">
+                    <svg id="rouletteSvg" width="230" height="230" viewBox="0 0 230 230"></svg>
+                </div>
+                <div class="wheel-hub">
+                    <div class="hub-bar-h"></div>
+                    <div class="hub-bar-v"></div>
+                    <div class="hub-cap"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Undo / Clear Controls -->
+        <div class="board-actions-bar">
+            <button type="button" class="action-link-btn" onclick="undoBet()">
+                <i class="fa-solid fa-rotate-left"></i> Undo
+            </button>
+
+            <button type="button" class="action-link-btn" onclick="clearBets()">
+                Clear <i class="fa-solid fa-rotate-right"></i>
+            </button>
+        </div>
+
+        <!-- Betting Table -->
+        <div class="betting-table-wrap">
+            <div class="main-grid-row">
+                <div class="zero-cell" id="bet-0" onclick="placeBet('0', '0')">0</div>
+
+                <div class="nums-1-36" id="numsGrid"></div>
+
+                <div class="cols-2to1">
+                    <button type="button" class="col-2to1-btn" id="bet-col3" onclick="placeBet('col3', 'Row 3 (2:1)')">2:1</button>
+                    <button type="button" class="col-2to1-btn" id="bet-col2" onclick="placeBet('col2', 'Row 2 (2:1)')">2:1</button>
+                    <button type="button" class="col-2to1-btn" id="bet-col1" onclick="placeBet('col1', 'Row 1 (2:1)')">2:1</button>
+                </div>
+            </div>
+
+            <div class="dozens-row">
+                <button type="button" class="dozen-btn" id="bet-d1" onclick="placeBet('d1', '1 to 12')">1 to 12</button>
+                <button type="button" class="dozen-btn" id="bet-d2" onclick="placeBet('d2', '13 to 24')">13 to 24</button>
+                <button type="button" class="dozen-btn" id="bet-d3" onclick="placeBet('d3', '25 to 36')">25 to 36</button>
+            </div>
+
+            <div class="even-money-row">
+                <button type="button" class="even-btn" id="bet-low" onclick="placeBet('low', '1 to 18')">1 to 18</button>
+                <button type="button" class="even-btn" id="bet-even" onclick="placeBet('even', 'Even')">Even</button>
+                <button type="button" class="even-btn sw-red" id="bet-red" onclick="placeBet('red', 'Red')"></button>
+                <button type="button" class="even-btn sw-black" id="bet-black" onclick="placeBet('black', 'Black')"></button>
+                <button type="button" class="even-btn" id="bet-odd" onclick="placeBet('odd', 'Odd')">Odd</button>
+                <button type="button" class="even-btn" id="bet-high" onclick="placeBet('high', '19 to 36')">19 to 36</button>
+            </div>
+        </div>
+
+        <!-- Primary Green Bet Button -->
+        <div class="bet-cta-wrap">
+            <button type="button" class="main-bet-cta" id="spinBetCta" onclick="spinWheel()">Bet</button>
+        </div>
+
+        <!-- Chip Value Selector -->
+        <div class="chip-dock">
+            <div class="chip-val-caption" id="chipValueLabel">Chip Value 4.00 ETB</div>
+            <div class="chip-carousel">
+                <button type="button" class="carousel-arrow" onclick="shiftChip(-1)">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+
+                <button type="button" class="chip-coin chip-4 selected" id="chipBtn-4" onclick="selectChipValue(4)">4</button>
+                <button type="button" class="chip-coin chip-10" id="chipBtn-10" onclick="selectChipValue(10)">10</button>
+                <button type="button" class="chip-coin chip-20" id="chipBtn-20" onclick="selectChipValue(20)">20</button>
+                <button type="button" class="chip-coin chip-50" id="chipBtn-50" onclick="selectChipValue(50)">50</button>
+                <button type="button" class="chip-coin chip-100" id="chipBtn-100" onclick="selectChipValue(100)">100</button>
+
+                <button type="button" class="carousel-arrow" onclick="shiftChip(1)">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal" onclick="if(event.target===this) toggleRulesModal(false)">
+        <div class="modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;color:var(--gold-bright);">Roulette • Payouts &amp; Rules</strong>
+                <button type="button" onclick="toggleRulesModal(false)" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:12px;color:var(--text-muted);line-height:1.45;">
+                • Straight Number (0–36): <b>36x</b><br>
+                • Dozens / Columns (2:1): <b>3x</b><br>
+                • Red / Black / Even / Odd / 1–18 / 19–36: <b>2x</b><br>
+                • When your balance is insufficient, <b>«Insufficient balance»</b> is displayed.
+            </p>
+            <button type="button" class="modal-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            <button type="button" class="modal-btn" style="background:#233142;color:#fff;" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const WHEEL_ORDER = [
+            0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
+            5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
+        ];
+
+        const RED_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+        const CHIP_VALUES = [4, 10, 20, 50, 100];
+
+        let selectedChip = 4;
+        let isSpinning = false;
+        let soundEnabled = true;
+        let currentAngle = 0;
+        let lastFrameTime = null;
+        let lastWinTotal = 0;
+        let toastTimeout = null;
+
+        // Continuous slow idle rotation speed (degrees per second)
+        const IDLE_DEG_PER_SEC = 18;
+
+        let betHistory = [];
+        let placedBets = {};
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function applyWheelAngle(deg) {
+            const spinner = document.getElementById("wheelSpinner");
+            if (spinner) {
+                spinner.style.transform = `rotate(${deg}deg)`;
+            }
+        }
+
+        function idleWheelLoop(timestamp) {
+            if (lastFrameTime === null) {
+                lastFrameTime = timestamp;
+            }
+            const dt = (timestamp - lastFrameTime) / 1000;
+            lastFrameTime = timestamp;
+
+            if (!isSpinning) {
+                currentAngle = (currentAngle + IDLE_DEG_PER_SEC * dt) % 360;
+                applyWheelAngle(currentAngle);
+            }
+
+            requestAnimationFrame(idleWheelLoop);
+        }
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncWalletUI();
+        }
+
+        function syncWalletUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("gameHeaderBal").textContent = `${bal.toFixed(2)} ETB`;
+            document.getElementById("lastWinVal").textContent = lastWinTotal.toFixed(2);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastBanner");
+            document.getElementById("toastMessage").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => el.classList.add("hidden"), 2800);
+        }
+
+        function hideToast() {
+            document.getElementById("toastBanner").classList.add("hidden");
+        }
+
+        function toggleRulesModal(open) {
+            document.getElementById("rulesModal").classList.toggle("open", open);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById("soundIcon").className = soundEnabled
+                ? "fa-solid fa-volume-high"
+                : "fa-solid fa-volume-xmark";
+        }
+
+        function selectChipValue(val) {
+            if (isSpinning) return;
+            selectedChip = val;
+            CHIP_VALUES.forEach(v => {
+                document.getElementById(`chipBtn-${v}`).classList.toggle("selected", v === val);
+            });
+            document.getElementById("chipValueLabel").textContent = `Chip Value ${val.toFixed(2)} ETB`;
+        }
+
+        function shiftChip(dir) {
+            const idx = CHIP_VALUES.indexOf(selectedChip);
+            const nextIdx = (idx + dir + CHIP_VALUES.length) % CHIP_VALUES.length;
+            selectChipValue(CHIP_VALUES[nextIdx]);
+        }
+
+        function buildWheelSvg() {
+            const svg = document.getElementById("rouletteSvg");
+            const cx = 115;
+            const cy = 115;
+            const rOuter = 112;
+            const rText = 95;
+            const rInner = 76;
+            const count = WHEEL_ORDER.length;
+            const sliceDeg = 360 / count;
+
+            let html = `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#141c24" stroke="#334155" stroke-width="2"/>`;
+
+            WHEEL_ORDER.forEach((num, idx) => {
+                const startAngle = (idx * sliceDeg - 90 - sliceDeg / 2) * (Math.PI / 180);
+                const endAngle = (idx * sliceDeg - 90 + sliceDeg / 2) * (Math.PI / 180);
+
+                const x1 = cx + rOuter * Math.cos(startAngle);
+                const y1 = cy + rOuter * Math.sin(startAngle);
+                const x2 = cx + rOuter * Math.cos(endAngle);
+                const y2 = cy + rOuter * Math.sin(endAngle);
+
+                const ix1 = cx + rInner * Math.cos(endAngle);
+                const iy1 = cy + rInner * Math.sin(endAngle);
+                const ix2 = cx + rInner * Math.cos(startAngle);
+                const iy2 = cy + rInner * Math.sin(startAngle);
+
+                const fill = num === 0
+                    ? "#16a34a"
+                    : (RED_NUMBERS.has(num) ? "#d91e36" : "#18202a");
+
+                const d = [
+                    `M ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+                    `A ${rOuter} ${rOuter} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+                    `L ${ix1.toFixed(2)} ${iy1.toFixed(2)}`,
+                    `A ${rInner} ${rInner} 0 0 0 ${ix2.toFixed(2)} ${iy2.toFixed(2)}`,
+                    "Z"
+                ].join(" ");
+
+                const midDeg = idx * sliceDeg;
+                const rad = (midDeg - 90) * (Math.PI / 180);
+                const tx = cx + rText * Math.cos(rad);
+                const ty = cy + rText * Math.sin(rad);
+
+                html += `<path d="${d}" fill="${fill}" stroke="#0b0f14" stroke-width="1"/>`;
+                html += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" dominant-baseline="central" transform="rotate(${midDeg} ${tx.toFixed(1)} ${ty.toFixed(1)})">${num}</text>`;
+            });
+
+            html += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#0c1117" stroke="#2c3a4a" stroke-width="2"/>`;
+            svg.innerHTML = html;
+        }
+
+        function buildNumberGrid() {
+            const grid = document.getElementById("numsGrid");
+            grid.innerHTML = "";
+            const rows = [3, 2, 1];
+
+            rows.forEach(rem => {
+                for (let col = 0; col < 12; col++) {
+                    const num = col * 3 + rem;
+                    const isRed = RED_NUMBERS.has(num);
+                    const tile = document.createElement("div");
+                    tile.className = `num-tile ${isRed ? "red" : "black"}`;
+                    tile.id = `bet-${num}`;
+                    tile.textContent = String(num);
+                    tile.onclick = () => placeBet(String(num), `Number ${num}`);
+                    grid.appendChild(tile);
+                }
+            });
+        }
+
+        function getTotalStake() {
+            return Object.values(placedBets).reduce((sum, v) => sum + Number(v || 0), 0);
+        }
+
+        function renderChipMarkers() {
+            document.querySelectorAll(".chip-marker").forEach(m => m.remove());
+
+            Object.entries(placedBets).forEach(([key, amt]) => {
+                if (amt > 0) {
+                    const el = document.getElementById(`bet-${key}`);
+                    if (el) {
+                        const badge = document.createElement("span");
+                        badge.className = "chip-marker";
+                        badge.textContent = amt >= 100 ? "100+" : String(amt);
+                        el.appendChild(badge);
+                    }
+                }
+            });
+
+            const total = getTotalStake();
+            document.getElementById("spinBetCta").textContent = total > 0
+                ? `Bet (${total.toFixed(2)} ETB)`
+                : "Bet";
+        }
+
+        function placeBet(key, label) {
+            if (isSpinning) return;
+            const bal = Number(appState.balance || 0);
+            const nextTotal = getTotalStake() + selectedChip;
+
+            if (bal < nextTotal) {
+                showToast("Insufficient balance");
+                return;
+            }
+
+            placedBets[key] = (placedBets[key] || 0) + selectedChip;
+            betHistory.push({ key, amount: selectedChip });
+            renderChipMarkers();
+        }
+
+        function undoBet() {
+            if (isSpinning || betHistory.length === 0) return;
+            const last = betHistory.pop();
+            placedBets[last.key] = Math.max(0, (placedBets[last.key] || 0) - last.amount);
+            if (placedBets[last.key] === 0) {
+                delete placedBets[last.key];
+            }
+            renderChipMarkers();
+        }
+
+        function clearBets() {
+            if (isSpinning) return;
+            placedBets = {};
+            betHistory = [];
+            document.querySelectorAll(".winner-hit").forEach(el => el.classList.remove("winner-hit"));
+            renderChipMarkers();
+        }
+
+        function pushHistoryChip(multVal) {
+            const strip = document.getElementById("historyStrip");
+            const chip = document.createElement("div");
+            const isHit = multVal > 0;
+            chip.className = `hist-chip ${isHit ? "hit" : "miss"}`;
+            chip.textContent = `${multVal.toFixed(2)}x`;
+            strip.prepend(chip);
+            if (strip.children.length > 9) {
+                strip.removeChild(strip.lastElementChild);
+            }
+        }
+
+        function evaluateWinnings(winningNum) {
+            const isRed = winningNum !== 0 && RED_NUMBERS.has(winningNum);
+            const isBlack = winningNum !== 0 && !RED_NUMBERS.has(winningNum);
+            const isEven = winningNum !== 0 && winningNum % 2 === 0;
+            const isOdd = winningNum !== 0 && winningNum % 2 === 1;
+
+            let totalPayout = 0;
+
+            Object.entries(placedBets).forEach(([key, stake]) => {
+                if (stake <= 0) return;
+                if (key === String(winningNum)) {
+                    totalPayout += stake * 36;
+                } else if (key === "red" && isRed) {
+                    totalPayout += stake * 2;
+                } else if (key === "black" && isBlack) {
+                    totalPayout += stake * 2;
+                } else if (key === "even" && isEven) {
+                    totalPayout += stake * 2;
+                } else if (key === "odd" && isOdd) {
+                    totalPayout += stake * 2;
+                } else if (key === "low" && winningNum >= 1 && winningNum <= 18) {
+                    totalPayout += stake * 2;
+                } else if (key === "high" && winningNum >= 19 && winningNum <= 36) {
+                    totalPayout += stake * 2;
+                } else if (key === "d1" && winningNum >= 1 && winningNum <= 12) {
+                    totalPayout += stake * 3;
+                } else if (key === "d2" && winningNum >= 13 && winningNum <= 24) {
+                    totalPayout += stake * 3;
+                } else if (key === "d3" && winningNum >= 25 && winningNum <= 36) {
+                    totalPayout += stake * 3;
+                } else if (key === "col1" && winningNum !== 0 && winningNum % 3 === 1) {
+                    totalPayout += stake * 3;
+                } else if (key === "col2" && winningNum !== 0 && winningNum % 3 === 2) {
+                    totalPayout += stake * 3;
+                } else if (key === "col3" && winningNum !== 0 && winningNum % 3 === 0) {
+                    totalPayout += stake * 3;
+                }
+            });
+
+            return totalPayout;
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+
+            let stake = getTotalStake();
+            const bal = Number(appState.balance || 0);
+
+            if (stake === 0) {
+                if (bal < selectedChip) {
+                    showToast("Insufficient balance");
+                    return;
+                }
+                const defaultKey = String(selectedChip <= 36 ? selectedChip : 17);
+                placedBets[defaultKey] = selectedChip;
+                betHistory.push({ key: defaultKey, amount: selectedChip });
+                renderChipMarkers();
+                stake = getTotalStake();
+            }
+
+            if (bal < stake) {
+                showToast("Insufficient balance");
+                return;
+            }
+
+            isSpinning = true;
+            document.querySelectorAll(".winner-hit").forEach(el => el.classList.remove("winner-hit"));
+
+            appState.balance = Number((bal - stake).toFixed(2));
+            lastWinTotal = 0;
+            saveState();
+
+            const pocketIdx = Math.floor(Math.random() * WHEEL_ORDER.length);
+            const winningNum = WHEEL_ORDER[pocketIdx];
+            const sliceDeg = 360 / WHEEL_ORDER.length;
+            const targetModAngle = ((-pocketIdx * sliceDeg) % 360 + 360) % 360;
+
+            const startAngle = currentAngle;
+            const startMod = ((startAngle % 360) + 360) % 360;
+            const delta = ((targetModAngle - startMod) % 360 + 360) % 360;
+            const totalSpinDeg = 360 * 6 + delta;
+            const durationMs = 2800;
+            const spinStartTime = performance.now();
+
+            function animateBetSpin(now) {
+                const elapsed = now - spinStartTime;
+                const progress = Math.min(1, elapsed / durationMs);
+                // Ease-out cubic deceleration
+                const eased = 1 - Math.pow(1 - progress, 3);
+
+                currentAngle = (startAngle + totalSpinDeg * eased) % 360;
+                applyWheelAngle(currentAngle);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateBetSpin);
+                } else {
+                    currentAngle = targetModAngle;
+                    applyWheelAngle(currentAngle);
+
+                    const payout = evaluateWinnings(winningNum);
+                    const multRatio = stake > 0 ? payout / stake : 0;
+                    pushHistoryChip(multRatio);
+
+                    const winEl = document.getElementById(`bet-${winningNum}`);
+                    if (winEl) winEl.classList.add("winner-hit");
+
+                    if (payout > 0) {
+                        const roundedWin = Number(payout.toFixed(2));
+                        lastWinTotal = roundedWin;
+                        appState.balance = Number((Number(appState.balance || 0) + roundedWin).toFixed(2));
+                        saveState();
+                        showToast(`Number ${winningNum} • Win +${roundedWin.toFixed(2)} ETB`, true);
+                    } else {
+                        syncWalletUI();
+                        showToast(`Number ${winningNum} • No win`);
+                    }
+
+                    // Resume continuous gentle rotation seamlessly
+                    lastFrameTime = performance.now();
+                    isSpinning = false;
+                }
+            }
+
+            requestAnimationFrame(animateBetSpin);
+        }
+
+        buildWheelSvg();
+        buildNumberGrid();
+        renderChipMarkers();
+        syncWalletUI();
+        requestAnimationFrame(idleWheelLoop);
+    </script>
+</body>
+</html>
