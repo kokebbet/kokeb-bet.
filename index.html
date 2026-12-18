@@ -77,14 +77,20 @@
         .sec-title-row { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 900; }
         .sec-sub { font-size: 11.5px; color: var(--text-soft); }
 
-        .winners-scroller { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+        /* Top Winners: very compact cards & thumbnails, normal readable text */
+        .winners-scroller { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
         .winners-scroller::-webkit-scrollbar { display: none; }
-        .winner-card { min-width: 156px; background: var(--bg-purple-card); border: 1px solid var(--border-purple); border-radius: 12px; padding: 8px; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
-        .winner-thumb { width: 100%; height: 82px; border-radius: 8px; overflow: hidden; background: #0d0814; }
+        .winner-card {
+            min-width: 96px; max-width: 102px;
+            background: var(--bg-purple-card); border: 1px solid var(--border-purple);
+            border-radius: 10px; padding: 6px; flex-shrink: 0;
+            display: flex; flex-direction: column; gap: 3px; cursor: pointer;
+        }
+        .winner-thumb { width: 100%; height: 46px; border-radius: 6px; overflow: hidden; background: #0d0814; }
         .winner-thumb img { width: 100%; height: 100%; object-fit: cover; }
-        .winner-game { font-size: 12px; font-weight: 900; }
-        .winner-payout { font-size: 12px; font-weight: 900; color: var(--purple-bright); }
-        .winner-id { font-size: 11px; color: var(--text-soft); }
+        .winner-game { font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .winner-payout { font-size: 12px; font-weight: 900; color: var(--purple-bright); white-space: nowrap; }
+        .winner-id { font-size: 11px; color: var(--text-soft); white-space: nowrap; }
 
         .pattern-rows { display: flex; flex-direction: column; gap: 8px; }
         .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -627,7 +633,7 @@
             });
             setInterval(() => {
                 if (wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 8) wrap.scrollTo({ left: 0, behavior: "smooth" });
-                else wrap.scrollBy({ left: 164, behavior: "smooth" });
+                else wrap.scrollBy({ left: 102, behavior: "smooth" });
             }, 1700);
         }
 
@@ -679,7 +685,6 @@
             renderPatternMoreGames();
         }
 
-        /* ጨዋታ ሲነካ ብቻ 3 ሰከንድ splash አድርጎ ፎልደሩ ካለ ብቻ ይክፈት፤ ካልተጫነ ወደ fishroad አይሂድ */
         async function launchGameWithSplash(folder, title) {
             if (!state.loggedIn || !state.phone) {
                 showToast("መጀመሪያ Register ወይም Login ያድርጉ", false);
