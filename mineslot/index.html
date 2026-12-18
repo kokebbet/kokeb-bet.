@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Mine Slot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --sky-top: #5b9be8;
+            --sky-bot: #a6d1f7;
+            --dirt-brown: #8b5a2b;
+            --dirt-dark: #633e1c;
+            --grass-top: #5cb838;
+            --gold: #f5b82e;
+            --spin-green: #22a34a;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: #050608;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .ms-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 52%, var(--grass-top) 52%, var(--grass-top) 56%, var(--dirt-brown) 56%, var(--dirt-dark) 100%);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini App Bar */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* Game Stage */
+        .mine-stage {
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 12px 6px;
+            overflow: hidden;
+        }
+
+        /* Pixel Clouds */
+        .pixel-cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 2px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* MINE SLOT Pixel Title */
+        .mine-logo {
+            align-self: flex-start;
+            font-size: 27px;
+            font-weight: 950;
+            line-height: 0.92;
+            color: #facc15;
+            -webkit-text-stroke: 2px #1e293b;
+            text-shadow: 0 3px 0 #1e293b;
+            letter-spacing: 0.6px;
+            z-index: 10;
+            margin-bottom: 4px;
+        }
+
+        /* 3x5 Slot Reel Frame */
+        .slot-frame-box {
+            width: 288px;
+            background: #9ca3af;
+            border: 3px solid #1f2937;
+            border-radius: 4px;
+            padding: 4px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 2px 0 #e5e7eb;
+            z-index: 12;
+        }
+
+        .slot-grid-3x5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 3px;
+            background: #4b5563;
+            padding: 3px;
+            border: 2px solid #374151;
+        }
+
+        .slot-cell {
+            height: 46px;
+            background: #d1d5db;
+            border: 1.5px solid #9ca3af;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-cell.spinning .slot-symbol-inner {
+            animation: reelShakeFast 0.11s infinite;
+        }
+
+        @keyframes reelShakeFast {
+            0% { transform: translateY(-4px); opacity: 0.7; }
+            100% { transform: translateY(4px); opacity: 1; }
+        }
+
+        .slot-symbol-inner {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .pick-num-tag {
+            position: absolute;
+            right: 2px;
+            bottom: 1px;
+            font-size: 10px;
+            font-weight: 950;
+            color: #111827;
+            background: rgba(255, 255, 255, 0.72);
+            padding: 0 2px;
+            border-radius: 2px;
+            line-height: 1.1;
+        }
+
+        .bonus-ribbon {
+            position: absolute;
+            bottom: 1px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #eab308;
+            color: #111827;
+            border: 1px solid #1e293b;
+            font-size: 7.5px;
+            font-weight: 950;
+            padding: 0 3px;
+            border-radius: 2px;
+            white-space: nowrap;
+        }
+
+        .tnt-box-badge {
+            width: 34px;
+            height: 24px;
+            background: #dc2626;
+            border: 2px solid #1f2937;
+            border-radius: 3px;
+            color: #ffffff;
+            font-size: 9.5px;
+            font-weight: 950;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 3px 0 #f87171;
+        }
+
+        /* Ore Layers & Chests Stack */
+        .ore-stack-wrap {
+            width: 278px;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            margin-top: 2px;
+        }
+
+        .ore-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            height: 26px;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .ore-row.cracked {
+            transform: scaleY(0.2);
+            opacity: 0.25;
+        }
+
+        .ore-block {
+            border: 1px solid rgba(15, 23, 42, 0.45);
+            position: relative;
+        }
+
+        .block-dirt-grass {
+            background: linear-gradient(180deg, #65c13e 0%, #65c13e 28%, #9a6234 28%, #7c4a22 100%);
+        }
+
+        .block-dirt {
+            background: linear-gradient(180deg, #9a6234, #7c4a22);
+        }
+
+        .block-stone {
+            background: linear-gradient(180deg, #9ca3af, #6b7280);
+        }
+
+        .block-red-ore {
+            background: #78716c;
+            box-shadow: inset 0 0 0 2px #57534e;
+        }
+
+        .block-red-ore::after {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            background: radial-gradient(circle at 30% 30%, #ef4444 35%, transparent 36%),
+                        radial-gradient(circle at 75% 65%, #dc2626 35%, transparent 36%);
+        }
+
+        .block-gold-ore {
+            background: linear-gradient(135deg, #fde047, #eab308 65%, #ca8a04);
+        }
+
+        .block-obsidian {
+            background: linear-gradient(180deg, #27272a, #18181b);
+        }
+
+        .block-diamond-ore {
+            background: linear-gradient(135deg, #67e8f9, #06b6d4 65%, #0e7490);
+        }
+
+        .chests-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2px;
+            margin-top: 3px;
+        }
+
+        .mini-chest {
+            height: 28px;
+            background: linear-gradient(180deg, #b4692b, #7c4214);
+            border: 2px solid #291506;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chest-lock {
+            width: 7px;
+            height: 8px;
+            background: #facc15;
+            border: 1px solid #1e293b;
+            border-radius: 1px;
+        }
+
+        /* BUY BONUS Button */
+        .buy-bonus-btn {
+            margin-top: 12px;
+            background: linear-gradient(180deg, #facc15, #eab308);
+            border: 2.5px solid #fef08a;
+            border-radius: 6px;
+            padding: 7px 18px;
+            color: #1e293b;
+            font-size: 13.5px;
+            font-weight: 950;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #854d0e, 0 8px 16px rgba(0, 0, 0, 0.45);
+            z-index: 15;
+        }
+
+        .buy-bonus-btn:active {
+            transform: translateY(2px);
+        }
+
+        .place-bet-caption {
+            margin-top: 12px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            color: #f8fafc;
+            text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+            z-index: 15;
+        }
+
+        /* Bottom Control Deck (Matches Screenshot) */
+        .bottom-mine-deck {
+            margin-top: auto;
+            padding: 8px 14px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 25;
+        }
+
+        .controls-circle-row {
+            display: grid;
+            grid-template-columns: 44px 44px 1fr 44px 44px;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .round-ctrl-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(20, 24, 30, 0.72);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .round-ctrl-btn.active-mode {
+            border-color: #4ade80;
+            color: #4ade80;
+        }
+
+        .center-spin-btn {
+            width: 82px;
+            height: 82px;
+            margin: 0 auto;
+            border-radius: 22px;
+            background: radial-gradient(circle at 35% 30%, #34d399, #16a34a 65%, #14532d);
+            border: 3px solid #86efac;
+            color: #ffffff;
+            font-size: 32px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+            transition: transform 0.12s ease;
+        }
+
+        .center-spin-btn:active {
+            transform: scale(0.94);
+        }
+
+        .center-spin-btn.spinning .spin-icon-rot {
+            animation: spin360 0.55s linear infinite;
+        }
+
+        @keyframes spin360 {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .bal-bet-footer {
+            display: grid;
+            grid-template-columns: 1fr 1px 1fr;
+            align-items: center;
+            text-align: center;
+            padding-top: 2px;
+        }
+
+        .footer-divider {
+            height: 26px;
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .foot-lbl {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #fef08a;
+            letter-spacing: 0.4px;
+        }
+
+        .foot-val {
+            font-size: 13px;
+            font-weight: 950;
+            color: #ffffff;
+            margin-top: 1px;
+        }
+
+        /* Rules Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 150;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: #1e293b;
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="ms-shell">
+        <!-- Top System Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.00</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Mine Slot Stage -->
+        <div class="mine-stage">
+            <!-- Pixel Clouds -->
+            <div class="pixel-cloud" style="width:68px;height:22px;left:12px;top:92px;"></div>
+            <div class="pixel-cloud" style="width:86px;height:26px;right:18px;top:76px;"></div>
+
+            <!-- MINE SLOT Title -->
+            <div class="mine-logo">
+                MINE<br>SLOT
+            </div>
+
+            <!-- 3x5 Slot Reel Matrix -->
+            <div class="slot-frame-box">
+                <div class="slot-grid-3x5" id="slotGrid3x5"></div>
+            </div>
+
+            <!-- Mining Ore Layers & Chests -->
+            <div class="ore-stack-wrap" id="oreStackWrap">
+                <div class="ore-row" id="oreRow-0">
+                    <div class="ore-block block-dirt-grass"></div>
+                    <div class="ore-block block-dirt-grass"></div>
+                    <div class="ore-block block-dirt-grass"></div>
+                    <div class="ore-block block-dirt-grass"></div>
+                    <div class="ore-block block-dirt-grass"></div>
+                </div>
+                <div class="ore-row" id="oreRow-1">
+                    <div class="ore-block block-dirt"></div>
+                    <div class="ore-block block-dirt"></div>
+                    <div class="ore-block block-dirt"></div>
+                    <div class="ore-block block-dirt"></div>
+                    <div class="ore-block block-dirt"></div>
+                </div>
+                <div class="ore-row" id="oreRow-2">
+                    <div class="ore-block block-stone"></div>
+                    <div class="ore-block block-stone"></div>
+                    <div class="ore-block block-stone"></div>
+                    <div class="ore-block block-stone"></div>
+                    <div class="ore-block block-stone"></div>
+                </div>
+                <div class="ore-row" id="oreRow-3">
+                    <div class="ore-block block-red-ore"></div>
+                    <div class="ore-block block-red-ore"></div>
+                    <div class="ore-block block-red-ore"></div>
+                    <div class="ore-block block-red-ore"></div>
+                    <div class="ore-block block-red-ore"></div>
+                </div>
+                <div class="ore-row" id="oreRow-4">
+                    <div class="ore-block block-gold-ore"></div>
+                    <div class="ore-block block-gold-ore"></div>
+                    <div class="ore-block block-gold-ore"></div>
+                    <div class="ore-block block-gold-ore"></div>
+                    <div class="ore-block block-gold-ore"></div>
+                </div>
+                <div class="ore-row" id="oreRow-5">
+                    <div class="ore-block block-obsidian"></div>
+                    <div class="ore-block block-diamond-ore"></div>
+                    <div class="ore-block block-obsidian"></div>
+                    <div class="ore-block block-diamond-ore"></div>
+                    <div class="ore-block block-obsidian"></div>
+                </div>
+                <div class="chests-row">
+                    <div class="mini-chest"><div class="chest-lock"></div></div>
+                    <div class="mini-chest"><div class="chest-lock"></div></div>
+                    <div class="mini-chest"><div class="chest-lock"></div></div>
+                    <div class="mini-chest"><div class="chest-lock"></div></div>
+                    <div class="mini-chest"><div class="chest-lock"></div></div>
+                </div>
+            </div>
+
+            <!-- BUY BONUS -->
+            <button type="button" class="buy-bonus-btn" onclick="triggerBuyBonus()">
+                <i class="fa-solid fa-basket-shopping"></i> BUY BONUS
+            </button>
+
+            <div class="place-bet-caption" id="statusCaption">PLACE YOUR BET</div>
+        </div>
+
+        <!-- Bottom Control Deck -->
+        <div class="bottom-mine-deck">
+            <div class="controls-circle-row">
+                <button type="button" class="round-ctrl-btn" onclick="toggleRulesModal(true)" title="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <button type="button" class="round-ctrl-btn" id="turboBtn" onclick="toggleTurbo()" title="Turbo">
+                    <i class="fa-solid fa-forward"></i>
+                </button>
+                <button type="button" class="center-spin-btn" id="centerSpinBtn" onclick="handleSpinClick()" title="Spin">
+                    <i class="fa-solid fa-rotate spin-icon-rot"></i>
+                </button>
+                <button type="button" class="round-ctrl-btn" onclick="cycleStake()" title="Change Bet">
+                    <i class="fa-solid fa-coins"></i>
+                </button>
+                <button type="button" class="round-ctrl-btn" id="autoBtn" onclick="toggleAutoSpin()" title="Auto Spin">
+                    <span style="font-size:13px;font-weight:950;">A</span>
+                </button>
+            </div>
+
+            <div class="bal-bet-footer">
+                <div>
+                    <div class="foot-lbl">BALANCE</div>
+                    <div class="foot-val" id="footerBalText">ETB 0</div>
+                </div>
+                <div class="footer-divider"></div>
+                <div>
+                    <div class="foot-lbl">BET</div>
+                    <div class="foot-val" id="footerBetText">ETB 50</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal" onclick="if(event.target===this) toggleRulesModal(false)">
+        <div class="modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;color:#fde047;">Mine Slot • Rules</strong>
+                <button type="button" onclick="toggleRulesModal(false)" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:12px;color:#e2e8f0;line-height:1.45;">
+                • Press the green <b>Spin</b> button to spin the 3×5 mine reel and mine through ore layers.<br>
+                • Pickaxes with numbers, <b>BONUS</b> eyes, and <b>TNT</b> award multipliers and payouts.<br>
+                • When your balance is insufficient, <b>«Insufficient balance»</b> is displayed.
+            </p>
+            <button type="button" class="modal-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            <button type="button" class="modal-btn" style="background:#334155;color:#fff;" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const STAKE_STEPS = [10, 20, 50, 100, 200, 500];
+        const SYMBOL_TYPES = [
+            { id: "pick2", kind: "pick", num: 2, mult: 1.4 },
+            { id: "pick3", kind: "pick", num: 3, mult: 2.0 },
+            { id: "pick1", kind: "pick", num: 1, mult: 1.1 },
+            { id: "pick5", kind: "pick", num: 5, mult: 3.5 },
+            { id: "bonus", kind: "bonus", mult: 4.5 },
+            { id: "tnt", kind: "tnt", mult: 2.8 },
+            { id: "map", kind: "map", mult: 1.6 },
+            { id: "empty", kind: "empty", mult: 0 }
+        ];
+
+        // Initial board layout matching the screenshot
+        const INITIAL_BOARD_IDS = [
+            "pick2", "pick3", "bonus", "tnt", "pick1",
+            "bonus", "pick2", "empty", "pick5", "map",
+            "empty", "pick1", "empty", "pick3", "tnt"
+        ];
+
+        let stakeIdx = 2; // Default ETB 50
+        let boardCells = [...INITIAL_BOARD_IDS];
+        let isSpinning = false;
+        let turboMode = false;
+        let autoSpin = false;
+        let autoTimer = null;
+        let toastTimer = null;
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function getSymbolHtml(symId) {
+            const sym = SYMBOL_TYPES.find(s => s.id === symId) || SYMBOL_TYPES[7];
+            if (sym.kind === "empty") return `<div class="slot-symbol-inner"></div>`;
+
+            if (sym.kind === "pick") {
+                return `
+                <div class="slot-symbol-inner">
+                    <svg width="34" height="34" viewBox="0 0 36 36">
+                        <line x1="8" y1="28" x2="26" y2="10" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M10 6 Q22 6 30 18 L25 22 Q19 13 8 11 Z" fill="#38bdf8" stroke="#1e293b" stroke-width="1.8"/>
+                    </svg>
+                    <span class="pick-num-tag">${sym.num}</span>
+                </div>`;
+            }
+
+            if (sym.kind === "bonus") {
+                return `
+                <div class="slot-symbol-inner">
+                    <svg width="32" height="32" viewBox="0 0 36 36">
+                        <circle cx="18" cy="16" r="11" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="18" cy="16" r="6" fill="#0f172a"/>
+                        <circle cx="20" cy="14" r="2.2" fill="#ffffff"/>
+                    </svg>
+                    <span class="bonus-ribbon">BONUS</span>
+                </div>`;
+            }
+
+            if (sym.kind === "tnt") {
+                return `
+                <div class="slot-symbol-inner">
+                    <div class="tnt-box-badge">TNT</div>
+                </div>`;
+            }
+
+            return `
+            <div class="slot-symbol-inner">
+                <svg width="30" height="30" viewBox="0 0 32 32">
+                    <rect x="5" y="6" width="22" height="20" rx="2" fill="#22c55e" stroke="#1e293b" stroke-width="2"/>
+                    <line x1="16" y1="6" x2="16" y2="26" stroke="#fef08a" stroke-width="2"/>
+                </svg>
+            </div>`;
+        }
+
+        function renderSlotGrid() {
+            const grid = document.getElementById("slotGrid3x5");
+            grid.innerHTML = "";
+            boardCells.forEach((symId, idx) => {
+                const cell = document.createElement("div");
+                cell.className = "slot-cell";
+                cell.id = `slotCell-${idx}`;
+                cell.innerHTML = getSymbolHtml(symId);
+                grid.appendChild(cell);
+            });
+        }
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            const stake = STAKE_STEPS[stakeIdx];
+
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("footerBalText").textContent = `ETB ${Math.floor(bal)}`;
+            document.getElementById("footerBetText").textContent = `ETB ${stake}`;
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            document.getElementById("turboBtn").classList.toggle("active-mode", turboMode);
+            document.getElementById("autoBtn").classList.toggle("active-mode", autoSpin);
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function toggleRulesModal(open) {
+            document.getElementById("rulesModal").classList.toggle("open", open);
+        }
+
+        function cycleStake() {
+            if (isSpinning) return;
+            stakeIdx = (stakeIdx + 1) % STAKE_STEPS.length;
+            syncUI();
+        }
+
+        function toggleTurbo() {
+            turboMode = !turboMode;
+            syncUI();
+        }
+
+        function toggleAutoSpin() {
+            autoSpin = !autoSpin;
+            syncUI();
+            if (autoSpin && !isSpinning) {
+                handleSpinClick();
+            } else if (!autoSpin) {
+                clearTimeout(autoTimer);
+            }
+        }
+
+        function triggerBuyBonus() {
+            if (isSpinning) return;
+            const bonusCost = STAKE_STEPS[stakeIdx] * 2;
+            const bal = Number(appState.balance || 0);
+            if (bal < bonusCost) {
+                showToast("Insufficient balance");
+                return;
+            }
+            runSpinRound(bonusCost, true);
+        }
+
+        function handleSpinClick() {
+            if (isSpinning) return;
+            const stake = STAKE_STEPS[stakeIdx];
+            const bal = Number(appState.balance || 0);
+            if (bal < stake) {
+                autoSpin = false;
+                showToast("Insufficient balance");
+                syncUI();
+                return;
+            }
+            runSpinRound(stake, false);
+        }
+
+        function crackOreRowsAnimation() {
+            for (let r = 0; r < 6; r++) {
+                const row = document.getElementById(`oreRow-${r}`);
+                if (!row) continue;
+                setTimeout(() => row.classList.add("cracked"), r * 65);
+                setTimeout(() => row.classList.remove("cracked"), r * 65 + 480);
+            }
+        }
+
+        function runSpinRound(cost, isBonusBuy) {
+            isSpinning = true;
+            appState.balance = Number((Number(appState.balance || 0) - cost).toFixed(2));
+            saveState();
+
+            document.getElementById("centerSpinBtn").classList.add("spinning");
+            document.getElementById("statusCaption").textContent = isBonusBuy ? "BONUS MINING..." : "MINING...";
+            crackOreRowsAnimation();
+
+            const cells = document.querySelectorAll(".slot-cell");
+            cells.forEach(c => c.classList.add("spinning"));
+
+            const shuffleInterval = setInterval(() => {
+                for (let i = 0; i < 15; i++) {
+                    const randSym = SYMBOL_TYPES[Math.floor(Math.random() * SYMBOL_TYPES.length)];
+                    const cell = document.getElementById(`slotCell-${i}`);
+                    if (cell) cell.innerHTML = getSymbolHtml(randSym.id);
+                }
+            }, 90);
+
+            const spinDuration = turboMode ? 550 : 1150;
+            setTimeout(() => {
+                clearInterval(shuffleInterval);
+
+                boardCells = [];
+                let totalMult = 0;
+                for (let i = 0; i < 15; i++) {
+                    const pick = isBonusBuy && i % 3 === 0
+                        ? SYMBOL_TYPES[4]
+                        : SYMBOL_TYPES[Math.floor(Math.random() * SYMBOL_TYPES.length)];
+                    boardCells.push(pick.id);
+                    totalMult += pick.mult;
+                }
+
+                renderSlotGrid();
+                document.getElementById("centerSpinBtn").classList.remove("spinning");
+                isSpinning = false;
+
+                const payout = totalMult >= 2.2 ? Number((cost * (totalMult * 0.25)).toFixed(2)) : 0;
+                if (payout > 0) {
+                    appState.balance = Number((Number(appState.balance || 0) + payout).toFixed(2));
+                    saveState();
+                    document.getElementById("statusCaption").textContent = `WON +${payout.toFixed(2)} ETB`;
+                    showToast(`Mined +${payout.toFixed(2)} ETB!`, true);
+                } else {
+                    document.getElementById("statusCaption").textContent = "PLACE YOUR BET";
+                }
+
+                if (autoSpin) {
+                    autoTimer = setTimeout(() => {
+                        if (autoSpin) handleSpinClick();
+                    }, turboMode ? 500 : 1000);
+                }
+            }, spinDuration);
+        }
+
+        renderSlotGrid();
+        syncUI();
+    </script>
+</body>
+</html>
+```[cite: 10]
+
+<FollowUp label="Would you like the ore rows to stay broken longer when TNT or Bonus symbols land?" query="Make the ore layers stay cracked longer when TNT or Bonus symbols land in Mine Slot."/>

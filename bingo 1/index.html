@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Keno 20-Ball Draw</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #050608;
+            --board-dark: #171c21;
+            --cell-bg: #2a3139;
+            --cell-hover: #363f49;
+            --cell-selected: #f59e0b;
+            --ball-drawn: #38bdf8;
+            --ball-matched: #22c55e;
+            --green-banner: #25583c;
+            --green-bet: #36b368;
+            --gold: #f5b82e;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .kn-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--board-dark);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top System Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* Game Subheader (Menu + ID & Balance) */
+        .kn-subbar {
+            background: #181d22;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .id-bal-stack {
+            text-align: right;
+            line-height: 1.25;
+        }
+
+        .id-line {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #9ca3af;
+            letter-spacing: 0.4px;
+        }
+
+        .bal-line {
+            font-size: 13px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        /* Timer & 20-Ball Draw Banner */
+        .draw-top-panel {
+            background: #20272e;
+            padding: 10px 12px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .timer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .picked-count-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #e5e7eb;
+        }
+
+        .flip-clock-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .flip-digit-box {
+            background: #333c47;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #f3f4f6;
+            position: relative;
+            box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .flip-digit-box::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 1px;
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        .clock-colon {
+            font-size: 20px;
+            font-weight: 900;
+            color: #9ca3af;
+        }
+
+        .sound-circle-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #2b333c;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #cbd5e1;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 20 Drawn Balls Strip (Visible during/after draw) */
+        .drawn-balls-box {
+            background: #252d36;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: none;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .drawn-balls-box.active {
+            display: flex;
+        }
+
+        .drawn-counter-hdr {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: #e2e8f0;
+        }
+
+        .balls-two-rows {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+        }
+
+        .draw-ball {
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            background: #3a4450;
+            border: 1.5px solid #64748b;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: ballPopIn 0.22s ease;
+        }
+
+        .draw-ball.hit {
+            background: #16a34a;
+            border-color: #86efac;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+        }
+
+        @keyframes ballPopIn {
+            0% { transform: scale(0.3); opacity: 0.2; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .place-bet-banner {
+            background: var(--green-banner);
+            color: #d1fae5;
+            text-align: center;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* 1..80 Number Grid + Right Side Controls */
+        .grid-and-tools {
+            display: grid;
+            grid-template-columns: 1fr 34px;
+            gap: 6px;
+            padding: 8px 10px;
+        }
+
+        .numbers-80-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 4px;
+        }
+
+        .num-tile {
+            aspect-ratio: 1 / 1.05;
+            background: var(--cell-bg);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 5px;
+            color: #e5e7eb;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease, background 0.12s ease;
+        }
+
+        .num-tile.picked {
+            background: #d97706;
+            border-color: #fde047;
+            color: #ffffff;
+        }
+
+        .num-tile.drawn-ball {
+            background: #0284c7;
+            border-color: #7dd3fc;
+            color: #ffffff;
+        }
+
+        .num-tile.matched-win {
+            background: #16a34a;
+            border-color: #86efac;
+            color: #ffffff;
+            transform: scale(1.06);
+        }
+
+        .right-tool-rail {
+            background: #232930;
+            border-radius: 6px;
+            padding: 6px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #9ca3af;
+        }
+
+        .rail-icon-btn {
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Stake Stepper & BET Button */
+        .stake-deck {
+            padding: 4px 10px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stake-top-row {
+            display: grid;
+            grid-template-columns: 1fr 94px;
+            gap: 8px;
+        }
+
+        .stepper-pill {
+            background: #252c34;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 7px;
+            height: 38px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .step-btn {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+
+        .stake-num {
+            font-size: 14px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .x2-btn {
+            background: #252c34;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 7px;
+            height: 38px;
+            color: #9ca3af;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .main-bet-btn {
+            background: var(--green-bet);
+            border: none;
+            border-radius: 7px;
+            height: 44px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(54, 179, 104, 0.35);
+        }
+
+        .main-bet-btn.placed {
+            background: #15803d;
+        }
+
+        /* Bottom Tabs (Live, Current Bets, History, Results, Statistics, Leaders) */
+        .bottom-tabs-bar {
+            margin-top: auto;
+            background: #181d22;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 10px 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+        }
+
+        .tab-chip-btn {
+            background: none;
+            border: none;
+            border-radius: 6px;
+            padding: 7px 10px;
+            color: #9ca3af;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .tab-chip-btn.active {
+            background: #2f7a4d;
+            color: #ffffff;
+        }
+
+        .tab-info-panel {
+            padding: 12px;
+            font-size: 12px;
+            color: #cbd5e1;
+            display: none;
+        }
+
+        .tab-info-panel.open {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="kn-shell">
+        <!-- Top Mini App Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.00</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- ID & Balance Subbar -->
+        <div class="kn-subbar">
+            <button type="button" onclick="showTabContent('results')" style="background:none;border:none;color:#cbd5e1;font-size:16px;cursor:pointer;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="id-bal-stack">
+                <div class="id-line">ID : 163742</div>
+                <div class="bal-line" id="subbarBal">0.00 ETB</div>
+            </div>
+        </div>
+
+        <!-- 60s Countdown & 20-Ball Draw Area -->
+        <div class="draw-top-panel">
+            <div class="timer-row">
+                <div class="picked-count-badge">
+                    <i class="fa-regular fa-note-sticky" style="color:#9ca3af;"></i>
+                    <span id="selectedNumbersCount">0</span>
+                </div>
+
+                <div class="flip-clock-wrap">
+                    <div class="flip-digit-box">00</div>
+                    <span class="clock-colon">:</span>
+                    <div class="flip-digit-box" id="clockSecondsBox">60</div>
+                </div>
+
+                <button type="button" class="sound-circle-btn" id="soundToggleBtn" onclick="toggleSound()">
+                    <i class="fa-solid fa-volume-xmark" id="soundIcon"></i>
+                </button>
+            </div>
+
+            <!-- 20 Drawn Balls Container -->
+            <div class="drawn-balls-box" id="drawnBallsBox">
+                <div class="drawn-counter-hdr" id="drawnCountHdr">0 / 20</div>
+                <div class="balls-two-rows" id="ballsRowTop"></div>
+                <div class="balls-two-rows" id="ballsRowBot"></div>
+            </div>
+
+            <div class="place-bet-banner" id="roundStatusBanner">
+                Place Your Bet • 60s Countdown
+            </div>
+        </div>
+
+        <!-- 1..80 Numbers Grid + Side Tools -->
+        <div class="grid-and-tools" id="mainGridSection">
+            <div class="numbers-80-grid" id="numbers80Grid"></div>
+            <div class="right-tool-rail">
+                <span>10</span>
+                <span>9</span>
+                <span>8</span>
+                <span>7</span>
+                <span>6</span>
+                <span>5</span>
+                <span>4</span>
+                <span>3</span>
+                <button type="button" class="rail-icon-btn" onclick="pickRandomTen()" title="Random 10">
+                    <i class="fa-solid fa-shuffle"></i>
+                </button>
+                <button type="button" class="rail-icon-btn" onclick="clearPickedNumbers()" title="Clear">
+                    <i class="fa-regular fa-trash-can"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bet Controls -->
+        <div class="stake-deck" id="stakeControlsSection">
+            <div class="stake-top-row">
+                <div class="stepper-pill">
+                    <button type="button" class="step-btn" onclick="changeStake(-5)">−</button>
+                    <span class="stake-num" id="stakeAmountText">20</span>
+                    <button type="button" class="step-btn" onclick="changeStake(5)">+</button>
+                </div>
+                <button type="button" class="x2-btn" onclick="doubleStake()">x2</button>
+            </div>
+
+            <button type="button" class="main-bet-btn" id="placeBetBtn" onclick="placeKenoBet()">
+                BET
+            </button>
+        </div>
+
+        <!-- Secondary Tab Drawer (History / Results / Statistics / Leaders / Current Bets) -->
+        <div class="tab-info-panel" id="tabInfoPanel"></div>
+
+        <!-- Bottom Navigation Tabs -->
+        <div class="bottom-tabs-bar">
+            <button type="button" class="tab-chip-btn active" data-tab="live" onclick="switchTab('live')">Live</button>
+            <button type="button" class="tab-chip-btn" data-tab="current" onclick="switchTab('current')">Current Bets</button>
+            <button type="button" class="tab-chip-btn" data-tab="history" onclick="switchTab('history')">History</button>
+            <button type="button" class="tab-chip-btn" data-tab="results" onclick="switchTab('results')">Results</button>
+            <button type="button" class="tab-chip-btn" data-tab="stats" onclick="switchTab('stats')">Statistics</button>
+            <button type="button" class="tab-chip-btn" data-tab="leaders" onclick="switchTab('leaders')">Leaders</button>
+        </div>
+    </div>
+
+    <script>
+        const ROUND_SECONDS = 60;
+        const TOTAL_BALLS_TO_DRAW = 20;
+        const MAX_PICKS = 10;
+
+        let secondsLeft = ROUND_SECONDS;
+        let phase = "BETTING"; // "BETTING" | "DRAWING" | "SUMMARY"
+        let selectedNums = new Set();
+        let drawnBalls = [];
+        let stakeAmount = 20;
+        let currentRoundBet = null;
+        let roundHistory = [];
+        let muted = true;
+        let toastTimer = null;
+        let activeTab = "live";
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncBalances();
+        }
+
+        function syncBalances() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("subbarBal").textContent = `${bal.toFixed(2)} ETB`;
+            document.getElementById("selectedNumbersCount").textContent = String(selectedNums.size);
+            document.getElementById("stakeAmountText").textContent = String(stakeAmount);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            const betBtn = document.getElementById("placeBetBtn");
+            if (currentRoundBet) {
+                betBtn.textContent = `BET PLACED (${currentRoundBet.stake} ETB)`;
+                betBtn.classList.add("placed");
+            } else {
+                betBtn.textContent = "BET";
+                betBtn.classList.remove("placed");
+            }
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function toggleSound() {
+            muted = !muted;
+            const icon = document.getElementById("soundIcon");
+            icon.className = muted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
+        }
+
+        function buildNumberGrid() {
+            const grid = document.getElementById("numbers80Grid");
+            grid.innerHTML = "";
+            for (let n = 1; n <= 80; n++) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "num-tile";
+                btn.id = `numTile-${n}`;
+                btn.textContent = String(n);
+                btn.onclick = () => toggleNumber(n);
+                grid.appendChild(btn);
+            }
+            refreshGridClasses();
+        }
+
+        function refreshGridClasses() {
+            const drawnSet = new Set(drawnBalls);
+            for (let n = 1; n <= 80; n++) {
+                const tile = document.getElementById(`numTile-${n}`);
+                if (!tile) continue;
+                tile.classList.remove("picked", "drawn-ball", "matched-win");
+
+                const isPicked = selectedNums.has(n);
+                const isDrawn = drawnSet.has(n);
+
+                if (isPicked && isDrawn) {
+                    tile.classList.add("matched-win");
+                } else if (isDrawn) {
+                    tile.classList.add("drawn-ball");
+                } else if (isPicked) {
+                    tile.classList.add("picked");
+                }
+            }
+        }
+
+        function toggleNumber(n) {
+            if (phase !== "BETTING") return;
+            if (selectedNums.has(n)) {
+                selectedNums.delete(n);
+            } else {
+                if (selectedNums.size >= MAX_PICKS) {
+                    showToast(`Maximum ${MAX_PICKS} numbers allowed`);
+                    return;
+                }
+                selectedNums.add(n);
+            }
+            syncBalances();
+            refreshGridClasses();
+        }
+
+        function pickRandomTen() {
+            if (phase !== "BETTING") return;
+            selectedNums.clear();
+            while (selectedNums.size < MAX_PICKS) {
+                const rnd = Math.floor(Math.random() * 80) + 1;
+                selectedNums.add(rnd);
+            }
+            syncBalances();
+            refreshGridClasses();
+        }
+
+        function clearPickedNumbers() {
+            if (phase !== "BETTING") return;
+            selectedNums.clear();
+            syncBalances();
+            refreshGridClasses();
+        }
+
+        function changeStake(delta) {
+            if (phase !== "BETTING" || currentRoundBet) return;
+            stakeAmount = Math.max(5, Math.min(500, stakeAmount + delta));
+            syncBalances();
+        }
+
+        function doubleStake() {
+            if (phase !== "BETTING" || currentRoundBet) return;
+            stakeAmount = Math.min(500, stakeAmount * 2);
+            syncBalances();
+        }
+
+        function placeKenoBet() {
+            if (phase !== "BETTING") {
+                showToast("Wait for the next betting countdown");
+                return;
+            }
+            if (currentRoundBet) {
+                showToast("Bet already placed for this round", true);
+                return;
+            }
+            if (selectedNums.size === 0) {
+                showToast("Select at least 1 number first");
+                return;
+            }
+
+            const bal = Number(appState.balance || 0);
+            if (bal < stakeAmount) {
+                showToast("Insufficient balance");
+                return;
+            }
+
+            appState.balance = Number((bal - stakeAmount).toFixed(2));
+            currentRoundBet = {
+                stake: stakeAmount,
+                picks: Array.from(selectedNums)
+            };
+            saveState();
+            showToast(`Bet placed: ${stakeAmount} ETB on ${currentRoundBet.picks.length} numbers`, true);
+        }
+
+        function renderDrawnBallsStrip() {
+            const box = document.getElementById("drawnBallsBox");
+            const topRow = document.getElementById("ballsRowTop");
+            const botRow = document.getElementById("ballsRowBot");
+            const hdr = document.getElementById("drawnCountHdr");
+
+            if (drawnBalls.length === 0 && phase === "BETTING") {
+                box.classList.remove("active");
+                return;
+            }
+
+            box.classList.add("active");
+            hdr.textContent = `${drawnBalls.length} / ${TOTAL_BALLS_TO_DRAW}`;
+            topRow.innerHTML = "";
+            botRow.innerHTML = "";
+
+            drawnBalls.forEach((num, idx) => {
+                const ball = document.createElement("div");
+                ball.className = "draw-ball";
+                if (selectedNums.has(num)) {
+                    ball.classList.add("hit");
+                }
+                ball.textContent = String(num);
+                if (idx < 10) {
+                    topRow.appendChild(ball);
+                } else {
+                    botRow.appendChild(ball);
+                }
+            });
+        }
+
+        function generateTwentyUniqueBalls() {
+            const pool = [];
+            for (let i = 1; i <= 80; i++) pool.push(i);
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            return pool.slice(0, TOTAL_BALLS_TO_DRAW);
+        }
+
+        function settleRoundAndScheduleNext() {
+            let hits = 0;
+            if (currentRoundBet) {
+                const drawnSet = new Set(drawnBalls);
+                hits = currentRoundBet.picks.filter(n => drawnSet.has(n)).length;
+
+                const payoutTable = { 0: 0, 1: 0.5, 2: 1.5, 3: 3, 4: 8, 5: 20, 6: 50, 7: 120, 8: 250, 9: 500, 10: 1000 };
+                const mult = payoutTable[hits] || 0;
+                const winAmt = Number((currentRoundBet.stake * mult).toFixed(2));
+
+                if (winAmt > 0) {
+                    appState.balance = Number((Number(appState.balance || 0) + winAmt).toFixed(2));
+                    saveState();
+                    showToast(`Matched ${hits} balls! Won +${winAmt.toFixed(2)} ETB`, true);
+                } else {
+                    showToast(`Matched ${hits} of ${currentRoundBet.picks.length} numbers`);
+                }
+
+                roundHistory.unshift({
+                    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                    stake: currentRoundBet.stake,
+                    hits,
+                    win: winAmt,
+                    balls: [...drawnBalls]
+                });
+                if (roundHistory.length > 15) roundHistory.pop();
+            }
+
+            // Show 20/20 summary briefly, then start next 60s countdown
+            setTimeout(() => {
+                phase = "BETTING";
+                secondsLeft = ROUND_SECONDS;
+                drawnBalls = [];
+                currentRoundBet = null;
+                document.getElementById("clockSecondsBox").textContent = String(secondsLeft).padStart(2, "0");
+                document.getElementById("roundStatusBanner").textContent = "Place Your Bet • 60s Countdown";
+                renderDrawnBallsStrip();
+                refreshGridClasses();
+                syncBalances();
+            }, 4500);
+        }
+
+        function startTwentyBallDraw() {
+            phase = "DRAWING";
+            drawnBalls = [];
+            currentRoundBet ? null : null;
+            document.getElementById("roundStatusBanner").textContent = "Drawing 20 Balls...";
+            renderDrawnBallsStrip();
+
+            const sequence = generateTwentyUniqueBalls();
+            let index = 0;
+
+            const ballTimer = setInterval(() => {
+                drawnBalls.push(sequence[index]);
+                index += 1;
+                renderDrawnBallsStrip();
+                refreshGridClasses();
+
+                if (index >= TOTAL_BALLS_TO_DRAW) {
+                    clearInterval(ballTimer);
+                    phase = "SUMMARY";
+                    document.getElementById("roundStatusBanner").textContent = "Draw Complete (20/20) • Next 60s Round Soon";
+                    settleRoundAndScheduleNext();
+                }
+            }, 450);
+        }
+
+        function switchTab(tabName) {
+            activeTab = tabName;
+            document.querySelectorAll(".tab-chip-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.tab === tabName);
+            });
+
+            const panel = document.getElementById("tabInfoPanel");
+            const gridSec = document.getElementById("mainGridSection");
+            const stakeSec = document.getElementById("stakeControlsSection");
+
+            if (tabName === "live") {
+                panel.classList.remove("open");
+                gridSec.style.display = "grid";
+                stakeSec.style.display = "flex";
+                return;
+            }
+
+            gridSec.style.display = "none";
+            stakeSec.style.display = "none";
+            panel.classList.add("open");
+
+            if (tabName === "current") {
+                panel.innerHTML = currentRoundBet
+                    ? `<strong>Current Bet:</strong> ${currentRoundBet.stake} ETB on [${currentRoundBet.picks.join(", ")}]`
+                    : `<strong>No active bet</strong> for the current round.`;
+            } else if (tabName === "history") {
+                if (roundHistory.length === 0) {
+                    panel.innerHTML = `<strong>No history yet.</strong> Place a bet and watch the 20-ball draw.`;
+                } else {
+                    panel.innerHTML = roundHistory.map(r =>
+                        `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);">${r.time} • Stake: <b>${r.stake} ETB</b> • Hits: <b>${r.hits}</b> • Win: <b>${r.win.toFixed(2)} ETB</b></div>`
+                    ).join("");
+                }
+            } else if (tabName === "results") {
+                panel.innerHTML = drawnBalls.length
+                    ? `<strong>Latest Drawn Balls (${drawnBalls.length}/20):</strong><br>${drawnBalls.join(", ")}`
+                    : `<strong>Latest Drawn Balls:</strong> Waiting for 60s timer to finish.`;
+            } else if (tabName === "stats") {
+                panel.innerHTML = `<strong>Total Rounds Played:</strong> ${roundHistory.length}<br><strong>Draw Pool:</strong> 20 balls out of 1–80 every 60 seconds.`;
+            } else if (tabName === "leaders") {
+                panel.innerHTML = `<strong>Top Players:</strong><br>1. Selamawit • 420.00 ETB<br>2. Dawit • 285.00 ETB<br>3. Hana • 190.00 ETB`;
+            }
+        }
+
+        // 60-second countdown loop
+        setInterval(() => {
+            if (phase !== "BETTING") return;
+            secondsLeft -= 1;
+            if (secondsLeft < 0) secondsLeft = 0;
+            document.getElementById("clockSecondsBox").textContent = String(secondsLeft).padStart(2, "0");
+
+            if (secondsLeft === 0) {
+                startTwentyBallDraw();
+            }
+        }, 1000);
+
+        buildNumberGrid();
+        syncBalances();
+    </script>
+</body>
+</html>

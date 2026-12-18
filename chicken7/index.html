@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Ballonix</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #050608;
+            --sky-purple: #b794f4;
+            --sky-peach: #fbd38d;
+            --hill-green: #38a169;
+            --balloon-gold: #f59e0b;
+            --start-pink: #d9265a;
+            --cashout-green: #22c55e;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .blx-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: #141619;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* Ballonix Sky & Hills Stage */
+        .ballonix-sky-stage {
+            position: relative;
+            flex: 1;
+            min-height: 465px;
+            background: linear-gradient(180deg, #b89cf0 0%, #d8bdf7 45%, #f6d394 82%, #48a860 82%, #2f7d43 100%);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .distant-hills-sil {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 72px;
+            height: 75px;
+            background: radial-gradient(circle at 20% 80%, #52796f 32%, transparent 33%),
+                        radial-gradient(circle at 75% 85%, #354f52 38%, transparent 39%);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* BALLONIX Logo & Menu */
+        .blx-top-overlay {
+            position: relative;
+            padding: 10px 12px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 25;
+        }
+
+        .blx-logo-text {
+            font-size: 25px;
+            font-weight: 950;
+            letter-spacing: 0.8px;
+            color: #facc15;
+            -webkit-text-stroke: 1.5px #7c2d12;
+            text-shadow: 0 3px 0 #7c2d12;
+            transform: rotate(-4deg);
+        }
+
+        .blx-menu-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(30, 22, 16, 0.35);
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Coefficients Banner */
+        .coeff-banner-bar {
+            margin: 10px 14px 0;
+            background: rgba(245, 158, 11, 0.48);
+            border: 1px solid rgba(254, 240, 138, 0.55);
+            border-radius: 8px;
+            padding: 7px 10px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            color: #fffbeb;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+            z-index: 24;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .coeff-chip {
+            background: rgba(17, 24, 39, 0.55);
+            color: #fde047;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10.5px;
+        }
+
+        /* Live Multiplier Readout while Flying */
+        .live-mult-hud {
+            position: absolute;
+            top: 118px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 34px;
+            font-weight: 950;
+            color: #ffffff;
+            -webkit-text-stroke: 1.5px #7c2d12;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            z-index: 26;
+            display: none;
+        }
+
+        .live-mult-hud.visible {
+            display: block;
+        }
+
+        /* Hot Air Balloon + Chicken Assembly */
+        .balloon-flight-rig {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 34px;
+            width: 240px;
+            height: 325px;
+            z-index: 15;
+            will-change: bottom, transform;
+            pointer-events: none;
+        }
+
+        .flame-flicker {
+            transform-origin: center 175px;
+            animation: flamePulse 0.18s infinite alternate;
+        }
+
+        @keyframes flamePulse {
+            0% { transform: scale(0.92) translateY(2px); }
+            100% { transform: scale(1.1) translateY(-2px); }
+        }
+
+        /* Bottom Control Deck (Matches Screenshot) */
+        .blx-bottom-deck {
+            background: #15171a;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 35;
+        }
+
+        .win-status-bar {
+            background: #1e2126;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 8px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #d1d5db;
+        }
+
+        .etb-dot-badge {
+            background: #e5e7eb;
+            color: #111827;
+            font-size: 7.5px;
+            font-weight: 950;
+            padding: 2px 4px;
+            border-radius: 50%;
+            margin-left: 3px;
+        }
+
+        .main-controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 94px 1fr;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bet-stepper-card {
+            background: #1e2126;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 66px;
+        }
+
+        .bet-lbl {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #9ca3af;
+        }
+
+        .bet-num-row {
+            font-size: 15px;
+            font-weight: 950;
+            color: #ffffff;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .up-down-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .ud-btn {
+            width: 24px;
+            height: 22px;
+            border-radius: 5px;
+            background: #2b2f37;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .start-hold-circle-btn {
+            width: 88px;
+            height: 88px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 25%, #f43f5e, #be123c 75%);
+            border: 4px solid #23272e;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            box-shadow: 0 6px 18px rgba(217, 38, 90, 0.45);
+            transition: transform 0.1s ease;
+        }
+
+        .start-hold-circle-btn.cashout-active {
+            background: radial-gradient(circle at 35% 25%, #4ade80, #15803d 75%);
+            box-shadow: 0 6px 18px rgba(34, 197, 94, 0.5);
+        }
+
+        .start-hold-circle-btn:active {
+            transform: scale(0.95);
+        }
+
+        .auto-mode-card {
+            background: #1e2126;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #d1d5db;
+            font-size: 20px;
+        }
+
+        .auto-mode-card.active {
+            border-color: #facc15;
+            color: #facc15;
+        }
+
+        /* Rules Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 150;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: #1a1d22;
+            border: 1.5px solid var(--balloon-gold);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            background: var(--balloon-gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="blx-shell">
+        <!-- Top System Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.75</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Ballonix Sky & Hills Stage -->
+        <div class="ballonix-sky-stage">
+            <div class="distant-hills-sil"></div>
+
+            <div class="blx-top-overlay">
+                <div class="blx-logo-text">BALLONIX</div>
+                <button type="button" class="blx-menu-circle" onclick="toggleRulesModal(true)" title="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <div class="coeff-banner-bar" id="coeffBanner">
+                THE LATEST COEFFICIENTS WILL BE DISPLAYED HERE
+            </div>
+
+            <div class="live-mult-hud" id="liveMultHud">1.00x</div>
+
+            <!-- Hot Air Balloon + Chicken -->
+            <div class="balloon-flight-rig" id="balloonFlightRig">
+                <svg width="240" height="325" viewBox="0 0 240 325">
+                    <!-- Ropes to Basket -->
+                    <line x1="56" y1="128" x2="72" y2="235" stroke="#5c3317" stroke-width="4"/>
+                    <line x1="184" y1="128" x2="168" y2="235" stroke="#5c3317" stroke-width="4"/>
+                    <line x1="92" y1="145" x2="96" y2="235" stroke="#45240f" stroke-width="3"/>
+                    <line x1="148" y1="145" x2="144" y2="235" stroke="#45240f" stroke-width="3"/>
+
+                    <!-- Golden Hot Air Balloon Envelope -->
+                    <path d="M120 10 C55 10 24 66 56 132 L184 132 C216 66 185 10 120 10 Z" fill="url(#blxGoldGrad)" stroke="#92400e" stroke-width="3"/>
+                    <path d="M92 12 C74 52 74 96 86 132" fill="none" stroke="#fef08a" stroke-width="3" opacity="0.55"/>
+                    <path d="M148 12 C166 52 166 96 154 132" fill="none" stroke="#d97706" stroke-width="3" opacity="0.55"/>
+
+                    <!-- Balloon Neck Ring -->
+                    <rect x="78" y="130" width="84" height="16" rx="4" fill="#b45309" stroke="#451a03" stroke-width="2.5"/>
+
+                    <!-- Burner & Flame -->
+                    <rect x="96" y="164" width="48" height="12" rx="3" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+                    <g class="flame-flicker">
+                        <path d="M120 126 C104 144 102 160 120 166 C138 160 136 144 120 126 Z" fill="#f97316"/>
+                        <path d="M120 138 C111 149 112 160 120 164 C128 160 129 149 120 138 Z" fill="#fef08a"/>
+                    </g>
+
+                    <!-- Chicken inside Basket -->
+                    <g id="balloonChickenGroup">
+                        <ellipse cx="122" cy="222" rx="34" ry="26" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+                        <circle cx="124" cy="196" r="21" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+                        <!-- Red Comb -->
+                        <circle cx="116" cy="174" r="6" fill="#ef4444"/>
+                        <circle cx="125" cy="172" r="7" fill="#ef4444"/>
+                        <circle cx="134" cy="175" r="5.5" fill="#ef4444"/>
+                        <!-- Expressive Eyes & Beak -->
+                        <circle cx="117" cy="195" r="5" fill="#fef08a" stroke="#1e293b" stroke-width="1.8"/>
+                        <circle cx="118" cy="195" r="2" fill="#111827"/>
+                        <circle cx="133" cy="195" r="5" fill="#fef08a" stroke="#1e293b" stroke-width="1.8"/>
+                        <circle cx="134" cy="195" r="2" fill="#111827"/>
+                        <polygon points="122,200 132,200 127,208" fill="#f97316" stroke="#1e293b" stroke-width="1.8"/>
+                        <ellipse cx="127" cy="212" rx="4" ry="5" fill="#dc2626"/>
+                    </g>
+
+                    <!-- Woven Basket -->
+                    <path d="M64 232 L176 232 L166 286 L74 286 Z" fill="#854d0e" stroke="#422006" stroke-width="3"/>
+                    <line x1="68" y1="250" x2="172" y2="250" stroke="#a16207" stroke-width="2.5"/>
+                    <line x1="71" y1="268" x2="169" y2="268" stroke="#a16207" stroke-width="2.5"/>
+
+                    <!-- Red Chicken Pouches -->
+                    <circle cx="84" cy="264" r="18" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.2"/>
+                    <circle cx="84" cy="264" r="8" fill="#ffffff" opacity="0.85"/>
+                    <circle cx="164" cy="264" r="18" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.2"/>
+                    <circle cx="164" cy="264" r="8" fill="#ffffff" opacity="0.85"/>
+
+                    <defs>
+                        <linearGradient id="blxGoldGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fde047"/>
+                            <stop offset="55%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#d97706"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Bottom Control Deck -->
+        <div class="blx-bottom-deck">
+            <div class="win-status-bar">
+                <span>WIN</span>
+                <span>
+                    <span id="winAmountText">0</span>
+                    <span class="etb-dot-badge">ETB</span>
+                </span>
+            </div>
+
+            <div class="main-controls-grid">
+                <div class="bet-stepper-card">
+                    <div>
+                        <div class="bet-lbl">BET</div>
+                        <div class="bet-num-row">
+                            <span class="etb-dot-badge" style="margin-left:0;">ETB</span>
+                            <span id="betAmountText">50</span>
+                        </div>
+                    </div>
+                    <div class="up-down-btns">
+                        <button type="button" class="ud-btn" onclick="adjustBet(1)"><i class="fa-solid fa-chevron-up"></i></button>
+                        <button type="button" class="ud-btn" onclick="adjustBet(-1)"><i class="fa-solid fa-chevron-down"></i></button>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="start-hold-circle-btn"
+                    id="startHoldBtn"
+                    onpointerdown="handleStartPressDown()"
+                    onpointerup="handleStartReleaseUp()"
+                    onpointerleave="handleStartLeave()"
+                >
+                    <i class="fa-solid fa-fire" style="font-size:15px;"></i>
+                    <span id="btnMainLabel" style="font-size:13px;font-weight:950;letter-spacing:0.5px;">START</span>
+                    <span id="btnSubLabel" style="font-size:8px;font-weight:800;line-height:1.1;text-align:center;">PRESS AND<br>HOLD</span>
+                </button>
+
+                <div class="auto-mode-card" id="autoModeCard" onclick="toggleAutoFlight()" title="Auto Flight">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal" onclick="if(event.target===this) toggleRulesModal(false)">
+        <div class="modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;color:#fde047;">Ballonix • Rules</strong>
+                <button type="button" onclick="toggleRulesModal(false)" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:12px;color:#e2e8f0;line-height:1.45;">
+                • Press and hold <b>START</b> (or tap) to fly the balloon upward and grow the multiplier.<br>
+                • Release or tap <b>CASHOUT</b> before the balloon pops/falls to claim your win.<br>
+                • When your balance is insufficient, <b>«Insufficient balance»</b> is displayed.
+            </p>
+            <button type="button" class="modal-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            <button type="button" class="modal-btn" style="background:#2b2f37;color:#fff;" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const BET_STEPS = [10, 20, 50, 100, 200, 500];
+        const GROUND_BOTTOM_PX = 34;
+        const MAX_ALTITUDE_PX = 215;
+
+        let betIdx = 2; // Default ETB 50
+        let flightState = "IDLE"; // "IDLE" | "FLYING" | "FALLING"
+        let currentMult = 1.00;
+        let crashTargetMult = 2.50;
+        let activeStake = 0;
+        let lastWin = 0;
+        let altitudePx = GROUND_BOTTOM_PX;
+        let autoFlight = false;
+        let recentCoeffs = [];
+        let animLoopId = null;
+        let lastTs = null;
+        let toastTimer = null;
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0.75,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("winAmountText").textContent = String(Math.floor(lastWin));
+            document.getElementById("betAmountText").textContent = String(BET_STEPS[betIdx]);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            const btn = document.getElementById("startHoldBtn");
+            const mainLbl = document.getElementById("btnMainLabel");
+            const subLbl = document.getElementById("btnSubLabel");
+
+            if (flightState === "FLYING") {
+                btn.classList.add("cashout-active");
+                mainLbl.textContent = "CASHOUT";
+                subLbl.innerHTML = `${(activeStake * currentMult).toFixed(2)} ETB`;
+            } else {
+                btn.classList.remove("cashout-active");
+                mainLbl.textContent = "START";
+                subLbl.innerHTML = "PRESS AND<br>HOLD";
+            }
+
+            document.getElementById("autoModeCard").classList.toggle("active", autoFlight);
+
+            const banner = document.getElementById("coeffBanner");
+            if (recentCoeffs.length > 0) {
+                banner.innerHTML = recentCoeffs.slice(-6).map(c =>
+                    `<span class="coeff-chip">${c.toFixed(2)}x</span>`
+                ).join("");
+            } else {
+                banner.textContent = "THE LATEST COEFFICIENTS WILL BE DISPLAYED HERE";
+            }
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function toggleRulesModal(open) {
+            document.getElementById("rulesModal").classList.toggle("open", open);
+        }
+
+        function adjustBet(delta) {
+            if (flightState !== "IDLE") return;
+            betIdx = Math.max(0, Math.min(BET_STEPS.length - 1, betIdx + delta));
+            syncUI();
+        }
+
+        function toggleAutoFlight() {
+            autoFlight = !autoFlight;
+            syncUI();
+            if (autoFlight && flightState === "IDLE") {
+                launchBalloonFlight();
+            }
+        }
+
+        function applyBalloonTransform() {
+            const rig = document.getElementById("balloonFlightRig");
+            if (!rig) return;
+            rig.style.bottom = `${altitudePx}px`;
+            const tilt = flightState === "FALLING" ? -6 : Math.sin(currentMult * 3) * 2;
+            rig.style.transform = `translateX(-50%) rotate(${tilt}deg)`;
+        }
+
+        function launchBalloonFlight() {
+            if (flightState !== "IDLE") return;
+            const bal = Number(appState.balance || 0);
+            const stake = BET_STEPS[betIdx];
+
+            if (bal < stake) {
+                autoFlight = false;
+                showToast("Insufficient balance");
+                syncUI();
+                return;
+            }
+
+            appState.balance = Number((bal - stake).toFixed(2));
+            activeStake = stake;
+            currentMult = 1.00;
+            crashTargetMult = Number((1.35 + Math.random() * 4.2).toFixed(2));
+            flightState = "FLYING";
+            lastTs = null;
+            saveState();
+
+            const hud = document.getElementById("liveMultHud");
+            hud.textContent = "1.00x";
+            hud.classList.add("visible");
+
+            cancelAnimationFrame(animLoopId);
+            animLoopId = requestAnimationFrame(flightStepLoop);
+        }
+
+        function cashoutBalloonFlight() {
+            if (flightState !== "FLYING") return;
+            flightState = "FALLING";
+            const payout = Number((activeStake * currentMult).toFixed(2));
+            lastWin = payout;
+            appState.balance = Number((Number(appState.balance || 0) + payout).toFixed(2));
+            recentCoeffs.push(currentMult);
+            saveState();
+
+            document.getElementById("liveMultHud").classList.remove("visible");
+            showToast(`Cashed out at ${currentMult.toFixed(2)}x • +${payout.toFixed(2)} ETB`, true);
+        }
+
+        function triggerBalloonPopAndFall() {
+            flightState = "FALLING";
+            recentCoeffs.push(currentMult);
+            syncUI();
+            document.getElementById("liveMultHud").classList.remove("visible");
+            showToast(`Balloon popped at ${currentMult.toFixed(2)}x! Falling back...`);
+        }
+
+        function flightStepLoop(now) {
+            if (lastTs === null) lastTs = now;
+            const dt = Math.min(0.05, (now - lastTs) / 1000);
+            lastTs = now;
+
+            if (flightState === "FLYING") {
+                currentMult = Number((currentMult + dt * (0.45 + currentMult * 0.14)).toFixed(2));
+                altitudePx = Math.min(MAX_ALTITUDE_PX, altitudePx + dt * 95);
+
+                const hud = document.getElementById("liveMultHud");
+                hud.textContent = `${currentMult.toFixed(2)}x`;
+
+                if (autoFlight && currentMult >= 1.85) {
+                    cashoutBalloonFlight();
+                } else if (currentMult >= crashTargetMult) {
+                    triggerBalloonPopAndFall();
+                }
+
+                applyBalloonTransform();
+                animLoopId = requestAnimationFrame(flightStepLoop);
+            } else if (flightState === "FALLING") {
+                altitudePx -= dt * 260;
+                if (altitudePx <= GROUND_BOTTOM_PX) {
+                    altitudePx = GROUND_BOTTOM_PX;
+                    flightState = "IDLE";
+                    currentMult = 1.00;
+                    applyBalloonTransform();
+                    syncUI();
+
+                    if (autoFlight) {
+                        setTimeout(() => {
+                            if (autoFlight && flightState === "IDLE") launchBalloonFlight();
+                        }, 1100);
+                    }
+                    return;
+                }
+                applyBalloonTransform();
+                animLoopId = requestAnimationFrame(flightStepLoop);
+            }
+        }
+
+        function handleStartPressDown() {
+            if (flightState === "IDLE") {
+                launchBalloonFlight();
+            } else if (flightState === "FLYING") {
+                cashoutBalloonFlight();
+            }
+        }
+
+        function handleStartReleaseUp() {
+            // Optional release cashout when flying manually
+            if (flightState === "FLYING" && !autoFlight && currentMult > 1.05) {
+                cashoutBalloonFlight();
+            }
+        }
+
+        function handleStartLeave() {
+            // Keep smooth behavior on touch drag
+        }
+
+        applyBalloonTransform();
+        syncUI();
+    </script>
+</body>
+</html>

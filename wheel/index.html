@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wheel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #0c1420;
+            --bg-panel: #152030;
+            --bg-box: #1c2a3e;
+            --color-x2: #3f4b5e;
+            --color-x3: #f03a56;
+            --color-x5: #2979ff;
+            --color-x50: #4cd926;
+            --btn-green: #58b927;
+            --btn-green-bright: #66cc33;
+            --danger-red: #e53935;
+            --text-white: #ffffff;
+            --text-muted: #98aec9;
+            --border-soft: rgba(130, 180, 255, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: #060a11;
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .wheel-shell {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background: var(--bg-main);
+            padding: 9px 11px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Top Bar (No Deposit Button) */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            color: #ffffff;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .wheel-logo {
+            font-size: 19px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mini-color-wheel {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--color-x50) 0deg 60deg,
+                var(--color-x3) 60deg 180deg,
+                var(--color-x5) 180deg 270deg,
+                var(--color-x2) 270deg 360deg
+            );
+            display: inline-block;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .balance-pill {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            border-radius: 9px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .etb-tag {
+            background: #2b3c54;
+            color: #dce8f7;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1.5px 5px;
+            border-radius: 999px;
+        }
+
+        .menu-btn {
+            width: 32px;
+            height: 32px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Color History Bar */
+        .color-history-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: 2px 0;
+        }
+
+        .color-history-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hist-color-block {
+            width: 15px;
+            height: 20px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        /* Error / Result Toast */
+        .error-toast {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 396px;
+            background: var(--danger-red);
+            color: #ffffff;
+            padding: 12px 14px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 600;
+            box-shadow: 0 8px 22px rgba(229, 57, 53, 0.45);
+        }
+
+        .error-toast.hidden {
+            display: none;
+        }
+
+        .error-toast-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .error-toast-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        /* Wheel Stage */
+        .wheel-stage {
+            position: relative;
+            width: 266px;
+            height: 266px;
+            margin: 4px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .top-pointer {
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 11px solid transparent;
+            border-right: 11px solid transparent;
+            border-top: 18px solid #ffd54f;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+            z-index: 12;
+        }
+
+        #colorWheelCanvas {
+            width: 266px;
+            height: 266px;
+            border-radius: 50%;
+            box-shadow: 0 0 26px rgba(0, 0, 0, 0.65);
+        }
+
+        .bank-center-circle {
+            position: absolute;
+            width: 158px;
+            height: 158px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #182638 0%, #0d1520 100%);
+            border: 2px solid rgba(130, 180, 255, 0.16);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8px;
+            z-index: 6;
+        }
+
+        .bank-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #9cb0c9;
+            letter-spacing: 0.6px;
+        }
+
+        .bank-amount {
+            font-size: 20px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 2px;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .bank-amount.pulse {
+            transform: scale(1.07);
+            color: #69f0ae;
+        }
+
+        .timer-status-text {
+            font-size: 12px;
+            font-weight: 800;
+            color: #ffd54f;
+            margin-top: 4px;
+        }
+
+        .round-id-row {
+            font-size: 11.5px;
+            color: #8ea3bd;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* Controls Section */
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #b4c7de;
+            margin-bottom: 4px;
+        }
+
+        .bet-amount-row {
+            display: grid;
+            grid-template-columns: 60px 1fr 60px;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .side-btn {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            color: #c8daf0;
+            border-radius: 8px;
+            padding: 10px 0;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .bet-input-wrap {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 8px;
+        }
+
+        .bet-input-wrap input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 800;
+            outline: none;
+        }
+
+        .preset-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .preset-btn {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 9px 6px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .preset-btn.active {
+            border-color: #66cc33;
+            background: rgba(88, 185, 39, 0.18);
+        }
+
+        /* Bet on Color Buttons */
+        .color-choices-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .color-choice-btn {
+            background: var(--bg-panel);
+            border: 2px solid transparent;
+            border-radius: 9px;
+            padding: 10px 4px;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.15s ease;
+        }
+
+        .color-choice-btn[data-mult="2"] {
+            border-color: rgba(120, 144, 178, 0.45);
+        }
+        .color-choice-btn[data-mult="3"] {
+            border-color: rgba(240, 58, 86, 0.65);
+        }
+        .color-choice-btn[data-mult="5"] {
+            border-color: rgba(41, 121, 255, 0.7);
+        }
+        .color-choice-btn[data-mult="50"] {
+            border-color: rgba(76, 217, 38, 0.7);
+        }
+
+        .color-choice-btn.selected[data-mult="2"] {
+            background: var(--color-x2);
+            border-color: #b0c4de;
+            box-shadow: 0 0 12px rgba(120, 144, 178, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .color-choice-btn.selected[data-mult="3"] {
+            background: rgba(240, 58, 86, 0.28);
+            border-color: var(--color-x3);
+            box-shadow: 0 0 12px rgba(240, 58, 86, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .color-choice-btn.selected[data-mult="5"] {
+            background: rgba(41, 121, 255, 0.28);
+            border-color: var(--color-x5);
+            box-shadow: 0 0 12px rgba(41, 121, 255, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .color-choice-btn.selected[data-mult="50"] {
+            background: rgba(76, 217, 38, 0.25);
+            border-color: var(--color-x50);
+            box-shadow: 0 0 12px rgba(76, 217, 38, 0.45);
+            transform: translateY(-2px);
+        }
+
+        /* Play Button */
+        .play-btn {
+            width: 100%;
+            background: linear-gradient(180deg, var(--btn-green-bright) 0%, var(--btn-green) 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 13.5px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(88, 185, 39, 0.35);
+        }
+
+        .play-btn.active-bet-state {
+            background: linear-gradient(180deg, #40c4ff 0%, #0288d1 100%);
+            box-shadow: 0 4px 14px rgba(2, 136, 209, 0.4);
+        }
+
+        .play-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Info Modal */
+        .info-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 8, 14, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 700;
+        }
+
+        .info-modal.show {
+            display: flex;
+        }
+
+        .info-card {
+            width: 100%;
+            max-width: 340px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .info-card h3 {
+            font-size: 15px;
+            color: #66cc33;
+        }
+
+        .info-card p {
+            font-size: 12px;
+            color: #d6e2f0;
+            line-height: 1.5;
+        }
+
+        .info-card button {
+            background: var(--btn-green);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="wheel-shell">
+        <!-- Top Header (No Deposit Button) -->
+        <header class="top-bar">
+            <div class="top-left">
+                <button type="button" class="back-btn" onclick="goBackHome()" title="Back">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="wheel-logo">
+                    <span>WHEEL</span>
+                    <span class="mini-color-wheel"></span>
+                </div>
+            </div>
+
+            <div class="balance-pill">
+                <span id="balanceDisplay">0.00</span>
+                <span class="etb-tag">ETB</span>
+            </div>
+
+            <button type="button" class="menu-btn" onclick="toggleInfoModal(true)" title="Rules">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </header>
+
+        <!-- Past Color History Strip -->
+        <div class="color-history-bar" id="colorHistoryBar"></div>
+
+        <!-- Alert Toast -->
+        <div class="error-toast hidden" id="errorToast">
+            <div class="error-toast-left">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span id="errorToastText">Insufficient funds</span>
+            </div>
+            <button type="button" class="error-toast-close" onclick="hideErrorToast()">✕</button>
+        </div>
+
+        <!-- Wheel Stage -->
+        <div class="wheel-stage">
+            <div class="top-pointer"></div>
+            <canvas id="colorWheelCanvas" width="266" height="266"></canvas>
+            <div class="bank-center-circle">
+                <div class="bank-label">BANK</div>
+                <div class="bank-amount" id="bankAmountDisplay">4 562.81 ETB</div>
+                <div class="timer-status-text" id="timerStatusText">25s</div>
+            </div>
+        </div>
+
+        <div class="round-id-row">Round ID: <span id="roundIdDisplay">754403</span></div>
+
+        <!-- Bet Amount Controls -->
+        <div>
+            <div class="section-title">Bet amount</div>
+            <div class="bet-amount-row">
+                <button type="button" class="side-btn" onclick="setMinBet()">MIN</button>
+                <div class="bet-input-wrap">
+                    <input type="number" id="betAmountInput" value="50" min="1" step="1" oninput="onManualBetInput()">
+                </div>
+                <button type="button" class="side-btn" onclick="setMaxBet()">MAX</button>
+            </div>
+
+            <div class="preset-row">
+                <button type="button" class="preset-btn" data-amt="30" onclick="selectPresetBet(30, this)">
+                    <span>30</span><span class="etb-tag">ETB</span>
+                </button>
+                <button type="button" class="preset-btn active" data-amt="50" onclick="selectPresetBet(50, this)">
+                    <span>50</span><span class="etb-tag">ETB</span>
+                </button>
+                <button type="button" class="preset-btn" data-amt="150" onclick="selectPresetBet(150, this)">
+                    <span>150</span><span class="etb-tag">ETB</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bet on Color Selector -->
+        <div>
+            <div class="section-title">Bet on color</div>
+            <div class="color-choices-grid">
+                <button type="button" class="color-choice-btn selected" data-mult="2" onclick="selectColorMult(2, this)">x2</button>
+                <button type="button" class="color-choice-btn" data-mult="3" onclick="selectColorMult(3, this)">x3</button>
+                <button type="button" class="color-choice-btn" data-mult="5" onclick="selectColorMult(5, this)">x5</button>
+                <button type="button" class="color-choice-btn" data-mult="50" onclick="selectColorMult(50, this)">x50</button>
+            </div>
+        </div>
+
+        <!-- Play Button -->
+        <button type="button" class="play-btn" id="playWheelBtn" onclick="handlePlayWheel()">Play</button>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="info-modal" id="infoModal" onclick="if(event.target===this) toggleInfoModal(false)">
+        <div class="info-card">
+            <h3>Wheel</h3>
+            <p>The wheel counts down for <strong>25 seconds</strong>, then automatically spins and lands on a color multiplier (<strong>x2</strong>, <strong>x3</strong>, <strong>x5</strong>, or <strong>x50</strong>), then immediately starts the next 25s countdown.</p>
+            <p>Pick a color and bet amount to join the round. If your balance is insufficient, <strong>Insufficient funds</strong> is shown.</p>
+            <button type="button" onclick="toggleInfoModal(false)">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const WHEEL_SEGMENTS = [
+            2, 3, 2, 5, 2, 3, 2, 3, 2, 5, 3, 2,
+            50, 50, 2, 3, 2, 5, 2, 3, 2, 5, 3, 2,
+            5, 2, 3, 2, 5, 3, 2, 3, 2, 5, 3, 2
+        ];
+
+        const MULT_COLORS = {
+            2: "#485569",
+            3: "#f03a56",
+            5: "#2979ff",
+            50: "#4cd926"
+        };
+
+        const COUNTDOWN_SECONDS = 25;
+
+        let userData = JSON.parse(localStorage.getItem("edilbit_user")) || {
+            name: "Player",
+            balance: 0
+        };
+
+        let selectedMult = 2;
+        let roundBetPlaced = null; // { amount, mult } when user placed a bet for current round
+        let currentBank = 4562.81;
+        let roundId = 754403;
+        let secondsLeft = COUNTDOWN_SECONDS;
+        let wheelAngle = 0;
+        let isSpinning = false;
+        let toastTimer = null;
+
+        let colorHistory = [2, 2, 2, 3, 3, 3, 5, 2, 5, 3, 2, 3, 2, 3];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            syncBalanceUI();
+            updateBankDisplay();
+            renderColorHistory();
+            drawColorWheel(wheelAngle);
+            startWheelCountdownLoop();
+        });
+
+        function saveBalance() {
+            localStorage.setItem("edilbit_user", JSON.stringify(userData));
+            syncBalanceUI();
+        }
+
+        function syncBalanceUI() {
+            const bal = Number(userData.balance || 0);
+            document.getElementById("balanceDisplay").textContent = bal.toFixed(2);
+        }
+
+        function goBackHome() {
+            window.location.href = "../index.html";
+        }
+
+        function showErrorToast(msg = "Insufficient funds") {
+            const toast = document.getElementById("errorToast");
+            document.getElementById("errorToastText").textContent = msg;
+            toast.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add("hidden"), 3000);
+        }
+
+        function hideErrorToast() {
+            document.getElementById("errorToast").classList.add("hidden");
+        }
+
+        function toggleInfoModal(show) {
+            document.getElementById("infoModal").classList.toggle("show", show);
+        }
+
+        function formatBankValue(val) {
+            const parts = Number(val).toFixed(2).split(".");
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+            return `${parts.join(".")} ETB`;
+        }
+
+        function updateBankDisplay(pulse = false) {
+            const el = document.getElementById("bankAmountDisplay");
+            el.textContent = formatBankValue(currentBank);
+            if (pulse) {
+                el.classList.add("pulse");
+                setTimeout(() => el.classList.remove("pulse"), 350);
+            }
+        }
+
+        function randomizeBankEveryRound(betAmount, wonAmount) {
+            const nextBank = Math.max(
+                1500,
+                currentBank + betAmount * 3.1 - wonAmount * 0.65 + (Math.random() - 0.32) * 5600
+            );
+            currentBank = Number(nextBank.toFixed(2));
+            updateBankDisplay(true);
+        }
+
+        function renderColorHistory() {
+            const bar = document.getElementById("colorHistoryBar");
+            bar.innerHTML = "";
+            colorHistory.forEach(m => {
+                const block = document.createElement("span");
+                block.className = "hist-color-block";
+                block.style.background = MULT_COLORS[m] || MULT_COLORS[2];
+                bar.appendChild(block);
+            });
+        }
+
+        function getBetAmount() {
+            const v = parseFloat(document.getElementById("betAmountInput").value);
+            return isNaN(v) || v <= 0 ? 0 : v;
+        }
+
+        function hasEnoughBalance(amount) {
+            const bal = Number(userData.balance || 0);
+            return bal > 0 && amount > 0 && bal >= amount;
+        }
+
+        function setMinBet() {
+            if (isSpinning || roundBetPlaced) return;
+            document.getElementById("betAmountInput").value = 5;
+            clearPresetActive();
+        }
+
+        function setMaxBet() {
+            if (isSpinning || roundBetPlaced) return;
+            const bal = Math.floor(Number(userData.balance || 0));
+            document.getElementById("betAmountInput").value = bal > 0 ? bal : 5;
+            clearPresetActive();
+        }
+
+        function selectPresetBet(amt, btn) {
+            if (isSpinning || roundBetPlaced) return;
+            document.getElementById("betAmountInput").value = amt;
+            clearPresetActive();
+            btn.classList.add("active");
+        }
+
+        function clearPresetActive() {
+            document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+        }
+
+        function onManualBetInput() {
+            const val = parseFloat(document.getElementById("betAmountInput").value);
+            document.querySelectorAll(".preset-btn").forEach(b => {
+                b.classList.toggle("active", Number(b.dataset.amt) === val);
+            });
+        }
+
+        function selectColorMult(mult, btn) {
+            if (isSpinning || roundBetPlaced) return;
+
+            const bet = getBetAmount();
+            if (!hasEnoughBalance(bet > 0 ? bet : 5)) {
+                showErrorToast("Insufficient funds");
+                return;
+            }
+
+            selectedMult = mult;
+            document.querySelectorAll(".color-choice-btn").forEach(b => b.classList.remove("selected"));
+            if (btn) btn.classList.add("selected");
+        }
+
+        function updatePlayButtonUI() {
+            const btn = document.getElementById("playWheelBtn");
+            if (roundBetPlaced) {
+                btn.classList.add("active-bet-state");
+                btn.textContent = `Bet Active (${roundBetPlaced.amount} ETB · x${roundBetPlaced.mult})`;
+            } else {
+                btn.classList.remove("active-bet-state");
+                btn.textContent = "Play";
+            }
+        }
+
+        function handlePlayWheel() {
+            if (isSpinning) return;
+
+            if (roundBetPlaced) {
+                showErrorToast(`Bet locked for round (${roundBetPlaced.amount} ETB on x${roundBetPlaced.mult})`);
+                return;
+            }
+
+            const bet = getBetAmount();
+            if (bet <= 0) {
+                showErrorToast("Enter a valid bet amount");
+                return;
+            }
+
+            if (!hasEnoughBalance(bet)) {
+                showErrorToast("Insufficient funds");
+                return;
+            }
+
+            hideErrorToast();
+            userData.balance = Number((Number(userData.balance) - bet).toFixed(2));
+            saveBalance();
+
+            roundBetPlaced = { amount: bet, mult: selectedMult };
+            updatePlayButtonUI();
+        }
+
+        // 25-Second Countdown Loop -> Auto Spin -> Auto Restart 25s
+        function startWheelCountdownLoop() {
+            secondsLeft = COUNTDOWN_SECONDS;
+            document.getElementById("timerStatusText").textContent = `${secondsLeft}s`;
+
+            setInterval(() => {
+                if (isSpinning) return;
+                secondsLeft--;
+                if (secondsLeft <= 0) {
+                    secondsLeft = 0;
+                    document.getElementById("timerStatusText").textContent = "Spinning...";
+                    runAutoWheelSpin();
+                } else {
+                    document.getElementById("timerStatusText").textContent = `${secondsLeft}s`;
+                }
+            }, 1000);
+        }
+
+        function runAutoWheelSpin() {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            const targetIdx = Math.floor(Math.random() * WHEEL_SEGMENTS.length);
+            const landedMult = WHEEL_SEGMENTS[targetIdx];
+            const activeBet = roundBetPlaced ? { ...roundBetPlaced } : null;
+            const wonAmount = (activeBet && landedMult === activeBet.mult)
+                ? Number((activeBet.amount * landedMult).toFixed(2))
+                : 0;
+
+            spinWheelToIndex(targetIdx, () => {
+                if (wonAmount > 0) {
+                    userData.balance = Number((Number(userData.balance) + wonAmount).toFixed(2));
+                    saveBalance();
+                    showErrorToast(`Won +${wonAmount.toFixed(2)} ETB (x${landedMult})!`);
+                } else {
+                    document.getElementById("timerStatusText").textContent = `x${landedMult}`;
+                }
+
+                colorHistory.unshift(landedMult);
+                if (colorHistory.length > 20) colorHistory.pop();
+                renderColorHistory();
+
+                roundId++;
+                document.getElementById("roundIdDisplay").textContent = roundId;
+                randomizeBankEveryRound(activeBet ? activeBet.amount : 50, wonAmount);
+
+                roundBetPlaced = null;
+                updatePlayButtonUI();
+
+                // Immediately resume 25-second countdown
+                setTimeout(() => {
+                    secondsLeft = COUNTDOWN_SECONDS;
+                    document.getElementById("timerStatusText").textContent = `${secondsLeft}s`;
+                    isSpinning = false;
+                }, 1400);
+            });
+        }
+
+        function drawColorWheel(angle) {
+            const canvas = document.getElementById("colorWheelCanvas");
+            const ctx = canvas.getContext("2d");
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const outerR = 128;
+            const innerR = 84;
+            const sliceArc = (Math.PI * 2) / WHEEL_SEGMENTS.length;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerR + 3, 0, Math.PI * 2);
+            ctx.fillStyle = "#182436";
+            ctx.fill();
+
+            WHEEL_SEGMENTS.forEach((mult, idx) => {
+                const startAngle = angle + idx * sliceArc - sliceArc / 2;
+                const endAngle = startAngle + sliceArc;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, outerR, startAngle, endAngle);
+                ctx.closePath();
+
+                ctx.fillStyle = MULT_COLORS[mult] || MULT_COLORS[2];
+                ctx.fill();
+                ctx.strokeStyle = "rgba(12, 20, 32, 0.55)";
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            });
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+            ctx.fillStyle = "#0c1420";
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#22344d";
+            ctx.stroke();
+        }
+
+        function spinWheelToIndex(targetIdx, onDone) {
+            const sliceArc = (Math.PI * 2) / WHEEL_SEGMENTS.length;
+            const topPointerAngle = -Math.PI / 2;
+            const slotLocalCenter = targetIdx * sliceArc;
+
+            let desiredMod = (topPointerAngle - slotLocalCenter) % (Math.PI * 2);
+            if (desiredMod < 0) desiredMod += Math.PI * 2;
+
+            const currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            let delta = desiredMod - currentMod;
+            if (delta < 0) delta += Math.PI * 2;
+
+            const extraSpins = Math.PI * 2 * 5;
+            const startAngle = wheelAngle;
+            const targetAngle = startAngle + extraSpins + delta;
+            const duration = 3200;
+            const startTime = performance.now();
+
+            function frame(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                wheelAngle = startAngle + (targetAngle - startAngle) * eased;
+                drawColorWheel(wheelAngle);
+
+                if (progress < 1) {
+                    requestAnimationFrame(frame);
+                } else {
+                    wheelAngle = targetAngle % (Math.PI * 2);
+                    drawColorWheel(wheelAngle);
+                    if (onDone) onDone();
+                }
+            }
+
+            requestAnimationFrame(frame);
+        }
+    </script>
+</body>
+</html>

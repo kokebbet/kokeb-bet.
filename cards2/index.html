@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Hi-Lo Cards</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #05070a;
+            --surface-dark: #0e131a;
+            --card-stage: #131922;
+            --panel-slate: #1a212c;
+            --btn-slate: #263140;
+            --hi-lo-ice: #c8d5e8;
+            --red-btn: #b54545;
+            --black-btn: #252d3a;
+            --blue-group: #284b6e;
+            --joker-orange: #e6952e;
+            --gold: #f5b82e;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .hilo-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--surface-dark);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* Card Stage Box (Matches Screenshot) */
+        .card-table-box {
+            margin: 10px 10px 6px;
+            background: var(--card-stage);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            padding: 10px 12px 14px;
+            position: relative;
+        }
+
+        .top-green-progress {
+            width: 72px;
+            height: 4px;
+            background: #22c55e;
+            border-radius: 999px;
+            margin: 0 auto 10px;
+        }
+
+        .card-stage-flex {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            min-height: 215px;
+        }
+
+        /* Main Playing Card Stack */
+        .card-stack-wrap {
+            position: relative;
+            width: 148px;
+            height: 204px;
+        }
+
+        .stack-under-card {
+            position: absolute;
+            left: 3px;
+            top: 5px;
+            width: 144px;
+            height: 198px;
+            background: #cbd5e1;
+            border-radius: 10px;
+            border: 1px solid #94a3b8;
+        }
+
+        .main-playing-card {
+            position: relative;
+            width: 144px;
+            height: 198px;
+            background: #f8fafc;
+            border-radius: 10px;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65);
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #0f172a;
+            transition: transform 0.22s ease;
+        }
+
+        .main-playing-card.red-suit {
+            color: #dc2626;
+        }
+
+        .main-playing-card.flip-anim {
+            transform: scale(0.94) rotateY(12deg);
+        }
+
+        .card-corner-top {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 1.05;
+            font-weight: 950;
+            font-size: 20px;
+        }
+
+        .card-corner-top span:last-child {
+            font-size: 15px;
+        }
+
+        .card-center-pips {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 22px;
+            padding: 0 8px;
+        }
+
+        .card-center-pips.big-single {
+            font-size: 46px;
+        }
+
+        .card-corner-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            line-height: 1.05;
+            font-weight: 950;
+            font-size: 20px;
+            transform: rotate(180deg);
+        }
+
+        .card-corner-bottom span:last-child {
+            font-size: 15px;
+        }
+
+        /* Vertical History Column on Right (Matches Screenshot) */
+        .history-side-col {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .history-mini-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .mini-hist-card {
+            width: 36px;
+            height: 52px;
+            background: #f1f5f9;
+            border-radius: 5px;
+            padding: 3px 4px;
+            color: #0f172a;
+            font-size: 9px;
+            font-weight: 900;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+        }
+
+        .mini-hist-card.red-suit {
+            color: #dc2626;
+        }
+
+        .history-vert-label {
+            writing-mode: vertical-rl;
+            font-size: 11px;
+            font-weight: 800;
+            color: #9ca3af;
+            letter-spacing: 0.6px;
+        }
+
+        /* Bet Amount Section */
+        .bet-amount-section {
+            padding: 6px 10px 4px;
+        }
+
+        .sec-caption {
+            font-size: 12px;
+            font-weight: 800;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .bet-input-bar {
+            display: grid;
+            grid-template-columns: 62px 1fr 62px;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .min-max-btn {
+            height: 44px;
+            background: var(--btn-slate);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .bet-amt-field {
+            width: 100%;
+            height: 44px;
+            background: #171e29;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0 12px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 900;
+            outline: none;
+        }
+
+        /* Choose Result Grid (Matches Screenshot) */
+        .choose-result-section {
+            padding: 8px 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .two-col-choices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .choice-tile-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 9px 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+
+        .choice-tile-btn:active {
+            transform: scale(0.97);
+        }
+
+        .choice-tile-btn.hilo-btn {
+            background: var(--hi-lo-ice);
+            color: #111827;
+        }
+
+        .choice-tile-btn.red-btn {
+            background: var(--red-btn);
+            color: #ffffff;
+        }
+
+        .choice-tile-btn.black-btn {
+            background: var(--black-btn);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .choice-tile-btn.group-btn {
+            background: var(--blue-group);
+            color: #ffffff;
+        }
+
+        .choice-tile-btn.joker-full-btn {
+            width: 100%;
+            background: var(--joker-orange);
+            color: #111827;
+            padding: 10px 8px;
+        }
+
+        .choice-title {
+            font-size: 12.5px;
+            font-weight: 950;
+            letter-spacing: 0.4px;
+        }
+
+        .choice-mult {
+            font-size: 11px;
+            font-weight: 800;
+            opacity: 0.92;
+        }
+    </style>
+</head>
+<body>
+    <div class="hilo-shell">
+        <!-- Top System Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.75</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Card Stage & History Column -->
+        <div class="card-table-box">
+            <div class="top-green-progress"></div>
+
+            <div class="card-stage-flex">
+                <div class="card-stack-wrap">
+                    <div class="stack-under-card"></div>
+                    <div class="main-playing-card" id="mainPlayingCard">
+                        <div class="card-corner-top">
+                            <span id="topRank">3</span>
+                            <span id="topSuit">♠</span>
+                        </div>
+                        <div class="card-center-pips" id="centerPips">♠ ♠ ♠</div>
+                        <div class="card-corner-bottom">
+                            <span id="botRank">3</span>
+                            <span id="botSuit">♠</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="history-side-col">
+                    <div class="history-mini-cards" id="historyMiniCards"></div>
+                    <div class="history-vert-label">History</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bet Amount Section -->
+        <div class="bet-amount-section">
+            <div class="sec-caption">Bet amount</div>
+            <div class="bet-input-bar">
+                <button type="button" class="min-max-btn" onclick="setMinBet()">MIN</button>
+                <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    class="bet-amt-field"
+                    id="betAmountInput"
+                    value="0.74"
+                    onchange="syncBetFromInput()"
+                >
+                <button type="button" class="min-max-btn" onclick="setMaxBet()">MAX</button>
+            </div>
+        </div>
+
+        <!-- Choose Result Buttons -->
+        <div class="choose-result-section">
+            <div class="sec-caption">Choose result</div>
+
+            <div class="two-col-choices">
+                <button type="button" class="choice-tile-btn hilo-btn" onclick="playChoice('HI_SAME', 1.06)">
+                    <span class="choice-title">HI OR SAME</span>
+                    <span class="choice-mult">1.06x</span>
+                </button>
+                <button type="button" class="choice-tile-btn hilo-btn" onclick="playChoice('LO_SAME', 6.68)">
+                    <span class="choice-title">LO OR SAME</span>
+                    <span class="choice-mult">6.68x</span>
+                </button>
+            </div>
+
+            <div class="two-col-choices">
+                <button type="button" class="choice-tile-btn red-btn" onclick="playChoice('RED', 2.00)">
+                    <span class="choice-title">Red</span>
+                    <span class="choice-mult">2.00x</span>
+                </button>
+                <button type="button" class="choice-tile-btn black-btn" onclick="playChoice('BLACK', 2.00)">
+                    <span class="choice-title">Black</span>
+                    <span class="choice-mult">2.00x</span>
+                </button>
+            </div>
+
+            <div class="two-col-choices">
+                <button type="button" class="choice-tile-btn group-btn" onclick="playChoice('LOW_2_9', 1.50)">
+                    <span class="choice-title">2-9</span>
+                    <span class="choice-mult">1.50x</span>
+                </button>
+                <button type="button" class="choice-tile-btn group-btn" onclick="playChoice('HIGH_JQKA', 3.00)">
+                    <span class="choice-title">J,Q,K,A</span>
+                    <span class="choice-mult">3.00x</span>
+                </button>
+            </div>
+
+            <div class="two-col-choices">
+                <button type="button" class="choice-tile-btn group-btn" onclick="playChoice('KA', 6.00)">
+                    <span class="choice-title">K,A</span>
+                    <span class="choice-mult">6.00x</span>
+                </button>
+                <button type="button" class="choice-tile-btn group-btn" onclick="playChoice('ACE', 12.00)">
+                    <span class="choice-title">A</span>
+                    <span class="choice-mult">12.00x</span>
+                </button>
+            </div>
+
+            <button type="button" class="choice-tile-btn joker-full-btn" onclick="playChoice('JOKER', 24.00)">
+                <span class="choice-title">JOKER</span>
+                <span class="choice-mult">24.00x</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const RANKS = [
+            { label: "2", val: 2 },
+            { label: "3", val: 3 },
+            { label: "4", val: 4 },
+            { label: "5", val: 5 },
+            { label: "6", val: 6 },
+            { label: "7", val: 7 },
+            { label: "8", val: 8 },
+            { label: "9", val: 9 },
+            { label: "10", val: 10 },
+            { label: "J", val: 11 },
+            { label: "Q", val: 12 },
+            { label: "K", val: 13 },
+            { label: "A", val: 14 }
+        ];
+
+        const SUITS = [
+            { sym: "♠", color: "black" },
+            { sym: "♣", color: "black" },
+            { sym: "♥", color: "red" },
+            { sym: "♦", color: "red" }
+        ];
+
+        // Starts with 3♠ as shown in reference screenshot
+        let currentCard = { rank: "3", val: 3, sym: "♠", color: "black", isJoker: false };
+        let cardHistory = [
+            { rank: "Q", sym: "♣", color: "black" },
+            { rank: "3", sym: "♦", color: "red" },
+            { rank: "5", sym: "♠", color: "black" }
+        ];
+        let betAmount = 0.74;
+        let toastTimer = null;
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0.75,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            renderCurrentCard();
+            renderSideHistory();
+        }
+
+        function renderCurrentCard() {
+            const cardEl = document.getElementById("mainPlayingCard");
+            const pipsEl = document.getElementById("centerPips");
+
+            cardEl.classList.toggle("red-suit", currentCard.color === "red");
+            document.getElementById("topRank").textContent = currentCard.rank;
+            document.getElementById("topSuit").textContent = currentCard.sym;
+            document.getElementById("botRank").textContent = currentCard.rank;
+            document.getElementById("botSuit").textContent = currentCard.sym;
+
+            if (currentCard.isJoker) {
+                pipsEl.classList.add("big-single");
+                pipsEl.textContent = "🃏";
+            } else if (currentCard.val <= 4) {
+                pipsEl.classList.remove("big-single");
+                pipsEl.textContent = Array(currentCard.val).fill(currentCard.sym).join(" ");
+            } else {
+                pipsEl.classList.add("big-single");
+                pipsEl.textContent = currentCard.sym;
+            }
+        }
+
+        function renderSideHistory() {
+            const wrap = document.getElementById("historyMiniCards");
+            wrap.innerHTML = cardHistory.slice(0, 3).map(item => `
+                <div class="mini-hist-card ${item.color === "red" ? "red-suit" : ""}">
+                    <span>${item.rank}${item.sym}</span>
+                    <span style="text-align:center;font-size:13px;">${item.sym}</span>
+                </div>
+            `).join("");
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function syncBetFromInput() {
+            const v = parseFloat(document.getElementById("betAmountInput").value);
+            betAmount = (!Number.isNaN(v) && v > 0) ? Number(v.toFixed(2)) : 0.10;
+            document.getElementById("betAmountInput").value = betAmount.toFixed(2);
+        }
+
+        function setMinBet() {
+            betAmount = 0.10;
+            document.getElementById("betAmountInput").value = betAmount.toFixed(2);
+        }
+
+        function setMaxBet() {
+            const bal = Number(appState.balance || 0);
+            betAmount = bal > 0 ? Number(bal.toFixed(2)) : 0.74;
+            document.getElementById("betAmountInput").value = betAmount.toFixed(2);
+        }
+
+        function drawNextCard() {
+            const isJoker = Math.random() < 0.04;
+            const suitObj = SUITS[Math.floor(Math.random() * SUITS.length)];
+            if (isJoker) {
+                return { rank: "JOKER", val: 15, sym: "★", color: "red", isJoker: true };
+            }
+            const rankObj = RANKS[Math.floor(Math.random() * RANKS.length)];
+            return {
+                rank: rankObj.label,
+                val: rankObj.val,
+                sym: suitObj.sym,
+                color: suitObj.color,
+                isJoker: false
+            };
+        }
+
+        function evaluateOutcome(choiceKey, prevCard, nextCard) {
+            if (choiceKey === "JOKER") return Boolean(nextCard.isJoker);
+            if (nextCard.isJoker) return false;
+
+            switch (choiceKey) {
+                case "HI_SAME":
+                    return nextCard.val >= prevCard.val;
+                case "LO_SAME":
+                    return nextCard.val <= prevCard.val;
+                case "RED":
+                    return nextCard.color === "red";
+                case "BLACK":
+                    return nextCard.color === "black";
+                case "LOW_2_9":
+                    return nextCard.val >= 2 && nextCard.val <= 9;
+                case "HIGH_JQKA":
+                    return nextCard.val >= 11 && nextCard.val <= 14;
+                case "KA":
+                    return nextCard.val === 13 || nextCard.val === 14;
+                case "ACE":
+                    return nextCard.val === 14;
+                default:
+                    return false;
+            }
+        }
+
+        function playChoice(choiceKey, mult) {
+            syncBetFromInput();
+            const bal = Number(appState.balance || 0);
+
+            if (bal < betAmount || betAmount <= 0) {
+                showToast("Insufficient balance");
+                return;
+            }
+
+            const prevSnapshot = { ...currentCard };
+            const nextCard = drawNextCard();
+            const won = evaluateOutcome(choiceKey, prevSnapshot, nextCard);
+
+            let newBal = bal - betAmount;
+            let payout = 0;
+
+            if (won) {
+                payout = Number((betAmount * mult).toFixed(2));
+                newBal += payout;
+            }
+
+            appState.balance = Number(Math.max(0, newBal).toFixed(2));
+            cardHistory.unshift(prevSnapshot);
+            cardHistory = cardHistory.slice(0, 6);
+            currentCard = nextCard;
+
+            const cardEl = document.getElementById("mainPlayingCard");
+            cardEl.classList.add("flip-anim");
+            setTimeout(() => cardEl.classList.remove("flip-anim"), 220);
+
+            saveState();
+
+            if (won) {
+                showToast(`Won ${payout.toFixed(2)} ETB (${mult.toFixed(2)}x) • Card: ${nextCard.rank}${nextCard.sym}`, true);
+            } else {
+                showToast(`Missed • Drawn card: ${nextCard.rank}${nextCard.sym}`);
+            }
+        }
+
+        syncUI();
+    </script>
+</body>
+</html>
+```[cite: 15]
+
+<FollowUp label="Would you like to adjust the multiplier odds or add a quick-bet preset row below the bet box?" query="Add quick bet preset buttons and refine the Hi-Lo card draw odds."/>

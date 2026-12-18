@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Chicken Road Gold</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #050608;
+            --cobble-base: #7c6b58;
+            --cobble-dark: #635444;
+            --wall-tan: #b58d63;
+            --wall-brick: #946f49;
+            --gold: #f5b82e;
+            --green-play: #22c55e;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .crg-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: #141619;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* Gold Street Stage */
+        .gold-street-stage {
+            position: relative;
+            flex: 1;
+            min-height: 460px;
+            background:
+                radial-gradient(circle at 22% 20%, rgba(154, 134, 108, 0.45) 14px, transparent 15px),
+                radial-gradient(circle at 68% 35%, rgba(102, 87, 69, 0.45) 18px, transparent 19px),
+                radial-gradient(circle at 42% 62%, rgba(154, 134, 108, 0.4) 16px, transparent 17px),
+                radial-gradient(circle at 82% 76%, rgba(102, 87, 69, 0.45) 20px, transparent 21px),
+                linear-gradient(180deg, #867460 0%, #786653 50%, #6c5b49 100%);
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Logo: CHICKEN ROAD Gold */
+        .gold-logo-wrap {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            z-index: 26;
+            pointer-events: none;
+            transform: rotate(-5deg);
+        }
+
+        .gold-logo-chicken {
+            font-size: 27px;
+            font-weight: 950;
+            line-height: 0.92;
+            color: #facc15;
+            -webkit-text-stroke: 1.5px #291608;
+            text-shadow: 0 3px 0 #291608;
+        }
+
+        .gold-logo-road {
+            font-size: 16px;
+            font-weight: 950;
+            line-height: 0.95;
+            color: #f97316;
+            -webkit-text-stroke: 1px #291608;
+            text-align: center;
+        }
+
+        .gold-logo-script {
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-size: 22px;
+            font-weight: 900;
+            color: #fde047;
+            -webkit-text-stroke: 1.2px #7c2d12;
+            text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
+            margin-left: 16px;
+        }
+
+        .gold-menu-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(20, 22, 26, 0.45);
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            z-index: 28;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Left Brick Sidewalk Wall */
+        .left-sidewalk-wall {
+            width: 82px;
+            flex-shrink: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                #b48c62 0px,
+                #b48c62 22px,
+                #7a5b3c 22px,
+                #7a5b3c 24px
+            );
+            border-right: 3px solid #473523;
+            position: relative;
+            z-index: 10;
+        }
+
+        .wall-lamp-box {
+            position: absolute;
+            top: 96px;
+            left: 10px;
+            width: 32px;
+            height: 44px;
+            background: #facc15;
+            border: 3px solid #292524;
+            border-radius: 4px 4px 10px 10px;
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.55);
+        }
+
+        .red-wall-window {
+            position: absolute;
+            top: 168px;
+            left: 0;
+            width: 58px;
+            height: 92px;
+            background: #b91c1c;
+            border: 3px solid #450a0a;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+        }
+
+        .red-pane {
+            background: #7f1d1d;
+            border: 1.5px solid #fca5a5;
+        }
+
+        .time-poster-card {
+            position: absolute;
+            bottom: 34px;
+            left: 10px;
+            width: 54px;
+            height: 76px;
+            background: #d6cfc2;
+            border: 2px solid #44403c;
+            border-radius: 3px;
+            transform: rotate(-7deg);
+            padding: 4px;
+            color: #1c1917;
+            font-size: 9px;
+            font-weight: 900;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Road Lanes with Dashed Lines */
+        .gold-lanes-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+            z-index: 8;
+        }
+
+        .gold-lane-col {
+            position: relative;
+            border-right: 3px dashed rgba(255, 255, 255, 0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .gold-lane-col:last-child {
+            border-right: none;
+        }
+
+        /* Gold Coin Multiplier Medallion (1.03x / 1.12x) */
+        .gold-coin-medallion {
+            margin-top: 235px;
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #d9a441, #a87422 72%, #784f12);
+            border: 3px solid #5c3b0c;
+            box-shadow: inset 0 0 0 5px #c48e2b, 0 6px 14px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            font-weight: 900;
+            color: #fef08a;
+            text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+            z-index: 12;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .gold-coin-medallion.passed {
+            border-color: #4ade80;
+            box-shadow: 0 0 14px rgba(74, 222, 128, 0.65);
+        }
+
+        /* Continuously Moving Vintage Car */
+        .vintage-car-actor {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 112px;
+            height: 176px;
+            top: -190px;
+            z-index: 18;
+            will-change: top;
+            pointer-events: none;
+        }
+
+        /* Gentleman Chicken Character (Blinking Eyes + Hopping) */
+        .gentleman-chicken {
+            position: absolute;
+            left: 4px;
+            top: 245px;
+            width: 82px;
+            height: 92px;
+            z-index: 25;
+            transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s ease;
+            animation: gentChickenIdle 0.85s ease-in-out infinite alternate;
+        }
+
+        @keyframes gentChickenIdle {
+            0% { transform: translateY(0px) rotate(-1.5deg); }
+            100% { transform: translateY(-4px) rotate(2deg); }
+        }
+
+        .gentleman-chicken.hopping {
+            animation: gentChickenJump 0.28s ease;
+        }
+
+        @keyframes gentChickenJump {
+            0% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.15) translateY(-16px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        .gent-eyelid {
+            transform-origin: center 34px;
+            animation: gentBlinkLoop 3.2s infinite;
+        }
+
+        @keyframes gentBlinkLoop {
+            0%, 45%, 49%, 93%, 97%, 100% { transform: scaleY(0); }
+            47%, 95% { transform: scaleY(1); }
+        }
+
+        /* Bottom Control Deck (Matches Screenshot) */
+        .gold-bottom-deck {
+            background: #141619;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 10px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 35;
+        }
+
+        .top-metrics-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .metric-card {
+            background: #1f2226;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 8px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .metric-card.cashout-ready {
+            background: linear-gradient(180deg, #b45309, #92400e);
+            border-color: #fbbf24;
+            cursor: pointer;
+        }
+
+        .metric-lbl {
+            font-size: 11px;
+            font-weight: 800;
+            color: #d1d5db;
+            letter-spacing: 0.4px;
+        }
+
+        .metric-val {
+            font-size: 13px;
+            font-weight: 900;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .etb-mini-dot {
+            background: #ffffff;
+            color: #111;
+            font-size: 7px;
+            font-weight: 950;
+            padding: 2px 3px;
+            border-radius: 50%;
+        }
+
+        .action-controls-row {
+            display: grid;
+            grid-template-columns: 1fr 84px 1fr;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-box {
+            background: #1f2226;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 6px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 64px;
+        }
+
+        .ctrl-title {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #9ca3af;
+            letter-spacing: 0.4px;
+        }
+
+        .ctrl-main-val {
+            font-size: 13.5px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .diff-sub-val {
+            font-size: 10.5px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.15;
+            margin-top: 3px;
+        }
+
+        .step-arrows-col {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .step-arrow-btn {
+            width: 24px;
+            height: 22px;
+            border-radius: 5px;
+            background: #2b2f36;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .big-green-play {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #4ade80 0%, #22c55e 55%, #15803d 100%);
+            border: 4px solid #1e2329;
+            color: #ffffff;
+            font-size: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(34, 197, 94, 0.45);
+        }
+
+        .last-win-footer {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #9ca3af;
+            padding-top: 2px;
+        }
+
+        /* Rules Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 150;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: #1a1d22;
+            border: 1.5px solid var(--gold);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="crg-shell">
+        <!-- Top System Header -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.00</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Chicken Road Gold Street Stage -->
+        <div class="gold-street-stage">
+            <!-- Logo: CHICKEN ROAD Gold -->
+            <div class="gold-logo-wrap">
+                <div class="gold-logo-chicken">CHICKEN</div>
+                <div class="gold-logo-road">ROAD</div>
+                <div class="gold-logo-script">Gold</div>
+            </div>
+
+            <!-- Menu Button -->
+            <button type="button" class="gold-menu-btn" onclick="toggleRulesModal(true)" title="Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <!-- Left Brick Sidewalk Wall -->
+            <div class="left-sidewalk-wall">
+                <div class="wall-lamp-box"></div>
+                <div class="red-wall-window">
+                    <div class="red-pane"></div>
+                    <div class="red-pane"></div>
+                    <div class="red-pane"></div>
+                    <div class="red-pane"></div>
+                </div>
+                <div class="time-poster-card">TIME</div>
+            </div>
+
+            <!-- Two Road Lanes with Gold Medallions & Continuously Passing Vintage Cars -->
+            <div class="gold-lanes-grid">
+                <div class="gold-lane-col" id="goldLane-0">
+                    <div class="gold-coin-medallion" id="goldCoin-0">1.03x</div>
+                    <div class="vintage-car-actor" id="vintageCar-0"></div>
+                </div>
+
+                <div class="gold-lane-col" id="goldLane-1">
+                    <div class="gold-coin-medallion" id="goldCoin-1">1.12x</div>
+                    <div class="vintage-car-actor" id="vintageCar-1"></div>
+                </div>
+            </div>
+
+            <!-- Gentleman Chicken (Blinking Eyes + Hopping) -->
+            <div class="gentleman-chicken" id="gentlemanChicken">
+                <svg width="82" height="92" viewBox="0 0 90 100">
+                    <!-- Cane -->
+                    <line x1="68" y1="54" x2="76" y2="94" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M63 54 Q68 48 73 54" stroke="#facc15" stroke-width="4" fill="none"/>
+
+                    <!-- Feet -->
+                    <path d="M32 82 L26 94 M32 82 L38 94" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M54 82 L50 94 M54 82 L60 94" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+
+                    <!-- Red Coat & White Shirt -->
+                    <path d="M24 54 L64 54 L68 84 L20 84 Z" fill="#dc2626" stroke="#1e1b18" stroke-width="2.2"/>
+                    <polygon points="38,54 50,54 44,74" fill="#ffffff"/>
+
+                    <!-- Head -->
+                    <circle cx="44" cy="36" r="19" fill="#ffffff" stroke="#1e1b18" stroke-width="2.2"/>
+
+                    <!-- Black Top Hat -->
+                    <rect x="26" y="10" width="36" height="12" rx="2" fill="#18181b" stroke="#09090b" stroke-width="1.8"/>
+                    <rect x="21" y="20" width="46" height="4" rx="2" fill="#27272a"/>
+
+                    <!-- Eyes -->
+                    <circle cx="38" cy="35" r="5.5" fill="#fef9c3" stroke="#1e1b18" stroke-width="1.8"/>
+                    <circle cx="39" cy="35" r="2.2" fill="#111827"/>
+                    <circle cx="52" cy="35" r="5.5" fill="#fef9c3" stroke="#1e1b18" stroke-width="1.8"/>
+                    <circle cx="53" cy="35" r="2.2" fill="#111827"/>
+
+                    <!-- Blinking Eyelids -->
+                    <rect class="gent-eyelid" x="32" y="29" width="26" height="12" rx="4" fill="#fde047"/>
+
+                    <!-- Beak & Red Wattle -->
+                    <polygon points="41,39 51,39 46,46" fill="#f97316" stroke="#1e1b18" stroke-width="1.8"/>
+                    <ellipse cx="47" cy="49" rx="4" ry="5" fill="#dc2626"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Bottom Control Deck -->
+        <div class="gold-bottom-deck">
+            <div class="top-metrics-row">
+                <div class="metric-card">
+                    <span class="metric-lbl">TWIST.BALANCE</span>
+                    <span class="metric-val">
+                        <span id="twistBalText">0</span>
+                        <span class="etb-mini-dot">ETB</span>
+                    </span>
+                </div>
+
+                <div class="metric-card" id="cashoutCard" onclick="cashoutGoldRound()">
+                    <span class="metric-lbl">CASHOUT</span>
+                    <span class="metric-val" id="cashoutValText">-</span>
+                </div>
+            </div>
+
+            <div class="action-controls-row">
+                <div class="control-box">
+                    <div>
+                        <div class="ctrl-title">BET</div>
+                        <div class="ctrl-main-val">
+                            <span class="etb-mini-dot">ETB</span>
+                            <span id="betAmountText">2</span>
+                        </div>
+                    </div>
+                    <div class="step-arrows-col">
+                        <button type="button" class="step-arrow-btn" onclick="adjustBet(1)"><i class="fa-solid fa-chevron-up"></i></button>
+                        <button type="button" class="step-arrow-btn" onclick="adjustBet(-1)"><i class="fa-solid fa-chevron-down"></i></button>
+                    </div>
+                </div>
+
+                <button type="button" class="big-green-play" id="mainPlayBtn" onclick="handleGoldPlayOrAdvance()">
+                    <i class="fa-solid fa-play" style="margin-left:3px;"></i>
+                </button>
+
+                <div class="control-box">
+                    <div class="step-arrows-col">
+                        <button type="button" class="step-arrow-btn" onclick="adjustDifficulty(1)"><i class="fa-solid fa-chevron-up"></i></button>
+                        <button type="button" class="step-arrow-btn" onclick="adjustDifficulty(-1)"><i class="fa-solid fa-chevron-down"></i></button>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="ctrl-title">DIFFICULTY</div>
+                        <div class="diff-sub-val" id="difficultyLabelText">CHICKEN-<br>ROAD.EASY</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="last-win-footer" id="lastWinText">LAST WIN: -</div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal" onclick="if(event.target===this) toggleRulesModal(false)">
+        <div class="modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;color:#fde047;">Chicken Road Gold • Rules</strong>
+                <button type="button" onclick="toggleRulesModal(false)" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:12px;color:#d1d5db;line-height:1.45;">
+                • Press the green <b>Play</b> button to cross each lane (`1.03x`, `1.12x`...).<br>
+                • Vintage cars continuously drive down the road and loop back from the top.<br>
+                • When your balance is insufficient, <b>«Insufficient balance»</b> is displayed.
+            </p>
+            <button type="button" class="modal-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            <button type="button" class="modal-btn" style="background:#2b2f36;color:#fff;" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const BET_AMOUNTS = [2, 5, 10, 20, 50, 100];
+        const DIFFICULTIES = [
+            { code: "CHICKEN-<br>ROAD.EASY", odds: [1.03, 1.12, 1.24, 1.38, 1.56, 1.78], speedPx: 260 },
+            { code: "CHICKEN-<br>ROAD.MEDIUM", odds: [1.15, 1.38, 1.72, 2.18, 2.80, 3.65], speedPx: 350 },
+            { code: "CHICKEN-<br>ROAD.HARD", odds: [1.35, 1.85, 2.65, 3.90, 5.80, 8.90], speedPx: 455 }
+        ];
+
+        let betIdx = 0;
+        let diffIdx = 0;
+        let roundActive = false;
+        let currentStep = 0;
+        let activeStake = 0;
+        let lastWinAmount = null;
+        let toastTimer = null;
+
+        // Continuous passing cars state
+        const CAR_HEIGHT = 176;
+        const ROAD_BOTTOM_Y = 510;
+        const SPAWN_TOP_Y = -190;
+
+        let carY = [135, 360];
+        let carColors = ["green", "green"];
+        let lastFrameTs = null;
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function getVintageCarSvg(colorType = "green") {
+            const bodyMain = colorType === "green" ? "#1e7a53" : "#37306b";
+            const bodyDark = colorType === "green" ? "#124d34" : "#1e1b4b";
+            const roofTan = "#d6c3a5";
+
+            return `
+            <svg width="112" height="176" viewBox="0 0 116 184">
+                <!-- Gold Coin Base Ring -->
+                <ellipse cx="58" cy="96" rx="46" ry="74" fill="#a87422" stroke="#5c3b0c" stroke-width="3"/>
+                <ellipse cx="58" cy="96" rx="40" ry="67" fill="none" stroke="#e2b454" stroke-width="2.5"/>
+
+                <!-- Front Bumper & Headlights -->
+                <rect x="24" y="18" width="68" height="10" rx="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="30" cy="34" r="7" fill="#fef08a" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="86" cy="34" r="7" fill="#fef08a" stroke="#1e293b" stroke-width="2"/>
+
+                <!-- Vintage Fenders & Hood -->
+                <path d="M22 30 Q14 75 22 148 L94 148 Q102 75 94 30 Z" fill="${bodyMain}" stroke="#14261e" stroke-width="2.5"/>
+                <path d="M36 32 L80 32 L84 146 L32 146 Z" fill="${bodyDark}" opacity="0.45"/>
+
+                <!-- Convertible Tan Top / Cabin -->
+                <rect x="36" y="54" width="44" height="58" rx="8" fill="${roofTan}" stroke="#1e293b" stroke-width="2.2"/>
+                <rect x="41" y="60" width="34" height="10" rx="3" fill="#475569"/>
+
+                <!-- Rear Tail Lights & Bumper -->
+                <circle cx="32" cy="148" r="5" fill="#ef4444" stroke="#1e293b" stroke-width="1.8"/>
+                <circle cx="84" cy="148" r="5" fill="#ef4444" stroke="#1e293b" stroke-width="1.8"/>
+                <rect x="24" y="154" width="68" height="10" rx="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+            </svg>`;
+        }
+
+        function renderVintageCars() {
+            document.getElementById("vintageCar-0").innerHTML = getVintageCarSvg(carColors[0]);
+            document.getElementById("vintageCar-1").innerHTML = getVintageCarSvg(carColors[1]);
+        }
+
+        function applyVintageCarY() {
+            const c0 = document.getElementById("vintageCar-0");
+            const c1 = document.getElementById("vintageCar-1");
+            if (c0) c0.style.top = `${carY[0]}px`;
+            if (c1) c1.style.top = `${carY[1]}px`;
+        }
+
+        /* Continuously drive cars forward down the road and loop back from top */
+        function roadTrafficLoop(timestamp) {
+            if (lastFrameTs === null) lastFrameTs = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastFrameTs) / 1000);
+            lastFrameTs = timestamp;
+
+            const speed0 = DIFFICULTIES[diffIdx].speedPx;
+            const speed1 = DIFFICULTIES[diffIdx].speedPx * 1.12;
+
+            carY[0] += speed0 * dt;
+            carY[1] += speed1 * dt;
+
+            if (carY[0] > ROAD_BOTTOM_Y) {
+                carY[0] = SPAWN_TOP_Y;
+                carColors[0] = Math.random() < 0.72 ? "green" : "purple";
+                document.getElementById("vintageCar-0").innerHTML = getVintageCarSvg(carColors[0]);
+            }
+
+            if (carY[1] > ROAD_BOTTOM_Y) {
+                carY[1] = SPAWN_TOP_Y;
+                carColors[1] = Math.random() < 0.72 ? "green" : "purple";
+                document.getElementById("vintageCar-1").innerHTML = getVintageCarSvg(carColors[1]);
+            }
+
+            applyVintageCarY();
+            requestAnimationFrame(roadTrafficLoop);
+        }
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("twistBalText").textContent = String(Math.floor(bal));
+            document.getElementById("betAmountText").textContent = String(BET_AMOUNTS[betIdx]);
+            document.getElementById("difficultyLabelText").innerHTML = DIFFICULTIES[diffIdx].code;
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            const cashCard = document.getElementById("cashoutCard");
+            const cashVal = document.getElementById("cashoutValText");
+
+            if (roundActive && currentStep > 0) {
+                const mult = getStepMultiplier(currentStep);
+                const payout = (activeStake * mult).toFixed(2);
+                cashCard.classList.add("cashout-ready");
+                cashVal.innerHTML = `${payout} <span class="etb-mini-dot">ETB</span>`;
+            } else {
+                cashCard.classList.remove("cashout-ready");
+                cashVal.textContent = "-";
+            }
+
+            document.getElementById("lastWinText").textContent = lastWinAmount !== null
+                ? `LAST WIN: ${lastWinAmount.toFixed(2)} ETB`
+                : "LAST WIN: -";
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function toggleRulesModal(open) {
+            document.getElementById("rulesModal").classList.toggle("open", open);
+        }
+
+        function adjustBet(delta) {
+            if (roundActive) return;
+            betIdx = Math.max(0, Math.min(BET_AMOUNTS.length - 1, betIdx + delta));
+            syncUI();
+        }
+
+        function adjustDifficulty(delta) {
+            if (roundActive) return;
+            diffIdx = (diffIdx + delta + DIFFICULTIES.length) % DIFFICULTIES.length;
+            updateGoldCoins();
+            syncUI();
+        }
+
+        function getStepMultiplier(step) {
+            const list = DIFFICULTIES[diffIdx].odds;
+            if (step <= 0) return 1.0;
+            if (step <= list.length) return list[step - 1];
+            const extra = step - list.length;
+            return Number((list[list.length - 1] * Math.pow(1.25, extra)).toFixed(2));
+        }
+
+        function updateGoldCoins() {
+            const baseIdx = Math.max(0, currentStep - 1);
+            const m0 = getStepMultiplier(baseIdx + 1);
+            const m1 = getStepMultiplier(baseIdx + 2);
+
+            const c0 = document.getElementById("goldCoin-0");
+            const c1 = document.getElementById("goldCoin-1");
+
+            c0.textContent = `${m0.toFixed(2)}x`;
+            c1.textContent = `${m1.toFixed(2)}x`;
+
+            c0.classList.toggle("passed", currentStep >= baseIdx + 1);
+            c1.classList.toggle("passed", currentStep >= baseIdx + 2);
+        }
+
+        function moveGentlemanChicken(step) {
+            const hero = document.getElementById("gentlemanChicken");
+            hero.classList.remove("hopping");
+            void hero.offsetWidth;
+            hero.classList.add("hopping");
+
+            if (step === 0) {
+                hero.style.left = "4px";
+            } else if (step % 2 === 1) {
+                hero.style.left = "142px";
+            } else {
+                hero.style.left = "284px";
+            }
+        }
+
+        function handleGoldPlayOrAdvance() {
+            const bal = Number(appState.balance || 0);
+            const stake = BET_AMOUNTS[betIdx];
+
+            if (!roundActive) {
+                if (bal < stake) {
+                    showToast("Insufficient balance");
+                    return;
+                }
+                appState.balance = Number((bal - stake).toFixed(2));
+                activeStake = stake;
+                roundActive = true;
+                currentStep = 0;
+                saveState();
+            }
+
+            const nextStep = currentStep + 1;
+            const targetLane = (nextStep % 2 === 1) ? 0 : 1;
+
+            const carTop = carY[targetLane];
+            const carBottom = carTop + CAR_HEIGHT;
+            const chickenTop = 225;
+            const chickenBottom = 325;
+            const hitCar = (carBottom >= chickenTop && carTop <= chickenBottom);
+
+            currentStep = nextStep;
+            moveGentlemanChicken(currentStep);
+            updateGoldCoins();
+
+            if (hitCar) {
+                roundActive = false;
+                showToast(`Hit by vintage car at ${getStepMultiplier(currentStep).toFixed(2)}x!`);
+                setTimeout(() => {
+                    currentStep = 0;
+                    moveGentlemanChicken(0);
+                    updateGoldCoins();
+                    syncUI();
+                }, 1050);
+            } else {
+                syncUI();
+            }
+        }
+
+        function cashoutGoldRound() {
+            if (!roundActive || currentStep <= 0) return;
+
+            const mult = getStepMultiplier(currentStep);
+            const payout = Number((activeStake * mult).toFixed(2));
+            appState.balance = Number((Number(appState.balance || 0) + payout).toFixed(2));
+            lastWinAmount = payout;
+            roundActive = false;
+            saveState();
+
+            showToast(`Cashed out ${mult.toFixed(2)}x • +${payout.toFixed(2)} ETB`, true);
+
+            setTimeout(() => {
+                currentStep = 0;
+                moveGentlemanChicken(0);
+                updateGoldCoins();
+                syncUI();
+            }, 900);
+        }
+
+        renderVintageCars();
+        applyVintageCarY();
+        updateGoldCoins();
+        syncUI();
+        requestAnimationFrame(roadTrafficLoop);
+    </script>
+</body>
+</html>

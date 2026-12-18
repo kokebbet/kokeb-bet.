@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pengu Sport</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --sky-top: #65b7e8;
+            --sky-mid: #9bd4f5;
+            --ice-bright: #d0ebff;
+            --ice-mid: #74c0fc;
+            --ice-deep: #339af0;
+            --panel-dark: #151a22;
+            --panel-card: #1e2530;
+            --btn-green: #42b838;
+            --btn-green-bright: #59d44d;
+            --danger-red: #e53935;
+            --text-white: #ffffff;
+            --border-soft: rgba(255, 255, 255, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: #070a0f;
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .pengu-shell {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 62%, #d8f0ff 62%, #bfe6ff 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Top Header (No Deposit Button) */
+        .top-bar {
+            background: rgba(16, 20, 28, 0.88);
+            padding: 9px 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            z-index: 25;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .balance-pill {
+            background: #121720;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 9px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .etb-tag {
+            background: #2b3648;
+            color: #dce8f7;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1.5px 5px;
+            border-radius: 999px;
+        }
+
+        .menu-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 3px;
+        }
+
+        /* Live Wins Ticker */
+        .live-wins-bar {
+            background: rgba(18, 25, 36, 0.72);
+            padding: 4px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: #e6f4ff;
+            z-index: 20;
+        }
+
+        .live-win-val {
+            color: #69f0ae;
+            font-weight: 800;
+        }
+
+        /* Error / Status Toast */
+        .error-toast {
+            position: fixed;
+            top: 58px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 396px;
+            background: var(--danger-red);
+            color: #ffffff;
+            padding: 11px 14px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 600;
+            box-shadow: 0 8px 22px rgba(229, 57, 53, 0.45);
+        }
+
+        .error-toast.hidden {
+            display: none;
+        }
+
+        .error-toast-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .error-toast-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        /* Game World Viewport */
+        .world-stage {
+            position: relative;
+            flex: 1;
+            min-height: 360px;
+            overflow: hidden;
+        }
+
+        .game-logo-banner {
+            position: relative;
+            z-index: 12;
+            text-align: center;
+            margin-top: 8px;
+            line-height: 0.92;
+            font-weight: 900;
+            font-size: 28px;
+            letter-spacing: 0.5px;
+            color: #4dabf7;
+            -webkit-text-stroke: 2px #1864ab;
+            text-shadow: 0 4px 0 #1864ab, 0 6px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .hamburger-float-btn {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.85);
+            border: 2px solid #74c0fc;
+            color: #1c7ed6;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+        }
+
+        /* Ice Cliff & Snow Highlights */
+        .ice-cliff {
+            position: absolute;
+            left: 74px;
+            top: 88px;
+            width: 215px;
+            height: 196px;
+            background: linear-gradient(155deg, #e7f5ff 0%, #a5d8ff 40%, #4dabf7 78%, #1c7ed6 100%);
+            clip-path: polygon(16% 0%, 82% 0%, 100% 100%, 0% 100%);
+            border-top: 6px solid #ffffff;
+            z-index: 5;
+            box-shadow: inset -14px 0 22px rgba(24, 100, 171, 0.4);
+        }
+
+        .ice-shine-streak {
+            position: absolute;
+            left: 112px;
+            top: 106px;
+            width: 24px;
+            height: 132px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.05));
+            transform: skewX(-12deg);
+            border-radius: 999px;
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .snow-bank-floor {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 92px;
+            background: linear-gradient(180deg, #e7f5ff 0%, #c5e6ff 100%);
+            border-top: 3px solid #ffffff;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        /* Distance Sign */
+        .distance-sign {
+            position: absolute;
+            left: 16px;
+            top: 192px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sign-board {
+            background: #b5653b;
+            border: 2px solid #6d381d;
+            border-radius: 6px;
+            padding: 5px 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.28);
+        }
+
+        .sign-title {
+            font-size: 10px;
+            font-weight: 800;
+            color: #ffe8cc;
+        }
+
+        .sign-val {
+            font-size: 12.5px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .sign-post {
+            width: 8px;
+            height: 44px;
+            background: #7c4022;
+        }
+
+        /* Left-Right Sway & Eye Blink Animations */
+        .penguin-sway-wrap {
+            animation: penguinLeftRight 2.2s ease-in-out infinite alternate;
+        }
+
+        .yeti-sway-wrap {
+            animation: yetiLeftRight 2.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes penguinLeftRight {
+            0% { transform: translateX(-14px) rotate(-3deg); }
+            100% { transform: translateX(14px) rotate(3deg); }
+        }
+
+        @keyframes yetiLeftRight {
+            0% { transform: translateX(-12px) rotate(-2deg); }
+            100% { transform: translateX(12px) rotate(2deg); }
+        }
+
+        .eye-lid-blink {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: eyeBlinkClose 3.4s infinite;
+        }
+
+        @keyframes eyeBlinkClose {
+            0%, 92%, 100% { transform: scaleY(0); }
+            95%, 97% { transform: scaleY(1); }
+        }
+
+        /* Penguin Character */
+        .penguin-actor {
+            position: absolute;
+            left: 142px;
+            top: 34px;
+            width: 70px;
+            height: 70px;
+            z-index: 15;
+            transition: transform 0.08s linear;
+            filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.25));
+        }
+
+        /* Yeti Character with Bat */
+        .yeti-actor {
+            position: absolute;
+            left: 102px;
+            bottom: 8px;
+            width: 156px;
+            height: 146px;
+            z-index: 16;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3));
+        }
+
+        .yeti-swing {
+            transform-origin: 96px 76px;
+            animation: yetiBatSwing 0.35s ease-in-out;
+        }
+
+        @keyframes yetiBatSwing {
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(-38deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* Bottom Control Console */
+        .console-deck {
+            background: var(--panel-dark);
+            border-top: 2px solid rgba(255, 255, 255, 0.14);
+            padding: 8px 9px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 25;
+        }
+
+        .stats-top-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .stat-pill-box {
+            background: var(--panel-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 7px;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .stat-label {
+            color: #9aa7b8;
+        }
+
+        .stat-val {
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .controls-main-grid {
+            display: grid;
+            grid-template-columns: 1fr 82px 1fr;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .stepper-box {
+            background: var(--panel-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 6px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 62px;
+        }
+
+        .stepper-left {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .stepper-title {
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #9aa7b8;
+        }
+
+        .stepper-value-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .bet-field {
+            width: 44px;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 900;
+            outline: none;
+        }
+
+        .speed-label-val {
+            font-size: 11px;
+            font-weight: 900;
+            color: #ffe066;
+        }
+
+        .up-down-col {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .ud-btn {
+            width: 22px;
+            height: 20px;
+            background: #2a3342;
+            border: none;
+            border-radius: 4px;
+            color: #ffffff;
+            font-size: 9px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hold-ring-btn {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, var(--btn-green-bright) 0%, var(--btn-green) 100%);
+            border: 4px solid #8ce99a;
+            box-shadow: 0 0 18px rgba(89, 212, 77, 0.55);
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            text-align: center;
+            padding: 4px;
+        }
+
+        .hold-ring-btn:active {
+            transform: scale(0.95);
+        }
+
+        .last-win-footer {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #cfd8e3;
+            padding-top: 2px;
+        }
+
+        /* Info Modal */
+        .info-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 9, 15, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 700;
+        }
+
+        .info-modal.show {
+            display: flex;
+        }
+
+        .info-card {
+            width: 100%;
+            max-width: 340px;
+            background: var(--panel-card);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .info-card h3 {
+            font-size: 15px;
+            color: #74c0fc;
+        }
+
+        .info-card p {
+            font-size: 12px;
+            color: #e6f4ff;
+            line-height: 1.5;
+        }
+
+        .info-card button {
+            background: var(--btn-green);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="pengu-shell">
+        <!-- Top Header (No Deposit Button) -->
+        <header class="top-bar">
+            <div class="top-left">
+                <button type="button" class="back-btn" onclick="goBackHome()" title="Back">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            </div>
+
+            <div class="balance-pill">
+                <span id="balanceDisplay">0.00</span>
+                <span class="etb-tag">ETB</span>
+            </div>
+
+            <button type="button" class="menu-btn" onclick="toggleInfoModal(true)" title="Rules">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </header>
+
+        <!-- Live Wins Strip -->
+        <div class="live-wins-bar">
+            <span>Live wins:</span>
+            <span><i class="fa-solid fa-circle-user"></i> Player <span class="live-win-val" id="liveWinSample">+120.00 ETB</span></span>
+        </div>
+
+        <!-- Error / Alert Toast -->
+        <div class="error-toast hidden" id="errorToast">
+            <div class="error-toast-left">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span id="errorToastText">Insufficient funds</span>
+            </div>
+            <button type="button" class="error-toast-close" onclick="hideErrorToast()">✕</button>
+        </div>
+
+        <!-- World Stage -->
+        <main class="world-stage" id="worldStage">
+            <div class="game-logo-banner">
+                PENGU<br>SPORT
+            </div>
+
+            <button type="button" class="hamburger-float-btn" onclick="toggleInfoModal(true)" title="Rules">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <!-- Ice Cliff & Snow -->
+            <div class="ice-cliff"></div>
+            <div class="ice-shine-streak"></div>
+            <div class="snow-bank-floor"></div>
+
+            <!-- Distance Sign -->
+            <div class="distance-sign">
+                <div class="sign-board">
+                    <div class="sign-title">Distance:</div>
+                    <div class="sign-val" id="distanceSignVal">0m</div>
+                </div>
+                <div class="sign-post"></div>
+            </div>
+
+            <!-- Penguin Character (Left-Right Motion + Blinking Eyes) -->
+            <div class="penguin-actor" id="penguinEl">
+                <div class="penguin-sway-wrap">
+                    <svg width="70" height="70" viewBox="0 0 70 70">
+                        <!-- Body -->
+                        <ellipse cx="35" cy="43" rx="16" ry="20" fill="#212529" />
+                        <ellipse cx="37" cy="45" rx="11" ry="15" fill="#ffffff" />
+                        <!-- Red Scarf -->
+                        <rect x="21" y="31" width="28" height="7" rx="3.5" fill="#e03131" />
+                        <path d="M25 37 L21 49 L27 49 L30 37 Z" fill="#c92a2a" />
+                        <!-- Head & Santa Hat -->
+                        <circle cx="35" cy="23" r="13" fill="#212529" />
+                        <circle cx="32" cy="21" r="3.6" fill="#ffffff" />
+                        <circle cx="33" cy="21" r="1.7" fill="#111111" />
+                        <circle cx="40" cy="21" r="3.6" fill="#ffffff" />
+                        <circle cx="41" cy="21" r="1.7" fill="#111111" />
+                        <!-- Blinking Eyelids -->
+                        <rect class="eye-lid-blink" x="28" y="17.5" width="8" height="7" rx="3" fill="#212529" />
+                        <rect class="eye-lid-blink" x="36" y="17.5" width="8" height="7" rx="3" fill="#212529" />
+                        <!-- Beak -->
+                        <polygon points="35,24 44,27 35,30" fill="#f59f00" />
+                        <!-- Red Hat -->
+                        <path d="M22 16 Q35 2 49 15 Z" fill="#e03131" />
+                        <rect x="20" y="14" width="30" height="5" rx="2.5" fill="#ffffff" />
+                        <circle cx="49" cy="14" r="4" fill="#ffffff" />
+                        <!-- Feet -->
+                        <ellipse cx="29" cy="64" rx="6" ry="3" fill="#f59f00" />
+                        <ellipse cx="41" cy="64" rx="6" ry="3" fill="#f59f00" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Yeti with Club (Left-Right Motion + Blinking Eyes) -->
+            <div class="yeti-actor" id="yetiEl">
+                <div class="yeti-sway-wrap">
+                    <svg width="156" height="146" viewBox="0 0 156 146">
+                        <!-- Club -->
+                        <g id="yetiClubGroup">
+                            <path d="M88 68 L142 36 Q152 32 148 45 L96 76 Z" fill="#b5653b" stroke="#5c2b12" stroke-width="2" />
+                            <text x="122" y="57" fill="#ffe8cc" font-size="9" font-weight="900" transform="rotate(-28 122 57)">OUT</text>
+                        </g>
+                        <!-- Yeti Body -->
+                        <ellipse cx="76" cy="96" rx="34" ry="36" fill="#f8f9fa" stroke="#adb5bd" stroke-width="2" />
+                        <ellipse cx="76" cy="100" rx="22" ry="24" fill="#e9ecef" />
+                        <!-- Head & Santa Hat -->
+                        <circle cx="76" cy="52" r="21" fill="#f8f9fa" stroke="#adb5bd" stroke-width="2" />
+                        <ellipse cx="76" cy="56" rx="14" ry="11" fill="#ffe3e3" />
+                        <circle cx="70" cy="49" r="3" fill="#212529" />
+                        <circle cx="82" cy="49" r="3" fill="#212529" />
+                        <!-- Blinking Eyelids on Yeti -->
+                        <rect class="eye-lid-blink" x="66.5" y="46" width="7" height="6" rx="2.5" fill="#ffe3e3" />
+                        <rect class="eye-lid-blink" x="78.5" y="46" width="7" height="6" rx="2.5" fill="#ffe3e3" />
+                        <ellipse cx="76" cy="60" rx="7" ry="4" fill="#c92a2a" />
+                        <!-- Hat -->
+                        <path d="M56 38 Q76 16 98 37 Z" fill="#e03131" />
+                        <rect x="54" y="36" width="44" height="6" rx="3" fill="#ffffff" />
+                        <circle cx="98" cy="36" r="4.5" fill="#ffffff" />
+                        <!-- Arms & Feet -->
+                        <path d="M45 78 Q26 92 42 104" stroke="#f8f9fa" stroke-width="11" fill="none" stroke-linecap="round" />
+                        <circle cx="44" cy="105" r="7" fill="#adb5bd" />
+                        <ellipse cx="58" cy="133" rx="12" ry="6" fill="#adb5bd" />
+                        <ellipse cx="94" cy="133" rx="12" ry="6" fill="#adb5bd" />
+                    </svg>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Console -->
+        <section class="console-deck">
+            <div class="stats-top-bar">
+                <div class="stat-pill-box">
+                    <span class="stat-label">BALANCE</span>
+                    <span class="stat-val">
+                        <span id="consoleBalVal">0.00</span>
+                        <span class="etb-tag">ETB</span>
+                    </span>
+                </div>
+                <div class="stat-pill-box">
+                    <span class="stat-label">MULTIPLIER:</span>
+                    <span class="stat-val" id="multiplierVal">x0.00</span>
+                </div>
+            </div>
+
+            <div class="controls-main-grid">
+                <div class="stepper-box">
+                    <div class="stepper-left">
+                        <span class="stepper-title">BET</span>
+                        <div class="stepper-value-row">
+                            <span class="etb-tag">ETB</span>
+                            <input type="number" class="bet-field" id="betAmountInput" value="50" min="1" step="1">
+                        </div>
+                    </div>
+                    <div class="up-down-col">
+                        <button type="button" class="ud-btn" onclick="changeBet(1)">▲</button>
+                        <button type="button" class="ud-btn" onclick="changeBet(-1)">▼</button>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="hold-ring-btn"
+                    id="playHoldBtn"
+                    onpointerdown="startHoldAutoplay()"
+                    onpointerup="endHoldAutoplay()"
+                    onpointerleave="endHoldAutoplay()"
+                    onclick="triggerPenguLaunch()">
+                    <span>HOLD</span>
+                    <i class="fa-solid fa-play" style="font-size:14px;"></i>
+                    <span>TO AUTOPLAY</span>
+                </button>
+
+                <div class="stepper-box">
+                    <div class="stepper-left">
+                        <span class="stepper-title">SPEED</span>
+                        <span class="speed-label-val" id="speedLabelVal">NORMAL</span>
+                    </div>
+                    <div class="up-down-col">
+                        <button type="button" class="ud-btn" onclick="cycleSpeed(1)">▲</button>
+                        <button type="button" class="ud-btn" onclick="cycleSpeed(-1)">▼</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="last-win-footer">
+                Last win: <span id="lastWinDisplay">ETB0.00</span>
+            </div>
+        </section>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="info-modal" id="infoModal" onclick="if(event.target===this) toggleInfoModal(false)">
+        <div class="info-card">
+            <h3>Pengu Sport</h3>
+            <p>Press or hold the green button to launch the penguin off the ice cliff. Watch the <strong>Distance</strong> and <strong>MULTIPLIER</strong> climb until landing.</p>
+            <p>If your balance is insufficient, <strong>Insufficient funds</strong> is shown.</p>
+            <button type="button" onclick="toggleInfoModal(false)">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const SPEEDS = [
+            { label: "SLOW", multSpeed: 0.7 },
+            { label: "NORMAL", multSpeed: 1.0 },
+            { label: "FAST", multSpeed: 1.55 }
+        ];
+
+        let userData = JSON.parse(localStorage.getItem("edilbit_user")) || {
+            name: "Player",
+            balance: 0
+        };
+
+        let speedIndex = 1;
+        let isLaunching = false;
+        let autoPlayHolding = false;
+        let holdTimer = null;
+        let toastTimer = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            syncBalanceUI();
+            updateSpeedLabel();
+        });
+
+        function saveBalance() {
+            localStorage.setItem("edilbit_user", JSON.stringify(userData));
+            syncBalanceUI();
+        }
+
+        function syncBalanceUI() {
+            const bal = Number(userData.balance || 0).toFixed(2);
+            document.getElementById("balanceDisplay").textContent = bal;
+            document.getElementById("consoleBalVal").textContent = bal;
+        }
+
+        function goBackHome() {
+            window.location.href = "../index.html";
+        }
+
+        function showErrorToast(msg = "Insufficient funds") {
+            const toast = document.getElementById("errorToast");
+            document.getElementById("errorToastText").textContent = msg;
+            toast.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add("hidden"), 3000);
+        }
+
+        function hideErrorToast() {
+            document.getElementById("errorToast").classList.add("hidden");
+        }
+
+        function toggleInfoModal(show) {
+            document.getElementById("infoModal").classList.toggle("show", show);
+        }
+
+        function getBetVal() {
+            const v = parseFloat(document.getElementById("betAmountInput").value);
+            return isNaN(v) || v <= 0 ? 0 : v;
+        }
+
+        function changeBet(delta) {
+            if (isLaunching) return;
+            const input = document.getElementById("betAmountInput");
+            const next = Math.max(1, (parseInt(input.value, 10) || 50) + delta * 10);
+            input.value = next;
+        }
+
+        function cycleSpeed(dir) {
+            speedIndex = (speedIndex + dir + SPEEDS.length) % SPEEDS.length;
+            updateSpeedLabel();
+        }
+
+        function updateSpeedLabel() {
+            document.getElementById("speedLabelVal").textContent = SPEEDS[speedIndex].label;
+        }
+
+        function hasEnoughBalance(amt) {
+            const bal = Number(userData.balance || 0);
+            return bal > 0 && amt > 0 && bal >= amt;
+        }
+
+        function startHoldAutoplay() {
+            clearTimeout(holdTimer);
+            holdTimer = setTimeout(() => {
+                autoPlayHolding = true;
+                if (!isLaunching) triggerPenguLaunch();
+            }, 450);
+        }
+
+        function endHoldAutoplay() {
+            clearTimeout(holdTimer);
+            autoPlayHolding = false;
+        }
+
+        function triggerPenguLaunch() {
+            if (isLaunching) return;
+
+            const bet = getBetVal();
+            if (bet <= 0) {
+                showErrorToast("Enter a valid bet amount");
+                autoPlayHolding = false;
+                return;
+            }
+
+            if (!hasEnoughBalance(bet)) {
+                showErrorToast("Insufficient funds");
+                autoPlayHolding = false;
+                return;
+            }
+
+            hideErrorToast();
+            isLaunching = true;
+
+            userData.balance = Number((Number(userData.balance) - bet).toFixed(2));
+            saveBalance();
+
+            const club = document.getElementById("yetiClubGroup");
+            club.classList.remove("yeti-swing");
+            void club.offsetWidth;
+            club.classList.add("yeti-swing");
+
+            const targetDist = Math.floor(25 + Math.random() * 145);
+            const finalMult = Number((0.4 + Math.random() * 2.8).toFixed(2));
+            const winAmount = Number((bet * finalMult).toFixed(2));
+
+            const penguin = document.getElementById("penguinEl");
+            const speedFactor = SPEEDS[speedIndex].multSpeed;
+            const duration = 1800 / speedFactor;
+            const startTime = performance.now();
+
+            function animateFlight(now) {
+                const p = Math.min((now - startTime) / duration, 1);
+                const curDist = Math.floor(targetDist * p);
+                const curMult = (finalMult * p).toFixed(2);
+
+                document.getElementById("distanceSignVal").textContent = `${curDist}m`;
+                document.getElementById("multiplierVal").textContent = `x${curMult}`;
+
+                const moveX = p * 145;
+                const arcY = -Math.sin(p * Math.PI) * 95 + p * 125;
+                const spinDeg = p * 720;
+                penguin.style.transform = `translate(${moveX}px, ${arcY}px) rotate(${spinDeg}deg)`;
+
+                if (p < 1) {
+                    requestAnimationFrame(animateFlight);
+                } else {
+                    userData.balance = Number((Number(userData.balance) + winAmount).toFixed(2));
+                    saveBalance();
+                    document.getElementById("lastWinDisplay").textContent = `ETB${winAmount.toFixed(2)}`;
+                    document.getElementById("liveWinSample").textContent = `+${winAmount.toFixed(2)} ETB`;
+
+                    setTimeout(() => {
+                        penguin.style.transform = "translate(0px, 0px) rotate(0deg)";
+                        document.getElementById("distanceSignVal").textContent = "0m";
+                        document.getElementById("multiplierVal").textContent = "x0.00";
+                        isLaunching = false;
+
+                        if (autoPlayHolding) {
+                            triggerPenguLaunch();
+                        }
+                    }, 650);
+                }
+            }
+
+            requestAnimationFrame(animateFlight);
+        }
+    </script>
+</body>
+</html>

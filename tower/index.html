@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Goblin Tower</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #050608;
+            --wood-frame: #7c4d25;
+            --wood-dark: #4e2f15;
+            --tower-inner: #5c3b20;
+            --crate-wood: #8f5b30;
+            --crate-border: #432811;
+            --bet-lime: #78c828;
+            --cash-gold: #eab308;
+            --gold: #f5b82e;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .gbt-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: #2b3a1e;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* GOBLIN TOWER Header Strip */
+        .tower-title-strip {
+            background: #1c1915;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .goblin-brand-title {
+            font-size: 17px;
+            font-weight: 950;
+            letter-spacing: 0.6px;
+            color: #f8fafc;
+        }
+
+        .goblin-bal-pill {
+            background: #2e2a24;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #f3f4f6;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .etb-badge-sm {
+            background: #9ca3af;
+            color: #111827;
+            font-size: 8px;
+            font-weight: 950;
+            padding: 2px 4px;
+            border-radius: 50%;
+        }
+
+        /* Wood Tower Arena */
+        .tower-arena-wrap {
+            background: linear-gradient(180deg, #689f38 0%, #558b2f 42%, #795548 42%, #5d4037 100%);
+            padding: 8px 10px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        /* Red & Cream Scalloped Awning */
+        .awning-roof-strip {
+            width: 100%;
+            max-width: 392px;
+            height: 22px;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            border-radius: 10px 10px 0 0;
+            overflow: hidden;
+            border: 2px solid var(--wood-dark);
+            border-bottom: none;
+        }
+
+        .awning-seg-red { background: #dc2626; }
+        .awning-seg-crm { background: #fef3c7; }
+
+        /* Wooden Tower Frame */
+        .wooden-tower-body {
+            width: 100%;
+            max-width: 392px;
+            background: var(--tower-inner);
+            border-left: 12px solid var(--wood-frame);
+            border-right: 12px solid var(--wood-frame);
+            border-bottom: 10px solid var(--wood-frame);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55), 0 8px 20px rgba(0, 0, 0, 0.6);
+            padding: 6px 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* 4 IN Pots Row */
+        .in-pots-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            padding: 2px 0;
+        }
+
+        .in-pot-card {
+            background: rgba(30, 17, 7, 0.65);
+            border-radius: 6px;
+            padding: 4px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+        }
+
+        .in-pot-letters {
+            font-size: 9px;
+            font-weight: 950;
+            color: #d1d5db;
+            letter-spacing: 0.5px;
+        }
+
+        /* Multiplier Row Header */
+        .mult-header-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .mult-slot-pill {
+            background: rgba(24, 13, 5, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 5px;
+            padding: 4px 2px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 900;
+            color: #e5e7eb;
+        }
+
+        .mult-slot-pill.current-tier {
+            background: rgba(245, 184, 46, 0.25);
+            border-color: #facc15;
+            color: #fde047;
+        }
+
+        /* 9 Rows x 4 Columns Wooden Crates Grid */
+        .crates-matrix-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .crate-floor-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            padding: 2px;
+            border-radius: 6px;
+            transition: background 0.15s ease;
+        }
+
+        .crate-floor-row.active-floor {
+            background: rgba(250, 204, 21, 0.18);
+            box-shadow: inset 0 0 0 1.5px rgba(250, 204, 21, 0.65);
+        }
+
+        .wood-crate-tile {
+            height: 28px;
+            background: linear-gradient(180deg, #9c6436 0%, var(--crate-wood) 100%);
+            border: 1.5px solid var(--crate-border);
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 950;
+            color: #ffffff;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        /* Cross-brace planks inside closed crate */
+        .wood-crate-tile.closed-crate::before,
+        .wood-crate-tile.closed-crate::after {
+            content: "";
+            position: absolute;
+            left: -10%;
+            right: -10%;
+            top: 50%;
+            height: 2px;
+            background: rgba(45, 25, 10, 0.55);
+        }
+
+        .wood-crate-tile.closed-crate::before {
+            transform: rotate(19deg);
+        }
+
+        .wood-crate-tile.closed-crate::after {
+            transform: rotate(-19deg);
+        }
+
+        .wood-crate-tile.opened-safe {
+            background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+            border-color: #86efac;
+        }
+
+        .wood-crate-tile.opened-bomb {
+            background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+            border-color: #fca5a5;
+        }
+
+        /* Bet Bar, BET Button & Difficulty Footer */
+        .tower-controls-stack {
+            width: 100%;
+            max-width: 392px;
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .min-bet-max-card {
+            background: #f5ebd6;
+            border-radius: 8px;
+            padding: 5px 6px;
+            display: grid;
+            grid-template-columns: 54px 1fr 54px;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mm-cream-btn {
+            height: 32px;
+            background: #e5d5b5;
+            border: none;
+            border-radius: 5px;
+            color: #4b382a;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .tower-bet-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #1f2937;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 950;
+            outline: none;
+        }
+
+        .tower-bet-cta {
+            width: 100%;
+            height: 46px;
+            background: linear-gradient(180deg, #84d630 0%, var(--bet-lime) 100%);
+            border: 2px solid #4d7c0f;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 950;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        .tower-bet-cta.cashout-mode {
+            background: linear-gradient(180deg, #facc15 0%, var(--cash-gold) 100%);
+            border-color: #a16207;
+            color: #111827;
+        }
+
+        .diff-select-box {
+            width: 100%;
+            height: 36px;
+            background: #23272e;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 7px;
+            padding: 0 12px;
+            color: #f3f4f6;
+            font-size: 12.5px;
+            font-weight: 800;
+            outline: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="gbt-shell">
+        <!-- Top System Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.75</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- GOBLIN TOWER Strip -->
+        <div class="tower-title-strip">
+            <div class="goblin-brand-title">GOBLIN TOWER</div>
+            <div class="goblin-bal-pill">
+                <span id="subBarBal">0.75</span>
+                <span class="etb-badge-sm">ETB</span>
+            </div>
+            <button type="button" style="background:none;border:none;color:#e5e7eb;font-size:16px;cursor:pointer;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Tower Arena -->
+        <div class="tower-arena-wrap">
+            <!-- Red & Cream Scalloped Awning -->
+            <div class="awning-roof-strip">
+                <div class="awning-seg-red"></div>
+                <div class="awning-seg-crm"></div>
+                <div class="awning-seg-red"></div>
+                <div class="awning-seg-crm"></div>
+                <div class="awning-seg-red"></div>
+                <div class="awning-seg-crm"></div>
+                <div class="awning-seg-red"></div>
+                <div class="awning-seg-crm"></div>
+            </div>
+
+            <!-- Wooden Tower Body -->
+            <div class="wooden-tower-body">
+                <!-- 4 IN Pots -->
+                <div class="in-pots-row">
+                    <div class="in-pot-card">
+                        <svg width="24" height="18" viewBox="0 0 28 20">
+                            <ellipse cx="14" cy="13" rx="11" ry="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                            <ellipse cx="14" cy="8" rx="9" ry="3.5" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+                        </svg>
+                        <span class="in-pot-letters">IN</span>
+                    </div>
+                    <div class="in-pot-card">
+                        <svg width="24" height="18" viewBox="0 0 28 20">
+                            <ellipse cx="14" cy="13" rx="11" ry="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                            <ellipse cx="14" cy="8" rx="9" ry="3.5" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+                        </svg>
+                        <span class="in-pot-letters">IN</span>
+                    </div>
+                    <div class="in-pot-card">
+                        <svg width="24" height="18" viewBox="0 0 28 20">
+                            <ellipse cx="14" cy="13" rx="11" ry="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                            <ellipse cx="14" cy="8" rx="9" ry="3.5" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+                        </svg>
+                        <span class="in-pot-letters">IN</span>
+                    </div>
+                    <div class="in-pot-card">
+                        <svg width="24" height="18" viewBox="0 0 28 20">
+                            <ellipse cx="14" cy="13" rx="11" ry="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                            <ellipse cx="14" cy="8" rx="9" ry="3.5" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+                        </svg>
+                        <span class="in-pot-letters">IN</span>
+                    </div>
+                </div>
+
+                <!-- Multiplier Row (x1.12, x1.4, x1.75, x2.18) -->
+                <div class="mult-header-row" id="multHeaderRow"></div>
+
+                <!-- 9 Floors x 4 Crates Matrix -->
+                <div class="crates-matrix-grid" id="cratesMatrixGrid"></div>
+            </div>
+
+            <!-- Bet, BET/CASHOUT & Difficulty Controls -->
+            <div class="tower-controls-stack">
+                <div class="min-bet-max-card">
+                    <button type="button" class="mm-cream-btn" onclick="setMinBet()">Min</button>
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        class="tower-bet-input"
+                        id="betAmountInput"
+                        value="0.74"
+                        onchange="syncBetInput()"
+                    >
+                    <button type="button" class="mm-cream-btn" onclick="setMaxBet()">Max</button>
+                </div>
+
+                <button type="button" class="tower-bet-cta" id="towerActionBtn" onclick="handleBetOrCashout()">
+                    BET
+                </button>
+
+                <select class="diff-select-box" id="diffSelect" onchange="changeDifficulty()">
+                    <option value="Easy" selected>Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FLOOR_COUNT = 9;
+        const COLS_PER_FLOOR = 4;
+
+        const DIFF_CONFIG = {
+            Easy:   { bombsPerRow: 1, mults: [1.12, 1.40, 1.75, 2.18, 2.73, 3.41, 4.26, 5.33, 6.66] },
+            Medium: { bombsPerRow: 2, mults: [1.45, 2.15, 3.20, 4.75, 7.05, 10.5, 15.6, 23.2, 34.5] },
+            Hard:   { bombsPerRow: 3, mults: [2.85, 5.70, 11.4, 22.8, 45.6, 91.2, 182,  365,  730] }
+        };
+
+        let difficulty = "Easy";
+        let betAmount = 0.74;
+        let activeStake = 0;
+        let roundActive = false;
+        let currentFloorIdx = 8; // Bottom row (index 8) is first floor to climb; climbs up to 0
+        let currentOdd = 1.00;
+        let bombMap = []; // [floor][col] boolean
+        let openedMap = []; // [floor][col] "safe" | "bomb" | null
+        let toastTimer = null;
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0.75,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function generateBombLayout() {
+            const bombsCount = DIFF_CONFIG[difficulty].bombsPerRow;
+            bombMap = [];
+            openedMap = [];
+            for (let r = 0; r < FLOOR_COUNT; r++) {
+                const rowBombs = Array(COLS_PER_FLOOR).fill(false);
+                const rowOpened = Array(COLS_PER_FLOOR).fill(null);
+                let placed = 0;
+                while (placed < bombsCount) {
+                    const c = Math.floor(Math.random() * COLS_PER_FLOOR);
+                    if (!rowBombs[c]) {
+                        rowBombs[c] = true;
+                        placed += 1;
+                    }
+                }
+                bombMap.push(rowBombs);
+                openedMap.push(rowOpened);
+            }
+        }
+        generateBombLayout();
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function renderMultHeaders() {
+            const mults = DIFF_CONFIG[difficulty].mults;
+            // Show 4 visible multipliers matching the reference layout
+            const visible4 = [mults[0], mults[1], mults[2], mults[3]];
+            const stepReached = Math.max(0, (FLOOR_COUNT - 1) - currentFloorIdx);
+            const hdr = document.getElementById("multHeaderRow");
+            hdr.innerHTML = visible4.map((m, idx) => `
+                <div class="mult-slot-pill ${roundActive && stepReached === idx ? "current-tier" : ""}">
+                    x${m}
+                </div>
+            `).join("");
+        }
+
+        function renderCratesMatrix() {
+            const grid = document.getElementById("cratesMatrixGrid");
+            grid.innerHTML = "";
+
+            for (let r = 0; r < FLOOR_COUNT; r++) {
+                const rowEl = document.createElement("div");
+                rowEl.className = `crate-floor-row ${roundActive && r === currentFloorIdx ? "active-floor" : ""}`;
+
+                for (let c = 0; c < COLS_PER_FLOOR; c++) {
+                    const state = openedMap[r] && openedMap[r][c];
+                    const tile = document.createElement("button");
+                    tile.type = "button";
+                    tile.className = "wood-crate-tile";
+
+                    if (state === "safe") {
+                        tile.classList.add("opened-safe");
+                        tile.textContent = "💎";
+                    } else if (state === "bomb") {
+                        tile.classList.add("opened-bomb");
+                        tile.textContent = "💣";
+                    } else {
+                        tile.classList.add("closed-crate");
+                    }
+
+                    tile.onclick = () => pickCrate(r, c);
+                    rowEl.appendChild(tile);
+                }
+
+                grid.appendChild(rowEl);
+            }
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("subBarBal").textContent = bal.toFixed(2);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            const btn = document.getElementById("towerActionBtn");
+            if (roundActive && currentFloorIdx < FLOOR_COUNT - 1) {
+                const cashVal = (activeStake * currentOdd).toFixed(2);
+                btn.textContent = `CASHOUT (${cashVal})`;
+                btn.classList.add("cashout-mode");
+            } else {
+                btn.textContent = "BET";
+                btn.classList.remove("cashout-mode");
+            }
+
+            renderMultHeaders();
+            renderCratesMatrix();
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function syncBetInput() {
+            const v = parseFloat(document.getElementById("betAmountInput").value);
+            betAmount = (!Number.isNaN(v) && v > 0) ? Number(v.toFixed(2)) : 0.10;
+            document.getElementById("betAmountInput").value = betAmount.toFixed(2);
+        }
+
+        function setMinBet() {
+            if (roundActive) return;
+            betAmount = 0.10;
+            document.getElementById("betAmountInput").value = betAmount.toFixed(2);
+        }
+
+        function setMaxBet() {
+            if (roundActive) return;
+            const bal = Number(appState.balance || 0);
+            betAmount = bal > 0 ? Number(bal.toFixed(2)) : 0.74;
+            document.getElementById("betAmountInput").value = betAmount.toFixed(2);
+        }
+
+        function changeDifficulty() {
+            if (roundActive) {
+                document.getElementById("diffSelect").value = difficulty;
+                return;
+            }
+            difficulty = document.getElementById("diffSelect").value;
+            generateBombLayout();
+            syncUI();
+        }
+
+        function handleBetOrCashout() {
+            if (roundActive && currentFloorIdx < FLOOR_COUNT - 1) {
+                const payout = Number((activeStake * currentOdd).toFixed(2));
+                appState.balance = Number((Number(appState.balance || 0) + payout).toFixed(2));
+                roundActive = false;
+                saveState();
+                showToast(`Cashed out at x${currentOdd.toFixed(2)} • +${payout.toFixed(2)} ETB`, true);
+                return;
+            }
+
+            if (roundActive) return;
+
+            syncBetInput();
+            const bal = Number(appState.balance || 0);
+            if (bal < betAmount || betAmount <= 0) {
+                showToast("Insufficient balance");
+                return;
+            }
+
+            appState.balance = Number((bal - betAmount).toFixed(2));
+            activeStake = betAmount;
+            roundActive = true;
+            currentFloorIdx = FLOOR_COUNT - 1;
+            currentOdd = 1.00;
+            generateBombLayout();
+            saveState();
+            showToast(`Tower started! Pick a crate on the bottom row.`, true);
+        }
+
+        function pickCrate(rowIdx, colIdx) {
+            if (!roundActive) {
+                showToast("Press BET first to climb the tower");
+                return;
+            }
+            if (rowIdx !== currentFloorIdx) {
+                showToast("Pick a crate on the highlighted active row");
+                return;
+            }
+            if (openedMap[rowIdx][colIdx]) return;
+
+            if (bombMap[rowIdx][colIdx]) {
+                openedMap[rowIdx][colIdx] = "bomb";
+                roundActive = false;
+                syncUI();
+                showToast("Goblin trap! Round over.");
+                return;
+            }
+
+            openedMap[rowIdx][colIdx] = "safe";
+            const stepIndex = (FLOOR_COUNT - 1) - rowIdx;
+            const mults = DIFF_CONFIG[difficulty].mults;
+            currentOdd = mults[Math.min(stepIndex, mults.length - 1)];
+
+            if (rowIdx === 0) {
+                const topPayout = Number((activeStake * currentOdd).toFixed(2));
+                appState.balance = Number((Number(appState.balance || 0) + topPayout).toFixed(2));
+                roundActive = false;
+                saveState();
+                showToast(`Reached top of tower! Won +${topPayout.toFixed(2)} ETB`, true);
+            } else {
+                currentFloorIdx -= 1;
+                syncUI();
+            }
+        }
+
+        syncUI();
+    </script>
+</body>
+</html>

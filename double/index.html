@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Double Roulette</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #050608;
+            --board-dark: #101215;
+            --card-bg: #171a1f;
+            --red-tile: #d92b4b;
+            --green-tile: #26b858;
+            --dark-tile: #242933;
+            --gold: #f5b82e;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .dbl-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--board-dark);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top System Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* DOUBLE Header Bar */
+        .double-top-bar {
+            background: #14171c;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .double-wordmark {
+            font-size: 21px;
+            font-weight: 950;
+            letter-spacing: 1px;
+            color: #f3f4f6;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .double-o-ring {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            border: 3.5px solid #f3f4f6;
+            display: inline-block;
+        }
+
+        .double-bal-chip {
+            background: #22262e;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 900;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .etb-circle {
+            background: #e5e7eb;
+            color: #111827;
+            font-size: 7.5px;
+            font-weight: 950;
+            padding: 2px 4px;
+            border-radius: 50%;
+        }
+
+        /* Previous Results History Strip */
+        .history-strip {
+            background: #121519;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            overflow-x: auto;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .hist-chip {
+            min-width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 900;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+            flex-shrink: 0;
+        }
+
+        .hist-chip.red { background: var(--red-tile); }
+        .hist-chip.green { background: var(--green-tile); }
+        .hist-chip.dark { background: #262c36; color: #9ca3af; }
+
+        /* Timer / Rolling Status */
+        .round-timer-area {
+            padding: 10px 14px 6px;
+            text-align: center;
+        }
+
+        .round-id-text {
+            font-size: 11px;
+            font-weight: 700;
+            color: #9ca3af;
+            margin-bottom: 2px;
+        }
+
+        .round-phase-title {
+            font-size: 16px;
+            font-weight: 900;
+            color: #f3f4f6;
+            min-height: 22px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background: #22262e;
+            border-radius: 999px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 100%;
+            background: var(--green-tile);
+            transition: width 0.25s linear;
+        }
+
+        /* Horizontal Rolling Roulette Track */
+        .roulette-stage-wrap {
+            position: relative;
+            height: 118px;
+            margin: 6px 0 10px;
+            overflow: hidden;
+            background: #0d0f12;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+        }
+
+        .roulette-stage-wrap::before,
+        .roulette-stage-wrap::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 44px;
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        .roulette-stage-wrap::before {
+            left: 0;
+            background: linear-gradient(90deg, #0d0f12, transparent);
+        }
+
+        .roulette-stage-wrap::after {
+            right: 0;
+            background: linear-gradient(270deg, #0d0f12, transparent);
+        }
+
+        .center-pointer-tri {
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 9px solid #f97316;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .roulette-belt {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            will-change: transform;
+            padding-left: 6px;
+        }
+
+        .roulette-card {
+            width: 72px;
+            height: 94px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 4px;
+            border: 1.5px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .roulette-card.red {
+            background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%);
+        }
+
+        .roulette-card.green {
+            background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+        }
+
+        .roulette-card.dark {
+            background: linear-gradient(180deg, #272c35 0%, #181b20 100%);
+        }
+
+        .roulette-card.landed-highlight {
+            border-color: #fde047;
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.75);
+        }
+
+        .rc-mult {
+            font-size: 13px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .rc-num {
+            font-size: 13px;
+            font-weight: 800;
+            color: #e5e7eb;
+        }
+
+        /* Stake Stepper Bar (MIN | /2 | 0.74 | x2 | MAX) */
+        .stake-deck-wrap {
+            padding: 0 10px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stake-bar-5 {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 5px;
+            display: grid;
+            grid-template-columns: 44px 38px 1fr 38px 44px;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mod-btn {
+            height: 34px;
+            background: #23272f;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 7px;
+            color: #9ca3af;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .stake-input-box {
+            height: 34px;
+            background: #101216;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 7px;
+            color: #ffffff;
+            text-align: center;
+            font-size: 13.5px;
+            font-weight: 900;
+            width: 100%;
+            outline: none;
+        }
+
+        /* Three Bet Buttons (Red 2x | Green 14x | Dark 2x) */
+        .three-bet-btns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .choice-bet-btn {
+            border: none;
+            border-radius: 9px;
+            padding: 11px 6px;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        .choice-bet-btn.red { background: var(--red-tile); }
+        .choice-bet-btn.green { background: var(--green-tile); }
+        .choice-bet-btn.dark { background: #262b34; }
+
+        .choice-bet-btn.has-bet {
+            outline: 2.5px solid #fde047;
+        }
+
+        .cbb-title {
+            font-size: 12.5px;
+            font-weight: 900;
+        }
+
+        .cbb-sub {
+            font-size: 10.5px;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+
+        /* Live Bets Summary Box */
+        .live-bets-box {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 12px;
+            min-height: 120px;
+        }
+
+        .live-bets-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .color-sq {
+            width: 24px;
+            height: 24px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="dbl-shell">
+        <!-- Top Mini Header -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.75</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- DOUBLE Top Bar -->
+        <div class="double-top-bar">
+            <div class="double-wordmark">
+                D<span class="double-o-ring"></span><span class="double-o-ring"></span>BLE
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div class="double-bal-chip">
+                    <span id="doubleBalText">0.75</span>
+                    <span class="etb-circle">ETB</span>
+                </div>
+                <button type="button" onclick="forceSpinNow()" title="Spin Now" style="background:none;border:none;color:#d1d5db;font-size:16px;cursor:pointer;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Previous Winning Chips -->
+        <div class="history-strip" id="historyStrip"></div>
+
+        <!-- 15s Countdown / Rolling Status -->
+        <div class="round-timer-area">
+            <div class="round-id-text" id="roundIdText">Round id: 211702</div>
+            <div class="round-phase-title" id="roundPhaseTitle">Next round in: 15s</div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Horizontal Rolling Roulette Belt -->
+        <div class="roulette-stage-wrap">
+            <div class="center-pointer-tri"></div>
+            <div class="roulette-belt" id="rouletteBelt"></div>
+        </div>
+
+        <!-- Stake & 3-Color Bet Buttons -->
+        <div class="stake-deck-wrap">
+            <div class="stake-bar-5">
+                <button type="button" class="mod-btn" onclick="applyStakeMod('min')">MIN</button>
+                <button type="button" class="mod-btn" onclick="applyStakeMod('half')">/2</button>
+                <input type="number" step="0.01" class="stake-input-box" id="stakeInput" value="0.74" onchange="onStakeInputChange()">
+                <button type="button" class="mod-btn" onclick="applyStakeMod('dbl')">x2</button>
+                <button type="button" class="mod-btn" onclick="applyStakeMod('max')">MAX</button>
+            </div>
+
+            <div class="three-bet-btns">
+                <button type="button" class="choice-bet-btn red" id="betBtn-red" onclick="placeDoubleBet('red', 2)">
+                    <span class="cbb-title">Place Bet</span>
+                    <span class="cbb-sub">Win 2x</span>
+                </button>
+
+                <button type="button" class="choice-bet-btn green" id="betBtn-green" onclick="placeDoubleBet('green', 14)">
+                    <span class="cbb-title">Place Bet</span>
+                    <span class="cbb-sub">Win 14x</span>
+                </button>
+
+                <button type="button" class="choice-bet-btn dark" id="betBtn-dark" onclick="placeDoubleBet('dark', 2)">
+                    <span class="cbb-title">Place Bet</span>
+                    <span class="cbb-sub">Win 2x</span>
+                </button>
+            </div>
+
+            <!-- Live Bets Summary -->
+            <div class="live-bets-box">
+                <div class="live-bets-hdr">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="color-sq" style="background:var(--red-tile);"></span>
+                        <span>Win 2x</span>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="color:#9ca3af;font-size:10.5px;">Total Bets: <span id="totalBetsCount">0</span></div>
+                        <div style="color:#f43f5e;font-size:13px;font-weight:900;" id="totalBetsSum">ETB 0.00</div>
+                    </div>
+                </div>
+                <div id="activeBetsList" style="font-size:12px;color:#cbd5e1;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set to 15 seconds per cycle; change to 900 if you ever want 15 minutes
+        const COUNTDOWN_SECONDS = 15;
+        const CARD_WIDTH = 78; // 72px card + 6px gap
+
+        // Wheel pattern: green 0, reds 1..7, darks 8..14 repeated across belt
+        const WHEEL_SLOTS = [
+            { color: "dark", mult: "2x", num: 8 },
+            { color: "dark", mult: "2x", num: 9 },
+            { color: "red",  mult: "2x", num: 2 },
+            { color: "dark", mult: "2x", num: 11 },
+            { color: "dark", mult: "2x", num: 8 },
+            { color: "dark", mult: "2x", num: 11 },
+            { color: "dark", mult: "2x", num: 13 },
+            { color: "green",mult: "14x",num: 0 },
+            { color: "dark", mult: "2x", num: 10 },
+            { color: "red",  mult: "2x", num: 1 },
+            { color: "red",  mult: "2x", num: 3 },
+            { color: "red",  mult: "2x", num: 4 },
+            { color: "red",  mult: "2x", num: 5 },
+            { color: "red",  mult: "2x", num: 6 },
+            { color: "red",  mult: "2x", num: 7 },
+            { color: "dark", mult: "2x", num: 12 },
+            { color: "dark", mult: "2x", num: 14 }
+        ];
+
+        const REPEAT_COPIES = 6;
+        const totalBeltCards = WHEEL_SLOTS.length * REPEAT_COPIES;
+
+        let roundId = 211702;
+        let secondsLeft = COUNTDOWN_SECONDS;
+        let phase = "COUNTDOWN"; // "COUNTDOWN" | "ROLLING" | "SETTLED"
+        let beltOffsetPx = 0;
+        let animFrameId = null;
+        let toastTimer = null;
+
+        let historyChips = [
+            { color: "dark", num: 8 },
+            { color: "dark", num: 9 },
+            { color: "red",  num: 2 },
+            { color: "dark", num: 11 },
+            { color: "dark", num: 8 },
+            { color: "dark", num: 11 },
+            { color: "dark", num: 13 },
+            { color: "green",num: 0 },
+            { color: "dark", num: 10 }
+        ];
+
+        let roundBets = []; // { color, mult, amount }
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0.75,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncBalances();
+        }
+
+        function syncBalances() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("doubleBalText").textContent = bal.toFixed(2);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            const sum = roundBets.reduce((acc, b) => acc + b.amount, 0);
+            document.getElementById("totalBetsCount").textContent = String(roundBets.length);
+            document.getElementById("totalBetsSum").textContent = `ETB ${sum.toFixed(2)}`;
+
+            document.getElementById("betBtn-red").classList.toggle("has-bet", roundBets.some(b => b.color === "red"));
+            document.getElementById("betBtn-green").classList.toggle("has-bet", roundBets.some(b => b.color === "green"));
+            document.getElementById("betBtn-dark").classList.toggle("has-bet", roundBets.some(b => b.color === "dark"));
+
+            const listEl = document.getElementById("activeBetsList");
+            if (roundBets.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center;color:#6b7280;padding:12px 0;">No bets placed yet</div>`;
+            } else {
+                listEl.innerHTML = roundBets.map(b =>
+                    `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+                        <span><b>${b.color.toUpperCase()}</b> (${b.mult}x)</span>
+                        <span>ETB ${b.amount.toFixed(2)}</span>
+                    </div>`
+                ).join("");
+            }
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function renderHistoryChips() {
+            const strip = document.getElementById("historyStrip");
+            strip.innerHTML = historyChips.slice(-10).map(item =>
+                `<div class="hist-chip ${item.color}">${item.num}</div>`
+            ).join("");
+        }
+
+        function buildRouletteBelt() {
+            const belt = document.getElementById("rouletteBelt");
+            belt.innerHTML = "";
+            for (let i = 0; i < totalBeltCards; i++) {
+                const slot = WHEEL_SLOTS[i % WHEEL_SLOTS.length];
+                const card = document.createElement("div");
+                card.className = `roulette-card ${slot.color}`;
+                card.id = `rCard-${i}`;
+                card.innerHTML = `
+                    <span class="rc-mult">${slot.mult}</span>
+                    <span class="rc-num">${slot.num}</span>
+                `;
+                belt.appendChild(card);
+            }
+            applyBeltTransform();
+        }
+
+        function applyBeltTransform() {
+            const belt = document.getElementById("rouletteBelt");
+            if (belt) {
+                belt.style.transform = `translateX(${-beltOffsetPx}px)`;
+            }
+        }
+
+        function getStakeValue() {
+            const val = parseFloat(document.getElementById("stakeInput").value);
+            return isNaN(val) || val <= 0 ? 0.5 : Number(val.toFixed(2));
+        }
+
+        function onStakeInputChange() {
+            const v = getStakeValue();
+            document.getElementById("stakeInput").value = v.toFixed(2);
+        }
+
+        function applyStakeMod(mode) {
+            if (phase !== "COUNTDOWN") return;
+            const bal = Number(appState.balance || 0);
+            let cur = getStakeValue();
+
+            if (mode === "min") cur = 0.50;
+            else if (mode === "half") cur = Math.max(0.50, cur / 2);
+            else if (mode === "dbl") cur = cur * 2;
+            else if (mode === "max") cur = Math.max(0.50, bal);
+
+            document.getElementById("stakeInput").value = cur.toFixed(2);
+        }
+
+        function placeDoubleBet(colorChoice, mult) {
+            if (phase !== "COUNTDOWN") {
+                showToast("Wait for the next countdown round");
+                return;
+            }
+            const amount = getStakeValue();
+            const bal = Number(appState.balance || 0);
+
+            if (bal < amount) {
+                showToast("Insufficient balance");
+                return;
+            }
+
+            appState.balance = Number((bal - amount).toFixed(2));
+            roundBets.push({ color: colorChoice, mult, amount });
+            saveState();
+            showToast(`Bet ${amount.toFixed(2)} ETB on ${colorChoice.toUpperCase()} (${mult}x)`, true);
+        }
+
+        function getLandedSlotAtCenter() {
+            const stageW = document.querySelector(".roulette-stage-wrap").clientWidth || 400;
+            const centerXInBelt = beltOffsetPx + stageW / 2 - 6;
+            const idx = Math.max(0, Math.min(totalBeltCards - 1, Math.floor(centerXInBelt / CARD_WIDTH)));
+            return { idx, slot: WHEEL_SLOTS[idx % WHEEL_SLOTS.length] };
+        }
+
+        function settleRollResult() {
+            const { idx, slot } = getLandedSlotAtCenter();
+            const landedEl = document.getElementById(`rCard-${idx}`);
+            if (landedEl) landedEl.classList.add("landed-highlight");
+
+            historyChips.push({ color: slot.color, num: slot.num });
+            if (historyChips.length > 20) historyChips.shift();
+            renderHistoryChips();
+
+            let totalWon = 0;
+            roundBets.forEach(b => {
+                if (b.color === slot.color) {
+                    totalWon += b.amount * b.mult;
+                }
+            });
+
+            if (totalWon > 0) {
+                appState.balance = Number((Number(appState.balance || 0) + totalWon).toFixed(2));
+                saveState();
+                showToast(`Landed ${slot.color.toUpperCase()} ${slot.num} (${slot.mult}) • Won +${totalWon.toFixed(2)} ETB`, true);
+            } else {
+                showToast(`Landed ${slot.color.toUpperCase()} ${slot.num} (${slot.mult})`);
+            }
+
+            phase = "SETTLED";
+            document.getElementById("roundPhaseTitle").textContent = `Landed: ${slot.num} (${slot.mult})`;
+
+            setTimeout(() => {
+                if (landedEl) landedEl.classList.remove("landed-highlight");
+                roundId += 1;
+                roundBets = [];
+                secondsLeft = COUNTDOWN_SECONDS;
+                phase = "COUNTDOWN";
+                document.getElementById("roundIdText").textContent = `Round id: ${roundId}`;
+                document.getElementById("roundPhaseTitle").textContent = `Next round in: ${secondsLeft}s`;
+                document.getElementById("progressFill").style.width = "100%";
+                syncBalances();
+            }, 2200);
+        }
+
+        /* Continuously rolls sideways, speeds up on roll, and decelerates onto a winning card */
+        function startSidewaysRollSequence() {
+            if (phase === "ROLLING") return;
+            phase = "ROLLING";
+            document.getElementById("roundPhaseTitle").textContent = "Rolling...";
+            document.getElementById("progressFill").style.width = "0%";
+
+            const loopSpanPx = WHEEL_SLOTS.length * CARD_WIDTH;
+            const extraTravel = loopSpanPx * 2 + Math.floor(Math.random() * loopSpanPx);
+            const startPx = beltOffsetPx;
+            const targetPx = startPx + extraTravel;
+            const durationMs = 3400;
+            const t0 = performance.now();
+
+            function stepRoll(now) {
+                const elapsed = now - t0;
+                const progress = Math.min(1, elapsed / durationMs);
+                // Ease-out quintic so it rolls fast sideways and smoothly lands on a card
+                const eased = 1 - Math.pow(1 - progress, 4);
+                beltOffsetPx = startPx + (targetPx - startPx) * eased;
+
+                if (beltOffsetPx >= loopSpanPx * 4) {
+                    beltOffsetPx -= loopSpanPx * 2;
+                }
+
+                applyBeltTransform();
+
+                if (progress < 1) {
+                    animFrameId = requestAnimationFrame(stepRoll);
+                } else {
+                    settleRollResult();
+                }
+            }
+
+            cancelAnimationFrame(animFrameId);
+            animFrameId = requestAnimationFrame(stepRoll);
+        }
+
+        function forceSpinNow() {
+            if (phase === "COUNTDOWN") {
+                secondsLeft = 0;
+                startSidewaysRollSequence();
+            }
+        }
+
+        // Countdown loop (15s -> Roll -> Land -> Repeat 15s)
+        setInterval(() => {
+            if (phase !== "COUNTDOWN") return;
+            secondsLeft -= 1;
+            if (secondsLeft < 0) secondsLeft = 0;
+
+            document.getElementById("roundPhaseTitle").textContent = `Next round in: ${secondsLeft}s`;
+            const pct = Math.max(0, (secondsLeft / COUNTDOWN_SECONDS) * 100);
+            document.getElementById("progressFill").style.width = `${pct}%`;
+
+            if (secondsLeft === 0) {
+                startSidewaysRollSequence();
+            }
+        }, 1000);
+
+        buildRouletteBelt();
+        renderHistoryChips();
+        syncBalances();
+    </script>
+</body>
+</html>

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Chicken Shoot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #050608;
+            --sky-top: #79aee8;
+            --sky-mid: #b3d4f7;
+            --grass-light: #9cd654;
+            --grass-mid: #7bc043;
+            --grass-dark: #55962c;
+            --gold: #f5b82e;
+            --play-green: #22b552;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .chs-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: #141619;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* Online Ticker Strip */
+        .online-ticker-bar {
+            background: #1a2838;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 800;
+            color: #e2e8f0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 30;
+        }
+
+        .online-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #4ade80;
+            display: inline-block;
+            margin-right: 4px;
+        }
+
+        /* Chicken Shoot Farm & Sky Stage */
+        .shoot-farm-stage {
+            position: relative;
+            flex: 1;
+            min-height: 455px;
+            background: linear-gradient(
+                180deg,
+                #77aee8 0%,
+                #b8d8f8 46%,
+                #a3db59 46%,
+                #84c944 68%,
+                #66ab33 100%
+            );
+            overflow: hidden;
+        }
+
+        /* Background Outhouse, Fence & Pond */
+        .farm-outhouse {
+            position: absolute;
+            left: 72px;
+            top: 204px;
+            width: 58px;
+            height: 72px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .farm-fence-left {
+            position: absolute;
+            left: 0;
+            top: 282px;
+            width: 82px;
+            height: 36px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .farm-pond {
+            position: absolute;
+            right: 26px;
+            top: 312px;
+            width: 156px;
+            height: 44px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 35%, #56ccf2, #2f80ed 75%, #1d4ed8);
+            border: 3px solid rgba(132, 204, 22, 0.65);
+            box-shadow: inset 0 4px 10px rgba(255, 255, 255, 0.35);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        /* CHICKEN SHOOT Title & Menu */
+        .shoot-header-row {
+            position: relative;
+            padding: 8px 12px 0;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            z-index: 25;
+        }
+
+        .chicken-shoot-logo {
+            font-size: 23px;
+            font-weight: 950;
+            line-height: 0.92;
+            text-align: center;
+            color: #facc15;
+            -webkit-text-stroke: 1.5px #1e293b;
+            text-shadow: 0 3px 0 #1e293b;
+            letter-spacing: 0.5px;
+        }
+
+        .shoot-menu-btn {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(20, 26, 36, 0.35);
+            border: 1.5px solid rgba(255, 255, 255, 0.5);
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Individually Flying & Position-Shifting Chickens with Own Multiplier Badges */
+        .flying-chicken-item {
+            position: absolute;
+            width: 74px;
+            height: 82px;
+            z-index: 15;
+            cursor: pointer;
+            will-change: left, top, transform;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .flying-chicken-item.hero-big {
+            width: 112px;
+            height: 118px;
+            z-index: 20;
+        }
+
+        .chicken-wing-flap {
+            transform-origin: center;
+            animation: wingFlapFast 0.24s infinite alternate ease-in-out;
+        }
+
+        @keyframes wingFlapFast {
+            0% { transform: rotate(-14deg) translateY(0px); }
+            100% { transform: rotate(16deg) translateY(-3px); }
+        }
+
+        .chicken-mult-badge {
+            margin-top: -8px;
+            background: #2563eb;
+            border: 2px solid #1e293b;
+            border-radius: 5px;
+            padding: 1px 7px;
+            font-size: 11.5px;
+            font-weight: 950;
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+            white-space: nowrap;
+        }
+
+        .chicken-mult-badge.gold-high {
+            background: #f59e0b;
+            color: #111827;
+            font-size: 15px;
+            padding: 2px 10px;
+            border-radius: 7px;
+        }
+
+        .chicken-mult-badge.green-mid {
+            background: #16a34a;
+        }
+
+        .chicken-mult-badge.purple-low {
+            background: #7c3aed;
+        }
+
+        /* Bottom Control Deck (Matches Screenshot) */
+        .shoot-bottom-deck {
+            background: #141619;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 10px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 35;
+        }
+
+        .bottom-controls-row {
+            display: grid;
+            grid-template-columns: 1fr 94px 1fr;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .shoot-bet-box {
+            background: #1f2226;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 6px 10px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .shoot-bal-box {
+            background: #1f2226;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 6px 10px;
+            height: 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: right;
+        }
+
+        .sb-lbl {
+            font-size: 10px;
+            font-weight: 800;
+            color: #9ca3af;
+            letter-spacing: 0.4px;
+        }
+
+        .sb-val {
+            font-size: 14px;
+            font-weight: 950;
+            color: #ffffff;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .etb-mini-circle {
+            background: #e5e7eb;
+            color: #111827;
+            font-size: 7.5px;
+            font-weight: 950;
+            padding: 2px 4px;
+            border-radius: 50%;
+        }
+
+        .step-ud-col {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .step-ud-btn {
+            width: 24px;
+            height: 22px;
+            border-radius: 5px;
+            background: #2b2f37;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hold-autoplay-btn {
+            width: 88px;
+            height: 88px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 25%, #4ade80 0%, #22b552 60%, #15803d 100%);
+            border: 4px solid #1d2127;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(34, 181, 82, 0.45);
+        }
+
+        .hold-autoplay-btn.active-hold {
+            border-color: #fde047;
+            transform: scale(0.96);
+        }
+
+        .last-win-line {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #9ca3af;
+        }
+
+        /* Rules Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 150;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: #1a1d22;
+            border: 1.5px solid var(--gold);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="chs-shell">
+        <!-- Top System Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.75</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Online Ticker Strip -->
+        <div class="online-ticker-bar">
+            <span><span class="online-dot"></span>Online: 7019</span>
+            <span style="color:#fde047;"><i class="fa-solid fa-headphones"></i> 26465124 +₹144.00</span>
+        </div>
+
+        <!-- Chicken Shoot Farm & Sky Stage -->
+        <div class="shoot-farm-stage" id="shootFarmStage">
+            <!-- Outhouse, Fence, Pond -->
+            <svg class="farm-outhouse" viewBox="0 0 64 80">
+                <polygon points="4,22 32,4 60,22" fill="#854d0e" stroke="#422006" stroke-width="2.5"/>
+                <rect x="10" y="22" width="44" height="54" fill="#a16207" stroke="#422006" stroke-width="2.5"/>
+                <path d="M32 36 C28 32 24 36 28 40 L32 44 L36 40 C40 36 36 32 32 36 Z" fill="#422006"/>
+            </svg>
+
+            <svg class="farm-fence-left" viewBox="0 0 90 40">
+                <line x1="0" y1="14" x2="86" y2="14" stroke="#92400e" stroke-width="4"/>
+                <line x1="0" y1="26" x2="86" y2="26" stroke="#92400e" stroke-width="4"/>
+                <rect x="12" y="4" width="8" height="34" fill="#a16207" stroke="#451a03" stroke-width="1.5"/>
+                <rect x="42" y="4" width="8" height="34" fill="#a16207" stroke="#451a03" stroke-width="1.5"/>
+                <rect x="72" y="4" width="8" height="34" fill="#a16207" stroke="#451a03" stroke-width="1.5"/>
+            </svg>
+
+            <div class="farm-pond"></div>
+
+            <!-- CHICKEN SHOOT Title & Menu -->
+            <div class="shoot-header-row">
+                <div class="chicken-shoot-logo">CHICKEN<br>SHOOT</div>
+                <button type="button" class="shoot-menu-btn" onclick="toggleRulesModal(true)" title="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <!-- Flying Chickens Layer -->
+            <div id="flyingChickensLayer"></div>
+        </div>
+
+        <!-- Bottom Control Deck -->
+        <div class="shoot-bottom-deck">
+            <div class="bottom-controls-row">
+                <div class="shoot-bet-box">
+                    <div>
+                        <div class="sb-lbl">BET</div>
+                        <div class="sb-val">
+                            <span class="etb-mini-circle">ETB</span>
+                            <span id="betValText">50</span>
+                        </div>
+                    </div>
+                    <div class="step-ud-col">
+                        <button type="button" class="step-ud-btn" onclick="adjustBet(1)"><i class="fa-solid fa-chevron-up"></i></button>
+                        <button type="button" class="step-ud-btn" onclick="adjustBet(-1)"><i class="fa-solid fa-chevron-down"></i></button>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="hold-autoplay-btn"
+                    id="holdAutoBtn"
+                    onpointerdown="startHoldAutoplay()"
+                    onpointerup="stopHoldAutoplay()"
+                    onpointerleave="stopHoldAutoplay()"
+                >
+                    <span style="font-size:9px;font-weight:900;letter-spacing:0.4px;">HOLD</span>
+                    <i class="fa-solid fa-play" style="font-size:20px;margin:2px 0;"></i>
+                    <span style="font-size:8px;font-weight:900;letter-spacing:0.3px;">TO AUTOPLAY</span>
+                </button>
+
+                <div class="shoot-bal-box">
+                    <div class="sb-lbl">BALANCE</div>
+                    <div class="sb-val" style="justify-content:flex-end;">
+                        <span id="deckBalText">0.75</span>
+                        <span class="etb-mini-circle">ETB</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="last-win-line" id="lastWinLine">LAST WIN: -</div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal" onclick="if(event.target===this) toggleRulesModal(false)">
+        <div class="modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;color:#fde047;">Chicken Shoot • Rules</strong>
+                <button type="button" onclick="toggleRulesModal(false)" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:12px;color:#e2e8f0;line-height:1.45;">
+                • Chickens fly across the sky and farm, shifting positions with their own multiplier badges (`x1.1`, `x1.2`, `x1.5`, `x3`, `x48`...).<br>
+                • Tap a flying chicken or hold <b>HOLD TO AUTOPLAY</b> to claim its multiplier payout.<br>
+                • When your balance is insufficient, <b>«Insufficient balance»</b> is displayed.
+            </p>
+            <button type="button" class="modal-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            <button type="button" class="modal-btn" style="background:#2b2f37;color:#fff;" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const BET_STEPS = [10, 20, 50, 100, 200, 500];
+        let betIdx = 2; // Default ETB 50
+        let lastWinAmt = null;
+        let holdInterval = null;
+        let toastTimer = null;
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0.75,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        // Each chicken has its own multiplier badge, position, velocity & shift timer
+        const chickensData = [
+            { id: "chk-0", mult: 3.0,  badgeCls: "",           isHero: false, x: 148, y: 86,  vx: 26,  vy: 14,  shiftTimer: 2.2 },
+            { id: "chk-1", mult: 1.1,  badgeCls: "purple-low", isHero: false, x: 14,  y: 138, vx: 22,  vy: -16, shiftTimer: 1.8 },
+            { id: "chk-2", mult: 1.2,  badgeCls: "green-mid",  isHero: false, x: 245, y: 156, vx: -24, vy: 12,  shiftTimer: 2.5 },
+            { id: "chk-3", mult: 48.0, badgeCls: "gold-high",  isHero: true,  x: 185, y: 215, vx: -30, vy: -18, shiftTimer: 1.9 },
+            { id: "chk-4", mult: 1.2,  badgeCls: "green-mid",  isHero: false, x: 12,  y: 298, vx: 20,  vy: 15,  shiftTimer: 2.4 },
+            { id: "chk-5", mult: 1.1,  badgeCls: "purple-low", isHero: false, x: 18,  y: 356, vx: 24,  vy: -12, shiftTimer: 2.0 },
+            { id: "chk-6", mult: 3.0,  badgeCls: "",           isHero: false, x: 74,  y: 362, vx: -22, vy: 14,  shiftTimer: 2.3 },
+            { id: "chk-7", mult: 1.5,  badgeCls: "",           isHero: false, x: 24,  y: 416, vx: 25,  vy: -10, shiftTimer: 1.7 },
+            { id: "chk-8", mult: 3.0,  badgeCls: "",           isHero: false, x: 258, y: 392, vx: -26, vy: -14, shiftTimer: 2.1 }
+        ];
+
+        function formatMultLabel(m) {
+            return Number.isInteger(m) ? `x${m}` : `x${m.toFixed(1)}`;
+        }
+
+        function getChickenSvg(isHero) {
+            const sz = isHero ? 88 : 54;
+            return `
+            <svg width="${sz}" height="${sz}" viewBox="0 0 80 80">
+                <g class="chicken-wing-flap">
+                    <ellipse cx="22" cy="46" rx="12" ry="7" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
+                    <ellipse cx="58" cy="46" rx="12" ry="7" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
+                </g>
+                <ellipse cx="40" cy="48" rx="18" ry="15" fill="#fef3c7" stroke="#1e293b" stroke-width="2.2"/>
+                <circle cx="42" cy="30" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+                <circle cx="36" cy="15" r="4.5" fill="#ef4444"/>
+                <circle cx="43" cy="14" r="5" fill="#ef4444"/>
+                <circle cx="50" cy="16" r="4" fill="#ef4444"/>
+                <circle cx="38" cy="29" r="4" fill="#fef08a" stroke="#1e293b" stroke-width="1.5"/>
+                <circle cx="39" cy="29" r="1.6" fill="#111827"/>
+                <circle cx="50" cy="29" r="4" fill="#fef08a" stroke="#1e293b" stroke-width="1.5"/>
+                <circle cx="51" cy="29" r="1.6" fill="#111827"/>
+                <polygon points="41,33 49,33 45,39" fill="#f97316" stroke="#1e293b" stroke-width="1.5"/>
+                <path d="M32 62 L29 70 M48 62 L51 70" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        function buildChickensDom() {
+            const layer = document.getElementById("flyingChickensLayer");
+            layer.innerHTML = "";
+
+            chickensData.forEach((chk, idx) => {
+                const wrap = document.createElement("div");
+                wrap.className = `flying-chicken-item ${chk.isHero ? "hero-big" : ""}`;
+                wrap.id = chk.id;
+                wrap.style.left = `${chk.x}px`;
+                wrap.style.top = `${chk.y}px`;
+                wrap.innerHTML = `
+                    ${getChickenSvg(chk.isHero)}
+                    <div class="chicken-mult-badge ${chk.badgeCls}" id="${chk.id}-badge">${formatMultLabel(chk.mult)}</div>
+                `;
+                wrap.onclick = () => claimChickenMultiplier(idx);
+                layer.appendChild(wrap);
+            });
+        }
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("deckBalText").textContent = bal.toFixed(2);
+            document.getElementById("betValText").textContent = String(BET_STEPS[betIdx]);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            document.getElementById("lastWinLine").textContent = lastWinAmt !== null
+                ? `LAST WIN: ${lastWinAmt.toFixed(2)} ETB`
+                : "LAST WIN: -";
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function toggleRulesModal(open) {
+            document.getElementById("rulesModal").classList.toggle("open", open);
+        }
+
+        function adjustBet(delta) {
+            betIdx = Math.max(0, Math.min(BET_STEPS.length - 1, betIdx + delta));
+            syncUI();
+        }
+
+        function claimChickenMultiplier(idx) {
+            const chk = chickensData[idx];
+            if (!chk) return;
+
+            const bal = Number(appState.balance || 0);
+            const stake = BET_STEPS[betIdx];
+
+            if (bal < stake) {
+                stopHoldAutoplay();
+                showToast("Insufficient balance");
+                return;
+            }
+
+            // Scaled payout so high badges like x48 stay balanced while rewarding the multiplier
+            const effectiveFactor = chk.mult >= 20 ? 1.8 : Math.min(2.2, chk.mult * 0.45);
+            const payout = Number((stake * effectiveFactor).toFixed(2));
+
+            appState.balance = Number((bal - stake + payout).toFixed(2));
+            lastWinAmt = payout;
+            saveState();
+
+            showToast(`${formatMultLabel(chk.mult)} Chicken • +${payout.toFixed(2)} ETB`, true);
+
+            // Rotate this chicken's multiplier to a new random value
+            const pool = [1.1, 1.2, 1.5, 2.0, 3.0, 5.0, 12.0, 48.0];
+            chk.mult = pool[Math.floor(Math.random() * pool.length)];
+            const badge = document.getElementById(`${chk.id}-badge`);
+            if (badge) badge.textContent = formatMultLabel(chk.mult);
+        }
+
+        function startHoldAutoplay() {
+            const btn = document.getElementById("holdAutoBtn");
+            btn.classList.add("active-hold");
+            const randIdx = Math.floor(Math.random() * chickensData.length);
+            claimChickenMultiplier(randIdx);
+
+            clearInterval(holdInterval);
+            holdInterval = setInterval(() => {
+                const pick = Math.floor(Math.random() * chickensData.length);
+                claimChickenMultiplier(pick);
+            }, 1350);
+        }
+
+        function stopHoldAutoplay() {
+            const btn = document.getElementById("holdAutoBtn");
+            btn.classList.remove("active-hold");
+            clearInterval(holdInterval);
+        }
+
+        // Continuous flying & position-shifting loop across the sky and farm
+        let lastFlightTs = null;
+        function flyChickensLoop(now) {
+            if (lastFlightTs === null) lastFlightTs = now;
+            const dt = Math.min(0.05, (now - lastFlightTs) / 1000);
+            lastFlightTs = now;
+
+            const stageW = document.getElementById("shootFarmStage").clientWidth || 380;
+            const stageH = document.getElementById("shootFarmStage").clientHeight || 455;
+
+            chickensData.forEach(chk => {
+                chk.x += chk.vx * dt;
+                chk.y += chk.vy * dt;
+                chk.shiftTimer -= dt;
+
+                // Periodically shift flight direction/position like flying around
+                if (chk.shiftTimer <= 0) {
+                    chk.shiftTimer = 1.6 + Math.random() * 1.8;
+                    const dirX = Math.random() < 0.5 ? -1 : 1;
+                    const dirY = Math.random() < 0.5 ? -1 : 1;
+                    chk.vx = dirX * (16 + Math.random() * 22);
+                    chk.vy = dirY * (10 + Math.random() * 16);
+                }
+
+                const maxX = Math.max(10, stageW - (chk.isHero ? 116 : 78));
+                const maxY = Math.max(60, stageH - (chk.isHero ? 124 : 88));
+
+                if (chk.x < 6) { chk.x = 6; chk.vx = Math.abs(chk.vx); }
+                if (chk.x > maxX) { chk.x = maxX; chk.vx = -Math.abs(chk.vx); }
+                if (chk.y < 52) { chk.y = 52; chk.vy = Math.abs(chk.vy); }
+                if (chk.y > maxY) { chk.y = maxY; chk.vy = -Math.abs(chk.vy); }
+
+                const el = document.getElementById(chk.id);
+                if (el) {
+                    el.style.left = `${chk.x.toFixed(1)}px`;
+                    el.style.top = `${chk.y.toFixed(1)}px`;
+                }
+            });
+
+            requestAnimationFrame(flyChickensLoop);
+        }
+
+        buildChickensDom();
+        syncUI();
+        requestAnimationFrame(flyChickensLoop);
+    </script>
+</body>
+</html>
+```[cite: 13]
+
+<FollowUp label="Would you like the chickens to fly faster and shift positions more frequently?" query="Make the chickens fly faster and shift positions more often in Chicken Shoot."/>

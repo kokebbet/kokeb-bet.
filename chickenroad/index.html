@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chicken Road</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-shell: #10161f;
+            --bg-panel: #1a2432;
+            --bg-control: #222e3f;
+            --road-grey: #585d66;
+            --shoulder-grey: #9aa0a8;
+            --grass-green: #58b927;
+            --grass-dark: #43961b;
+            --btn-green: #58b927;
+            --btn-green-bright: #66cc33;
+            --danger-red: #e53935;
+            --text-white: #ffffff;
+            --text-muted: #b8c4d4;
+            --border-soft: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: #070b10;
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .game-shell {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background: var(--bg-shell);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Top Header (No Deposit Button) */
+        .top-header {
+            background: var(--bg-panel);
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--bg-control);
+            border: 1px solid var(--border-soft);
+            color: #ffffff;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .brand-title {
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .two-badge {
+            background: #d93848;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .balance-pill {
+            background: #101722;
+            border: 1px solid var(--border-soft);
+            border-radius: 999px;
+            padding: 5px 11px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+
+        .etb-pill {
+            background: #2d3b4e;
+            color: #d0dce8;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1.5px 5px;
+            border-radius: 999px;
+        }
+
+        .menu-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 3px;
+        }
+
+        /* Error / Alert Toast */
+        .error-toast {
+            position: fixed;
+            top: 58px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 396px;
+            background: var(--danger-red);
+            color: #ffffff;
+            padding: 11px 14px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 600;
+            box-shadow: 0 8px 22px rgba(229, 57, 53, 0.45);
+        }
+
+        .error-toast.hidden {
+            display: none;
+        }
+
+        .error-toast-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .error-toast-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        /* Road Viewport */
+        .road-stage {
+            position: relative;
+            flex: 1;
+            min-height: 365px;
+            display: grid;
+            grid-template-columns: 34px 54px 1fr;
+            overflow: hidden;
+            background: var(--road-grey);
+        }
+
+        /* Left Green Side Strip with Dots */
+        .left-grass {
+            background: linear-gradient(180deg, #62c732 0%, #52b324 100%);
+            border-right: 2px solid var(--grass-dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            padding: 16px 0;
+            z-index: 5;
+        }
+
+        .grass-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(54, 122, 22, 0.45);
+        }
+
+        /* Shoulder Sidewalk with Lamp & Chicken */
+        .shoulder-lane {
+            background: linear-gradient(180deg, #a7adb5 0%, #8f959e 100%);
+            border-right: 2px solid rgba(0, 0, 0, 0.25);
+            position: relative;
+            z-index: 5;
+        }
+
+        .street-lamp {
+            position: absolute;
+            top: 30px;
+            left: 8px;
+            width: 38px;
+            height: 102px;
+            pointer-events: none;
+        }
+
+        .lamp-glow {
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 241, 150, 0.45) 0%, rgba(255, 241, 150, 0) 70%);
+            pointer-events: none;
+        }
+
+        .chicken-character {
+            position: absolute;
+            left: 2px;
+            top: 210px;
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.45));
+            transition: left 0.25s ease, top 0.25s ease, transform 0.2s ease;
+        }
+
+        .chicken-character.hit {
+            transform: scale(1.15) rotate(-18deg);
+        }
+
+        /* Main Asphalt Road & Dotted Center Line */
+        .asphalt-area {
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+            background: var(--road-grey);
+        }
+
+        .dotted-divider {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            border-left: 3px dashed rgba(245, 248, 255, 0.72);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Horizontal Side-by-Side Multiplier Track (No Vertical Column) */
+        .horizontal-odd-bar {
+            position: absolute;
+            top: 222px;
+            left: 14px;
+            right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 4px 2px;
+            scrollbar-width: none;
+            z-index: 14;
+        }
+
+        .horizontal-odd-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .odd-circle {
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #4b515b, #292d34);
+            border: 3px solid #6e7582;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 4px 10px rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #eef3fa;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .odd-circle:active {
+            transform: scale(0.95);
+        }
+
+        .odd-circle.passed {
+            background: radial-gradient(circle at 35% 30%, #2e7d32, #1b5e20);
+            border-color: #69f0ae;
+            color: #ffffff;
+        }
+
+        .odd-circle.active-step {
+            border-color: #ffca28;
+            box-shadow: 0 0 14px rgba(255, 202, 40, 0.55);
+            transform: scale(1.05);
+        }
+
+        /* Moving Vehicles */
+        .vehicle {
+            position: absolute;
+            width: 72px;
+            height: 112px;
+            z-index: 20;
+            pointer-events: none;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+        }
+
+        /* Bottom Control Deck */
+        .control-deck {
+            background: var(--bg-panel);
+            padding: 9px 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .bet-bar {
+            background: #141c28;
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            padding: 5px;
+            display: grid;
+            grid-template-columns: 52px 1fr 52px;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .side-control-btn {
+            background: var(--bg-control);
+            border: 1px solid var(--border-soft);
+            color: #c7d4e5;
+            border-radius: 6px;
+            padding: 8px 0;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .bet-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 800;
+            outline: none;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .preset-chip {
+            background: var(--bg-control);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            padding: 8px 4px;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .preset-chip.active {
+            border-color: #66cc33;
+            background: rgba(88, 185, 39, 0.22);
+        }
+
+        .etb-mini {
+            background: #334359;
+            color: #dce6f2;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1.5px 5px;
+            border-radius: 999px;
+        }
+
+        .difficulty-box {
+            position: relative;
+        }
+
+        .difficulty-select {
+            width: 100%;
+            background: var(--bg-control);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            padding: 9px 12px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .play-btn {
+            width: 100%;
+            background: linear-gradient(180deg, var(--btn-green-bright) 0%, var(--btn-green) 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 13px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(88, 185, 39, 0.35);
+        }
+
+        .play-btn.cashout-btn {
+            background: linear-gradient(180deg, #40c4ff 0%, #0288d1 100%);
+            box-shadow: 0 4px 14px rgba(2, 136, 209, 0.4);
+        }
+
+        /* Info Modal */
+        .info-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 10, 16, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 700;
+        }
+
+        .info-modal.show {
+            display: flex;
+        }
+
+        .info-card {
+            width: 100%;
+            max-width: 340px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .info-card h3 {
+            font-size: 15px;
+            color: #66cc33;
+        }
+
+        .info-card p {
+            font-size: 12px;
+            color: #d6e2f0;
+            line-height: 1.5;
+        }
+
+        .info-card button {
+            background: var(--btn-green);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-shell">
+        <!-- Top Bar (No Deposit Button) -->
+        <header class="top-header">
+            <div class="header-left">
+                <button type="button" class="back-btn" onclick="goBackHome()" title="Back">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="brand-title">
+                    <span>CHICKEN</span>
+                    <span class="two-badge">2</span>
+                    <span>R<i class="fa-regular fa-circle-dot" style="font-size:12px;color:#fbc02d;"></i>AD</span>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="balance-pill">
+                    <span id="balanceValue">0.00</span>
+                    <span class="etb-pill">ETB</span>
+                </div>
+                <button type="button" class="menu-btn" onclick="toggleInfoModal(true)" title="Rules">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Error / Alert Toast -->
+        <div class="error-toast hidden" id="errorToast">
+            <div class="error-toast-left">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span id="errorToastText">Insufficient funds</span>
+            </div>
+            <button type="button" class="error-toast-close" onclick="hideErrorToast()">✕</button>
+        </div>
+
+        <!-- Road Stage -->
+        <div class="road-stage" id="roadStage">
+            <div class="left-grass">
+                <span class="grass-dot"></span>
+                <span class="grass-dot"></span>
+                <span class="grass-dot"></span>
+            </div>
+
+            <div class="shoulder-lane">
+                <div class="lamp-glow"></div>
+                <!-- Street Lamp -->
+                <svg class="street-lamp" viewBox="0 0 42 112">
+                    <rect x="9" y="16" width="5.5" height="86" rx="2.5" fill="#707680" />
+                    <path d="M11.5 16 Q11.5 5 25 5 L35 5" stroke="#707680" stroke-width="5.5" fill="none" stroke-linecap="round" />
+                    <polygon points="29,7 40,7 37,14 31,14" fill="#ffe082" />
+                    <ellipse cx="11.8" cy="102" rx="9" ry="3.2" fill="#545961" />
+                </svg>
+
+                <!-- Chicken Character -->
+                <div class="chicken-character" id="chickenEl">
+                    <svg width="48" height="48" viewBox="0 0 52 52">
+                        <!-- Comb -->
+                        <path d="M18 9 Q20 3 24 8 Q27 3 30 8 Q34 5 32 12 L18 12 Z" fill="#e53935" />
+                        <!-- Head & Body -->
+                        <circle cx="26" cy="19" r="10.5" fill="#ffffff" stroke="#2c3540" stroke-width="2" />
+                        <ellipse cx="24" cy="33" rx="13" ry="10.5" fill="#ffffff" stroke="#2c3540" stroke-width="2" />
+                        <!-- Eyes -->
+                        <circle cx="29" cy="17.5" r="2.5" fill="#111111" />
+                        <circle cx="29.8" cy="16.7" r="0.9" fill="#ffffff" />
+                        <!-- Beak & Wattle -->
+                        <polygon points="35,19 42,21.5 35,24" fill="#ff9800" />
+                        <path d="M33 24.5 Q35.5 29.5 32 31" stroke="#e53935" stroke-width="2.6" fill="none" stroke-linecap="round" />
+                        <!-- Feet -->
+                        <line x1="20" y1="43.5" x2="20" y2="47.5" stroke="#ff9800" stroke-width="2.8" stroke-linecap="round" />
+                        <line x1="28" y1="43.5" x2="28" y2="47.5" stroke="#ff9800" stroke-width="2.8" stroke-linecap="round" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Asphalt Road with Dotted Center Line, Horizontal Side-by-Side Odds & Moving Cars -->
+            <div class="asphalt-area" id="asphaltArea">
+                <div class="dotted-divider"></div>
+
+                <!-- Horizontal Side-by-Side Multiplier Track -->
+                <div class="horizontal-odd-bar" id="horizontalOddBar"></div>
+
+                <!-- Vehicle 1: Yellow / Black Cargo Truck -->
+                <div class="vehicle" id="car1">
+                    <svg width="72" height="112" viewBox="0 0 72 112">
+                        <rect x="7" y="5" width="58" height="60" rx="8" fill="#1e242d" stroke="#11151b" stroke-width="2.2" />
+                        <text x="36" y="38" text-anchor="middle" fill="#ffb300" font-size="13.5" font-weight="900" font-family="Arial">IN</text>
+                        <text x="36" y="53" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900" font-family="Arial">OUT</text>
+                        <rect x="8" y="65" width="56" height="42" rx="8" fill="#fbc02d" stroke="#b28704" stroke-width="2.2" />
+                        <rect x="15" y="71" width="42" height="13" rx="3.5" fill="#263238" />
+                        <rect x="14" y="94" width="12" height="7" rx="2" fill="#fff59d" />
+                        <rect x="46" y="94" width="12" height="7" rx="2" fill="#fff59d" />
+                        <rect x="30" y="95" width="12" height="5.5" rx="1.5" fill="#ff9800" />
+                    </svg>
+                </div>
+
+                <!-- Vehicle 2: Ice Cream Truck -->
+                <div class="vehicle" id="car2">
+                    <svg width="72" height="112" viewBox="0 0 72 112">
+                        <rect x="9" y="8" width="54" height="56" rx="8" fill="#eceff1" stroke="#90a4ae" stroke-width="2.2" />
+                        <polygon points="25,47 47,47 36,63" fill="#d7995b" />
+                        <circle cx="36" cy="38" r="12.5" fill="#f48fb1" />
+                        <circle cx="30" cy="43" r="9" fill="#80deea" />
+                        <circle cx="42" cy="43" r="9" fill="#ffe082" />
+                        <rect x="9" y="64" width="54" height="40" rx="8" fill="#546e7a" stroke="#263238" stroke-width="2.2" />
+                        <rect x="16" y="69" width="40" height="12" rx="3.5" fill="#263238" />
+                        <rect x="15" y="92" width="11" height="7" rx="2" fill="#fff59d" />
+                        <rect x="46" y="92" width="11" height="7" rx="2" fill="#fff59d" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="control-deck">
+            <div class="bet-bar">
+                <button type="button" class="side-control-btn" onclick="setMinBet()">MIN</button>
+                <input type="number" class="bet-input" id="betInput" value="2" min="1" step="1" oninput="onManualBetChange()">
+                <button type="button" class="side-control-btn" onclick="setMaxBet()">MAX</button>
+            </div>
+
+            <div class="presets-grid">
+                <button type="button" class="preset-chip" data-amt="4" onclick="selectPreset(4, this)">
+                    <span>4</span><span class="etb-mini">ETB</span>
+                </button>
+                <button type="button" class="preset-chip" data-amt="8" onclick="selectPreset(8, this)">
+                    <span>8</span><span class="etb-mini">ETB</span>
+                </button>
+                <button type="button" class="preset-chip" data-amt="12" onclick="selectPreset(12, this)">
+                    <span>12</span><span class="etb-mini">ETB</span>
+                </button>
+                <button type="button" class="preset-chip" data-amt="20" onclick="selectPreset(20, this)">
+                    <span>20</span><span class="etb-mini">ETB</span>
+                </button>
+            </div>
+
+            <div class="difficulty-box">
+                <select class="difficulty-select" id="difficultySelect" onchange="onDifficultyChange()">
+                    <option value="easy" selected>Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+
+            <button type="button" class="play-btn" id="playBtn" onclick="handlePlayClick()">Play</button>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="info-modal" id="infoModal" onclick="if(event.target===this) toggleInfoModal(false)">
+        <div class="info-card">
+            <h3>Chicken Road</h3>
+            <p>Press <strong>Play</strong> to start crossing the road. Tap the side-by-side multiplier circles in order to advance and increase your payout, and press <strong>Cash Out</strong> before a moving vehicle hits you.</p>
+            <p>If your balance is insufficient, pressing <strong>Play</strong> shows <strong>Insufficient funds</strong>.</p>
+            <button type="button" onclick="toggleInfoModal(false)">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const STEP_MULTIPLIERS = {
+            easy: [1.01, 1.03, 1.08, 1.16, 1.29, 1.50, 1.82, 2.25],
+            medium: [1.08, 1.24, 1.48, 1.85, 2.40, 3.20, 4.40, 6.10],
+            hard: [1.25, 1.65, 2.30, 3.40, 5.20, 8.50, 14.0, 24.0]
+        };
+
+        let userData = JSON.parse(localStorage.getItem("edilbit_user")) || {
+            name: "Player",
+            balance: 0
+        };
+
+        let roundActive = false;
+        let currentBet = 2;
+        let currentStepIndex = -1;
+        let toastTimer = null;
+
+        // Moving cars state
+        let car1 = { x: 18, y: 120, vy: -1.4, dir: -1 };
+        let car2 = { x: 150, y: 20, vy: 1.3, dir: 1 };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            syncBalanceUI();
+            renderHorizontalOdds();
+            resetChickenVisual();
+            startVehicleLoop();
+        });
+
+        function saveBalance() {
+            localStorage.setItem("edilbit_user", JSON.stringify(userData));
+            syncBalanceUI();
+        }
+
+        function syncBalanceUI() {
+            const bal = Number(userData.balance || 0);
+            document.getElementById("balanceValue").textContent = bal.toFixed(2);
+        }
+
+        function goBackHome() {
+            window.location.href = "../index.html";
+        }
+
+        function showErrorToast(msg = "Insufficient funds") {
+            const toast = document.getElementById("errorToast");
+            document.getElementById("errorToastText").textContent = msg;
+            toast.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add("hidden"), 3000);
+        }
+
+        function hideErrorToast() {
+            document.getElementById("errorToast").classList.add("hidden");
+        }
+
+        function toggleInfoModal(show) {
+            document.getElementById("infoModal").classList.toggle("show", show);
+        }
+
+        function getBetVal() {
+            const v = parseFloat(document.getElementById("betInput").value);
+            return isNaN(v) || v <= 0 ? 0 : v;
+        }
+
+        function hasEnoughFunds(amt) {
+            const bal = Number(userData.balance || 0);
+            return bal > 0 && amt > 0 && bal >= amt;
+        }
+
+        function setMinBet() {
+            if (roundActive) return;
+            document.getElementById("betInput").value = 2;
+            clearPresetActive();
+        }
+
+        function setMaxBet() {
+            if (roundActive) return;
+            const bal = Math.floor(Number(userData.balance || 0));
+            document.getElementById("betInput").value = bal > 0 ? bal : 2;
+            clearPresetActive();
+        }
+
+        function selectPreset(amt, btn) {
+            if (roundActive) return;
+            document.getElementById("betInput").value = amt;
+            clearPresetActive();
+            btn.classList.add("active");
+        }
+
+        function clearPresetActive() {
+            document.querySelectorAll(".preset-chip").forEach(c => c.classList.remove("active"));
+        }
+
+        function onManualBetChange() {
+            const v = parseFloat(document.getElementById("betInput").value);
+            document.querySelectorAll(".preset-chip").forEach(c => {
+                c.classList.toggle("active", Number(c.dataset.amt) === v);
+            });
+        }
+
+        function onDifficultyChange() {
+            if (roundActive) return;
+            renderHorizontalOdds();
+        }
+
+        function getCurrentMultiplierList() {
+            const diff = document.getElementById("difficultySelect").value;
+            return STEP_MULTIPLIERS[diff] || STEP_MULTIPLIERS.easy;
+        }
+
+        function renderHorizontalOdds() {
+            const bar = document.getElementById("horizontalOddBar");
+            const list = getCurrentMultiplierList();
+            bar.innerHTML = "";
+
+            list.forEach((m, idx) => {
+                const circle = document.createElement("button");
+                circle.type = "button";
+                circle.className = "odd-circle";
+                circle.id = `oddCircle${idx}`;
+                circle.textContent = `${m.toFixed(2)}x`;
+                circle.onclick = () => advanceStep(idx);
+                bar.appendChild(circle);
+            });
+        }
+
+        function handlePlayClick() {
+            if (!roundActive) {
+                startGameRound();
+            } else {
+                cashOutWin();
+            }
+        }
+
+        function startGameRound() {
+            const bet = getBetVal();
+            if (bet <= 0) {
+                showErrorToast("Enter a valid bet amount");
+                return;
+            }
+
+            if (!hasEnoughFunds(bet)) {
+                showErrorToast("Insufficient funds");
+                return;
+            }
+
+            hideErrorToast();
+            currentBet = bet;
+            currentStepIndex = -1;
+            roundActive = true;
+
+            userData.balance = Number((Number(userData.balance) - currentBet).toFixed(2));
+            saveBalance();
+
+            renderHorizontalOdds();
+            resetChickenVisual();
+            updatePlayButton();
+        }
+
+        function advanceStep(targetIdx) {
+            if (!roundActive) {
+                const bet = getBetVal();
+                if (!hasEnoughFunds(bet > 0 ? bet : 2)) {
+                    showErrorToast("Insufficient funds");
+                }
+                return;
+            }
+
+            const list = getCurrentMultiplierList();
+            if (targetIdx < 0 || targetIdx >= list.length) return;
+
+            // Step sequentially in horizontal order
+            const nextAllowedIdx = currentStepIndex + 1;
+            const chosenIdx = targetIdx === nextAllowedIdx ? targetIdx : nextAllowedIdx;
+            if (chosenIdx >= list.length) return;
+
+            const diff = document.getElementById("difficultySelect").value;
+            const crashChance = diff === "hard" ? 0.34 : (diff === "medium" ? 0.22 : 0.14);
+
+            currentStepIndex = chosenIdx;
+            moveChickenAlongHorizontalTrack(currentStepIndex);
+
+            if (Math.random() < crashChance) {
+                roundActive = false;
+                document.getElementById("chickenEl").classList.add("hit");
+                updatePlayButton();
+                showErrorToast("Hit by traffic! Round lost.");
+                setTimeout(() => {
+                    renderHorizontalOdds();
+                    resetChickenVisual();
+                }, 1100);
+                return;
+            }
+
+            for (let i = 0; i <= currentStepIndex; i++) {
+                const c = document.getElementById(`oddCircle${i}`);
+                if (c) {
+                    c.classList.remove("active-step");
+                    c.classList.add("passed");
+                }
+            }
+            const activeCircle = document.getElementById(`oddCircle${currentStepIndex}`);
+            if (activeCircle) {
+                activeCircle.classList.add("active-step");
+                activeCircle.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            }
+
+            updatePlayButton();
+
+            if (currentStepIndex === list.length - 1) {
+                cashOutWin();
+            }
+        }
+
+        function getCurrentMultiplierValue() {
+            if (currentStepIndex < 0) return 1;
+            const list = getCurrentMultiplierList();
+            return list[currentStepIndex] || 1;
+        }
+
+        function updatePlayButton() {
+            const btn = document.getElementById("playBtn");
+            if (!roundActive) {
+                btn.classList.remove("cashout-btn");
+                btn.textContent = "Play";
+            } else {
+                btn.classList.add("cashout-btn");
+                const mult = getCurrentMultiplierValue();
+                const payout = (currentBet * mult).toFixed(2);
+                btn.textContent = `Cash Out (${payout} ETB)`;
+            }
+        }
+
+        function cashOutWin() {
+            if (!roundActive) return;
+            const mult = getCurrentMultiplierValue();
+            const payout = Number((currentBet * mult).toFixed(2));
+
+            userData.balance = Number((Number(userData.balance) + payout).toFixed(2));
+            saveBalance();
+
+            roundActive = false;
+            updatePlayButton();
+            showErrorToast(`Won +${payout} ETB!`);
+
+            setTimeout(() => {
+                renderHorizontalOdds();
+                resetChickenVisual();
+            }, 900);
+        }
+
+        function moveChickenAlongHorizontalTrack(stepIdx) {
+            const chicken = document.getElementById("chickenEl");
+            const travelX = 48 + Math.min(stepIdx, 3) * 26;
+            chicken.style.left = `${travelX}px`;
+            chicken.style.top = "234px";
+        }
+
+        function resetChickenVisual() {
+            const chicken = document.getElementById("chickenEl");
+            chicken.classList.remove("hit");
+            chicken.style.left = "2px";
+            chicken.style.top = "210px";
+        }
+
+        function startVehicleLoop() {
+            const el1 = document.getElementById("car1");
+            const el2 = document.getElementById("car2");
+
+            function tick() {
+                const stage = document.getElementById("asphaltArea");
+                const stageH = stage ? stage.clientHeight : 365;
+                const stageW = stage ? stage.clientWidth : 280;
+
+                car1.x = Math.max(12, stageW * 0.12);
+                car2.x = Math.max(96, stageW * 0.58);
+
+                car1.y += car1.vy;
+                if (car1.y < -120) {
+                    car1.y = stageH + 15;
+                }
+
+                car2.y += car2.vy;
+                if (car2.y > stageH + 20) {
+                    car2.y = -115;
+                }
+
+                el1.style.left = `${car1.x}px`;
+                el1.style.top = `${car1.y}px`;
+
+                el2.style.left = `${car2.x}px`;
+                el2.style.top = `${car2.y}px`;
+
+                requestAnimationFrame(tick);
+            }
+
+            requestAnimationFrame(tick);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Chicken vs Zombies</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --sky-top: #0b2454;
+            --sky-mid: #163b7a;
+            --grave-ground: #4b4663;
+            --path-road: #5b526e;
+            --stone-main: #7d8999;
+            --stone-dark: #556070;
+            --zombie-skin: #7fa838;
+            --zombie-shirt: #6396b8;
+            --zombie-pants: #8c5a32;
+            --gold: #f5b82e;
+            --green-play: #22c55e;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: #050507;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .cz-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: #141619;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* Cemetery Scene Viewport */
+        .cemetery-stage {
+            position: relative;
+            flex: 1;
+            min-height: 455px;
+            background: linear-gradient(180deg, #0b2454 0%, #194388 46%, #2a3c69 58%);
+            overflow: hidden;
+        }
+
+        /* Stars */
+        .star-dot {
+            position: absolute;
+            width: 2.5px;
+            height: 2.5px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.75);
+        }
+
+        /* Logo: CHICKEN VS ZOMBIES */
+        .cz-logo-box {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            z-index: 25;
+            pointer-events: none;
+        }
+
+        .cz-title-top {
+            font-size: 25px;
+            font-weight: 950;
+            line-height: 0.9;
+            color: #facc15;
+            -webkit-text-stroke: 1.5px #142612;
+            text-shadow: 0 3px 0 #142612;
+        }
+
+        .cz-vs-badge {
+            display: inline-block;
+            background: #16a34a;
+            color: #facc15;
+            border: 1.5px solid #142612;
+            border-radius: 5px;
+            padding: 0 4px;
+            font-size: 11px;
+            font-weight: 950;
+            transform: rotate(-8deg);
+            margin-left: 38px;
+        }
+
+        .cz-title-bot {
+            font-size: 23px;
+            font-weight: 950;
+            line-height: 0.92;
+            color: #84cc16;
+            -webkit-text-stroke: 1.5px #142612;
+            text-shadow: 0 3px 0 #142612;
+        }
+
+        /* Top-Right Menu Button */
+        .cz-menu-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.45);
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            z-index: 28;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Silhouette Fence & Dead Tree */
+        .fence-silhouette {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 162px;
+            height: 46px;
+            background: #273252;
+            clip-path: polygon(
+                0% 100%, 0% 25%, 5% 25%, 5% 40%, 10% 40%, 10% 18%, 15% 18%, 15% 40%,
+                20% 40%, 20% 22%, 25% 22%, 25% 40%, 30% 40%, 30% 18%, 35% 18%, 35% 40%,
+                40% 40%, 40% 24%, 45% 24%, 45% 40%, 50% 40%, 50% 18%, 55% 18%, 55% 40%,
+                60% 40%, 60% 22%, 65% 22%, 65% 40%, 70% 40%, 70% 18%, 75% 18%, 75% 40%,
+                80% 40%, 80% 25%, 85% 25%, 85% 40%, 90% 40%, 90% 20%, 95% 20%, 95% 40%,
+                100% 40%, 100% 100%
+            );
+            z-index: 5;
+        }
+
+        .skull-silhouette {
+            position: absolute;
+            right: 12px;
+            top: 142px;
+            width: 34px;
+            height: 28px;
+            background: #273252;
+            border-radius: 50% 50% 25% 25%;
+            z-index: 5;
+        }
+
+        /* Grassy Graveyard Terrain & Path */
+        .grave-terrain {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 196px;
+            bottom: 0;
+            background: linear-gradient(180deg, #434569 0%, #3a3759 48%, #34304f 100%);
+            z-index: 6;
+        }
+
+        .dirt-path {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 315px;
+            height: 54px;
+            background: #574b6b;
+            border-top: 2px solid #282136;
+            border-bottom: 2px solid #282136;
+            z-index: 8;
+        }
+
+        /* Cracked Stone Ball Props */
+        .cracked-ball {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 28%, #9aa5b4, #647082 70%, #434c59);
+            border: 2px solid #232933;
+            z-index: 12;
+        }
+
+        /* Gravestone Odd Cards */
+        .grave-slots-row {
+            position: absolute;
+            left: 118px;
+            right: 10px;
+            top: 176px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            z-index: 14;
+        }
+
+        .tombstone-card {
+            height: 132px;
+            background: linear-gradient(180deg, #8794a6 0%, #6d7888 68%, #545e6e 100%);
+            border: 2.5px solid #2c3542;
+            border-radius: 58px 58px 10px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.28), 0 6px 12px rgba(0, 0, 0, 0.45);
+            position: relative;
+        }
+
+        .tombstone-card.cleared {
+            border-color: #4ade80;
+            box-shadow: 0 0 14px rgba(74, 222, 128, 0.45);
+        }
+
+        .odd-stone-label {
+            font-size: 24px;
+            font-weight: 950;
+            color: #ffffff;
+            -webkit-text-stroke: 1px #1e293b;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+            z-index: 2;
+        }
+
+        /* Chicken Character (Blinking Eyes + Hopping) */
+        .chicken-hero {
+            position: absolute;
+            left: 10px;
+            top: 248px;
+            width: 102px;
+            height: 108px;
+            z-index: 22;
+            transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s ease;
+            animation: chickenBounceIdle 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes chickenBounceIdle {
+            0% { transform: translateY(0px) rotate(-1.5deg); }
+            100% { transform: translateY(-5px) rotate(2deg); }
+        }
+
+        .chicken-hero.hop {
+            animation: chickenJumpStep 0.28s ease;
+        }
+
+        @keyframes chickenJumpStep {
+            0% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.15) translateY(-18px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        .chicken-lid {
+            transform-origin: center 44px;
+            animation: chickenBlinkLoop 3.2s infinite;
+        }
+
+        @keyframes chickenBlinkLoop {
+            0%, 45%, 49%, 93%, 97%, 100% { transform: scaleY(0); }
+            47%, 95% { transform: scaleY(1); }
+        }
+
+        /* Zombies in Front of Chicken (Swaying Left-Right + Opening/Closing Jaw) */
+        .zombies-front-row {
+            position: absolute;
+            left: 122px;
+            right: 8px;
+            top: 238px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .zombie-fighter {
+            display: flex;
+            justify-content: center;
+            animation: zombieLeftRightSway 1.35s ease-in-out infinite alternate;
+        }
+
+        .zombie-fighter.second {
+            animation-delay: 0.35s;
+        }
+
+        @keyframes zombieLeftRightSway {
+            0% { transform: translateX(-11px) rotate(-3deg); }
+            100% { transform: translateX(11px) rotate(3deg); }
+        }
+
+        .zombie-jaw-group {
+            transform-origin: 48px 54px;
+            animation: zombieJawChomp 0.65s ease-in-out infinite alternate;
+        }
+
+        @keyframes zombieJawChomp {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(3.5px); }
+        }
+
+        /* Bottom Control Panel */
+        .bottom-deck {
+            background: #141619;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 10px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 35;
+        }
+
+        .top-metrics-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .metric-card {
+            background: #1f2226;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 8px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .metric-card.cashout-ready {
+            background: linear-gradient(180deg, #b45309, #92400e);
+            border-color: #fbbf24;
+            cursor: pointer;
+        }
+
+        .metric-lbl {
+            font-size: 11px;
+            font-weight: 800;
+            color: #d1d5db;
+            letter-spacing: 0.4px;
+        }
+
+        .metric-val {
+            font-size: 13px;
+            font-weight: 900;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .etb-mini-dot {
+            background: #ffffff;
+            color: #111;
+            font-size: 7px;
+            font-weight: 950;
+            padding: 2px 3px;
+            border-radius: 50%;
+        }
+
+        .action-controls-row {
+            display: grid;
+            grid-template-columns: 1fr 84px 1fr;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-box {
+            background: #1f2226;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 6px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 62px;
+        }
+
+        .ctrl-title {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #9ca3af;
+            letter-spacing: 0.4px;
+        }
+
+        .ctrl-main-val {
+            font-size: 13.5px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .step-arrows-col {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .step-arrow-btn {
+            width: 24px;
+            height: 22px;
+            border-radius: 5px;
+            background: #2b2f36;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .big-green-play {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #4ade80 0%, #22c55e 55%, #15803d 100%);
+            border: 4px solid #1e2329;
+            color: #ffffff;
+            font-size: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(34, 197, 94, 0.45);
+        }
+
+        .last-win-footer {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #9ca3af;
+            padding-top: 2px;
+        }
+
+        /* Rules Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 150;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: #1a1d22;
+            border: 1.5px solid var(--gold);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="cz-shell">
+        <!-- Top System Header -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.00</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Cemetery Stage -->
+        <div class="cemetery-stage">
+            <!-- Stars -->
+            <div class="star-dot" style="left:140px;top:24px;"></div>
+            <div class="star-dot" style="left:210px;top:42px;"></div>
+            <div class="star-dot" style="left:275px;top:18px;"></div>
+            <div class="star-dot" style="left:330px;top:52px;"></div>
+            <div class="star-dot" style="left:165px;top:85px;"></div>
+            <div class="star-dot" style="left:305px;top:105px;"></div>
+
+            <!-- CHICKEN VS ZOMBIES Logo -->
+            <div class="cz-logo-box">
+                <div class="cz-title-top">CHICKEN</div>
+                <div class="cz-vs-badge">VS</div>
+                <div class="cz-title-bot">ZOMBIES</div>
+            </div>
+
+            <!-- Menu Button -->
+            <button type="button" class="cz-menu-btn" onclick="toggleRulesModal(true)" title="Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <!-- Fence & Skull -->
+            <div class="fence-silhouette"></div>
+            <div class="skull-silhouette"></div>
+
+            <!-- Ground & Dirt Path -->
+            <div class="grave-terrain"></div>
+            <div class="dirt-path"></div>
+
+            <!-- Cracked Stone Balls -->
+            <div class="cracked-ball" style="left:28px;top:174px;"></div>
+            <div class="cracked-ball" style="left:58px;top:408px;"></div>
+
+            <!-- Two Tombstone Odd Slots -->
+            <div class="grave-slots-row">
+                <div class="tombstone-card" id="graveCard-0">
+                    <span class="odd-stone-label" id="graveOdd-0">1.01x</span>
+                </div>
+                <div class="tombstone-card" id="graveCard-1">
+                    <span class="odd-stone-label" id="graveOdd-1">1.03x</span>
+                </div>
+            </div>
+
+            <!-- Chicken Character (Blinking Eyes + Hopping) -->
+            <div class="chicken-hero" id="chickenHero">
+                <svg width="102" height="108" viewBox="0 0 110 116">
+                    <!-- Orange Feet -->
+                    <path d="M36 96 L32 108 M36 96 L40 108 M36 96 L44 106" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M66 96 L62 108 M66 96 L70 108 M66 96 L74 106" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+
+                    <!-- Red Overalls -->
+                    <path d="M26 68 L76 68 L72 98 L30 98 Z" fill="#dc2626" stroke="#1e1b18" stroke-width="2.5"/>
+                    <rect x="33" y="56" width="8" height="16" rx="2" fill="#dc2626" stroke="#1e1b18" stroke-width="2"/>
+                    <rect x="61" y="56" width="8" height="16" rx="2" fill="#dc2626" stroke="#1e1b18" stroke-width="2"/>
+                    <circle cx="37" cy="68" r="2.2" fill="#facc15"/>
+                    <circle cx="65" cy="68" r="2.2" fill="#facc15"/>
+
+                    <!-- White Feathered Body & Wings -->
+                    <ellipse cx="51" cy="58" rx="27" ry="22" fill="#ffffff" stroke="#1e1b18" stroke-width="2.5"/>
+                    <path d="M22 52 Q10 62 22 74 Q30 70 28 56 Z" fill="#ffffff" stroke="#1e1b18" stroke-width="2.2"/>
+                    <path d="M80 52 Q92 62 80 74 Q72 70 74 56 Z" fill="#ffffff" stroke="#1e1b18" stroke-width="2.2"/>
+
+                    <!-- Head -->
+                    <circle cx="51" cy="40" r="22" fill="#ffffff" stroke="#1e1b18" stroke-width="2.5"/>
+
+                    <!-- Yellow & Red Flower/Crown Cap -->
+                    <ellipse cx="51" cy="21" rx="16" ry="8" fill="#facc15" stroke="#1e1b18" stroke-width="2"/>
+                    <circle cx="32" cy="24" r="6" fill="#dc2626" stroke="#1e1b18" stroke-width="1.8"/>
+                    <circle cx="70" cy="24" r="6" fill="#dc2626" stroke="#1e1b18" stroke-width="1.8"/>
+                    <circle cx="51" cy="14" r="6" fill="#f97316" stroke="#1e1b18" stroke-width="1.8"/>
+
+                    <!-- Eyes -->
+                    <circle cx="43" cy="41" r="6.5" fill="#fef9c3" stroke="#1e1b18" stroke-width="2"/>
+                    <circle cx="44" cy="41" r="2.5" fill="#111827"/>
+                    <circle cx="59" cy="41" r="6.5" fill="#fef9c3" stroke="#1e1b18" stroke-width="2"/>
+                    <circle cx="60" cy="41" r="2.5" fill="#111827"/>
+
+                    <!-- Blinking Eyelids -->
+                    <rect class="chicken-lid" x="36" y="34" width="30" height="14" rx="5" fill="#fde047"/>
+
+                    <!-- Beak & Red Wattle -->
+                    <polygon points="46,45 56,45 51,53" fill="#f97316" stroke="#1e1b18" stroke-width="2"/>
+                    <ellipse cx="57" cy="54" rx="4.5" ry="6" fill="#dc2626" stroke="#1e1b18" stroke-width="1.8"/>
+                </svg>
+            </div>
+
+            <!-- Two Zombies in Front (Swaying Left-Right + Jaw Opening/Closing) -->
+            <div class="zombies-front-row">
+                <!-- Zombie 1 -->
+                <div class="zombie-fighter" id="zombie-0">
+                    <svg width="96" height="134" viewBox="0 0 100 140">
+                        <!-- Brown Torn Pants & Shoes -->
+                        <rect x="33" y="96" width="13" height="28" fill="#8c5a32" stroke="#1c1917" stroke-width="2.2"/>
+                        <rect x="54" y="96" width="13" height="28" fill="#8c5a32" stroke="#1c1917" stroke-width="2.2"/>
+                        <ellipse cx="38" cy="126" rx="11" ry="6" fill="#44403c" stroke="#1c1917" stroke-width="2"/>
+                        <ellipse cx="62" cy="126" rx="11" ry="6" fill="#44403c" stroke="#1c1917" stroke-width="2"/>
+
+                        <!-- Torn Blue Shirt Torso -->
+                        <path d="M28 62 L72 62 L75 98 L25 98 Z" fill="#6396b8" stroke="#1c1917" stroke-width="2.2"/>
+
+                        <!-- Outstretched Zombie Arms -->
+                        <path d="M28 68 L10 78 L14 86 L30 78 Z" fill="#7fa838" stroke="#1c1917" stroke-width="2.2"/>
+                        <path d="M72 68 L90 78 L86 86 L70 78 Z" fill="#7fa838" stroke="#1c1917" stroke-width="2.2"/>
+
+                        <!-- Zombie Head Upper -->
+                        <rect x="27" y="16" width="46" height="46" rx="16" fill="#7fa838" stroke="#1c1917" stroke-width="2.4"/>
+                        <!-- Sparse Hair -->
+                        <path d="M44 16 L41 8 M50 16 L50 6 M56 16 L59 9" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round"/>
+
+                        <!-- Yellow Zombie Eyes -->
+                        <circle cx="40" cy="36" r="7.5" fill="#facc15" stroke="#1c1917" stroke-width="2"/>
+                        <circle cx="40" cy="36" r="2.2" fill="#111827"/>
+                        <circle cx="60" cy="36" r="7.5" fill="#facc15" stroke="#1c1917" stroke-width="2"/>
+                        <circle cx="60" cy="36" r="2.2" fill="#111827"/>
+
+                        <!-- Nose -->
+                        <polygon points="50,41 46,48 54,48" fill="#658c28" stroke="#1c1917" stroke-width="1.8"/>
+
+                        <!-- Opening / Closing Jaw & Mouth -->
+                        <g class="zombie-jaw-group">
+                            <rect x="36" y="49" width="28" height="11" rx="4" fill="#3f1d24" stroke="#1c1917" stroke-width="2"/>
+                            <rect x="40" y="49" width="5" height="5" fill="#fef9c3"/>
+                            <rect x="52" y="49" width="5" height="5" fill="#fef9c3"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Zombie 2 -->
+                <div class="zombie-fighter second" id="zombie-1">
+                    <svg width="96" height="134" viewBox="0 0 100 140">
+                        <rect x="33" y="96" width="13" height="28" fill="#8c5a32" stroke="#1c1917" stroke-width="2.2"/>
+                        <rect x="54" y="96" width="13" height="28" fill="#8c5a32" stroke="#1c1917" stroke-width="2.2"/>
+                        <ellipse cx="38" cy="126" rx="11" ry="6" fill="#44403c" stroke="#1c1917" stroke-width="2"/>
+                        <ellipse cx="62" cy="126" rx="11" ry="6" fill="#44403c" stroke="#1c1917" stroke-width="2"/>
+
+                        <path d="M28 62 L72 62 L75 98 L25 98 Z" fill="#6396b8" stroke="#1c1917" stroke-width="2.2"/>
+
+                        <path d="M28 68 L10 78 L14 86 L30 78 Z" fill="#7fa838" stroke="#1c1917" stroke-width="2.2"/>
+                        <path d="M72 68 L90 78 L86 86 L70 78 Z" fill="#7fa838" stroke="#1c1917" stroke-width="2.2"/>
+
+                        <rect x="27" y="16" width="46" height="46" rx="16" fill="#7fa838" stroke="#1c1917" stroke-width="2.4"/>
+                        <path d="M44 16 L41 8 M50 16 L50 6 M56 16 L59 9" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round"/>
+
+                        <circle cx="40" cy="36" r="7.5" fill="#facc15" stroke="#1c1917" stroke-width="2"/>
+                        <circle cx="40" cy="36" r="2.2" fill="#111827"/>
+                        <circle cx="60" cy="36" r="7.5" fill="#facc15" stroke="#1c1917" stroke-width="2"/>
+                        <circle cx="60" cy="36" r="2.2" fill="#111827"/>
+
+                        <polygon points="50,41 46,48 54,48" fill="#658c28" stroke="#1c1917" stroke-width="1.8"/>
+
+                        <g class="zombie-jaw-group">
+                            <rect x="36" y="49" width="28" height="11" rx="4" fill="#3f1d24" stroke="#1c1917" stroke-width="2"/>
+                            <rect x="40" y="49" width="5" height="5" fill="#fef9c3"/>
+                            <rect x="52" y="49" width="5" height="5" fill="#fef9c3"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Control Panel -->
+        <div class="bottom-deck">
+            <div class="top-metrics-row">
+                <div class="metric-card">
+                    <span class="metric-lbl">BALANCE</span>
+                    <span class="metric-val">
+                        <span id="deckBalText">0.00</span>
+                        <span class="etb-mini-dot">ETB</span>
+                    </span>
+                </div>
+
+                <div class="metric-card" id="cashoutCard" onclick="cashoutRound()">
+                    <span class="metric-lbl">CASHOUT</span>
+                    <span class="metric-val" id="cashoutValText">-</span>
+                </div>
+            </div>
+
+            <div class="action-controls-row">
+                <div class="control-box">
+                    <div>
+                        <div class="ctrl-title">BET</div>
+                        <div class="ctrl-main-val">
+                            <span class="etb-mini-dot">ETB</span>
+                            <span id="betAmountText">4</span>
+                        </div>
+                    </div>
+                    <div class="step-arrows-col">
+                        <button type="button" class="step-arrow-btn" onclick="adjustBet(1)"><i class="fa-solid fa-chevron-up"></i></button>
+                        <button type="button" class="step-arrow-btn" onclick="adjustBet(-1)"><i class="fa-solid fa-chevron-down"></i></button>
+                    </div>
+                </div>
+
+                <button type="button" class="big-green-play" id="mainPlayBtn" onclick="handlePlayOrStep()">
+                    <i class="fa-solid fa-play" style="margin-left:3px;"></i>
+                </button>
+
+                <div class="control-box">
+                    <div class="step-arrows-col">
+                        <button type="button" class="step-arrow-btn" onclick="adjustDifficulty(1)"><i class="fa-solid fa-chevron-up"></i></button>
+                        <button type="button" class="step-arrow-btn" onclick="adjustDifficulty(-1)"><i class="fa-solid fa-chevron-down"></i></button>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="ctrl-title">DIFFICULTY</div>
+                        <div class="ctrl-main-val" style="justify-content:flex-end;" id="difficultyText">EASY</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="last-win-footer" id="lastWinText">LAST WIN: -</div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal" onclick="if(event.target===this) toggleRulesModal(false)">
+        <div class="modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;color:#fde047;">Chicken vs Zombies • Rules</strong>
+                <button type="button" onclick="toggleRulesModal(false)" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:12px;color:#d1d5db;line-height:1.45;">
+                • Press the green <b>Play</b> button to hop past each zombie gravestone (`1.01x`, `1.03x`, `1.08x`...).<br>
+                • Cash out anytime before a zombie catches your chicken.<br>
+                • When your balance is insufficient, <b>«Insufficient balance»</b> is displayed.
+            </p>
+            <button type="button" class="modal-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            <button type="button" class="modal-btn" style="background:#2b2f36;color:#fff;" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const BET_AMOUNTS = [4, 10, 20, 40, 100, 200];
+        const DIFFICULTIES = [
+            { name: "EASY", odds: [1.01, 1.03, 1.08, 1.15, 1.24, 1.36, 1.52, 1.75], biteProb: 0.16 },
+            { name: "MEDIUM", odds: [1.05, 1.16, 1.32, 1.55, 1.88, 2.35, 3.00, 4.10], biteProb: 0.28 },
+            { name: "HARD", odds: [1.15, 1.42, 1.85, 2.50, 3.60, 5.40, 8.20, 13.00], biteProb: 0.42 }
+        ];
+
+        let betIdx = 0;
+        let diffIdx = 0;
+        let roundActive = false;
+        let currentStep = 0;
+        let activeStake = 0;
+        let lastWinAmount = null;
+        let toastTimer = null;
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("deckBalText").textContent = bal.toFixed(2);
+            document.getElementById("betAmountText").textContent = String(BET_AMOUNTS[betIdx]);
+            document.getElementById("difficultyText").textContent = DIFFICULTIES[diffIdx].name;
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            const cashCard = document.getElementById("cashoutCard");
+            const cashVal = document.getElementById("cashoutValText");
+
+            if (roundActive && currentStep > 0) {
+                const mult = getStepMultiplier(currentStep);
+                const potential = (activeStake * mult).toFixed(2);
+                cashCard.classList.add("cashout-ready");
+                cashVal.innerHTML = `${potential} <span class="etb-mini-dot">ETB</span>`;
+            } else {
+                cashCard.classList.remove("cashout-ready");
+                cashVal.textContent = "-";
+            }
+
+            document.getElementById("lastWinText").textContent = lastWinAmount !== null
+                ? `LAST WIN: ${lastWinAmount.toFixed(2)} ETB`
+                : "LAST WIN: -";
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function toggleRulesModal(open) {
+            document.getElementById("rulesModal").classList.toggle("open", open);
+        }
+
+        function adjustBet(delta) {
+            if (roundActive) return;
+            betIdx = Math.max(0, Math.min(BET_AMOUNTS.length - 1, betIdx + delta));
+            syncUI();
+        }
+
+        function adjustDifficulty(delta) {
+            if (roundActive) return;
+            diffIdx = (diffIdx + delta + DIFFICULTIES.length) % DIFFICULTIES.length;
+            updateGraveOdds();
+            syncUI();
+        }
+
+        function getStepMultiplier(step) {
+            const list = DIFFICULTIES[diffIdx].odds;
+            if (step <= 0) return 1.0;
+            if (step <= list.length) return list[step - 1];
+            const extra = step - list.length;
+            return Number((list[list.length - 1] * Math.pow(1.25, extra)).toFixed(2));
+        }
+
+        function updateGraveOdds() {
+            const baseIdx = Math.max(0, currentStep - 1);
+            const odd0 = getStepMultiplier(baseIdx + 1);
+            const odd1 = getStepMultiplier(baseIdx + 2);
+
+            document.getElementById("graveOdd-0").textContent = `${odd0.toFixed(2)}x`;
+            document.getElementById("graveOdd-1").textContent = `${odd1.toFixed(2)}x`;
+
+            document.getElementById("graveCard-0").classList.toggle("cleared", currentStep >= baseIdx + 1);
+            document.getElementById("graveCard-1").classList.toggle("cleared", currentStep >= baseIdx + 2);
+        }
+
+        function positionChicken(step) {
+            const hero = document.getElementById("chickenHero");
+            hero.classList.remove("hop");
+            void hero.offsetWidth;
+            hero.classList.add("hop");
+
+            if (step === 0) {
+                hero.style.left = "10px";
+            } else if (step % 2 === 1) {
+                hero.style.left = "132px";
+            } else {
+                hero.style.left = "242px";
+            }
+        }
+
+        function handlePlayOrStep() {
+            const bal = Number(appState.balance || 0);
+            const stake = BET_AMOUNTS[betIdx];
+
+            if (!roundActive) {
+                if (bal < stake) {
+                    showToast("Insufficient balance");
+                    return;
+                }
+                appState.balance = Number((bal - stake).toFixed(2));
+                activeStake = stake;
+                roundActive = true;
+                currentStep = 0;
+                saveState();
+            }
+
+            currentStep += 1;
+            positionChicken(currentStep);
+            updateGraveOdds();
+
+            const caughtByZombie = Math.random() < DIFFICULTIES[diffIdx].biteProb;
+            if (caughtByZombie) {
+                roundActive = false;
+                showToast(`Zombie caught your chicken at ${getStepMultiplier(currentStep).toFixed(2)}x!`);
+                setTimeout(() => {
+                    currentStep = 0;
+                    positionChicken(0);
+                    updateGraveOdds();
+                    syncUI();
+                }, 1050);
+            } else {
+                syncUI();
+            }
+        }
+
+        function cashoutRound() {
+            if (!roundActive || currentStep <= 0) return;
+
+            const mult = getStepMultiplier(currentStep);
+            const payout = Number((activeStake * mult).toFixed(2));
+            appState.balance = Number((Number(appState.balance || 0) + payout).toFixed(2));
+            lastWinAmount = payout;
+            roundActive = false;
+            saveState();
+
+            showToast(`Cashed out ${mult.toFixed(2)}x • +${payout.toFixed(2)} ETB`, true);
+
+            setTimeout(() => {
+                currentStep = 0;
+                positionChicken(0);
+                updateGraveOdds();
+                syncUI();
+            }, 900);
+        }
+
+        updateGraveOdds();
+        syncUI();
+    </script>
+</body>
+</html>
+```[cite: 8]

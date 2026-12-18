@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Multi Hot Keno</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-top: #050606;
+            --green-dark: #072214;
+            --green-mid: #0e3b24;
+            --green-glow: #185e3a;
+            --gold: #f5b82e;
+            --gold-bright: #ffe385;
+            --crimson-frame: #d81b4b;
+            --crimson-glow: #ff2e63;
+            --text-main: #ffffff;
+            --text-muted: #b8d8c7;
+            --danger: #e53935;
+            --win: #00e676;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: #030403;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .keno-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 45%, #165635 0%, #0b2b1a 58%, #06160d 100%);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 42px rgba(0, 0, 0, 0.92);
+        }
+
+        .clover-pattern {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.08;
+            background-image:
+                radial-gradient(circle at 18% 24%, #81c784 2px, transparent 2.5px),
+                radial-gradient(circle at 78% 32%, #81c784 2px, transparent 2.5px),
+                radial-gradient(circle at 36% 68%, #81c784 2px, transparent 2.5px),
+                radial-gradient(circle at 86% 78%, #81c784 2px, transparent 2.5px);
+            background-size: 92px 92px;
+            z-index: 0;
+        }
+
+        /* Top App Bar */
+        .top-bar {
+            background: #060706;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 25;
+        }
+
+        .back-btn {
+            background: #1a1c1b;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .user-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c221f;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-chip {
+            background: #151817;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast Alert ("Insufficient balance" / Win) */
+        .toast-box {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+        }
+
+        .toast-box.win {
+            background: #0e7643;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-box.hidden {
+            display: none;
+        }
+
+        /* Game Title: MULTI HOT KENO */
+        .keno-title-wrap {
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            padding: 14px 12px 6px;
+        }
+
+        .keno-main-title {
+            font-size: 25px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            line-height: 1.05;
+            background: linear-gradient(180deg, #fff59d 0%, #ffb300 60%, #e65100 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+        }
+
+        .keno-sub-title {
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #ff3d3d;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+            margin-top: 2px;
+        }
+
+        /* MULTIPLIER & 5 LINES FIXED Row */
+        .board-meta-row {
+            position: relative;
+            z-index: 5;
+            padding: 4px 12px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .mult-label {
+            color: var(--gold-bright);
+        }
+
+        .lines-label {
+            color: #ff4d4d;
+        }
+
+        /* Board Frame: Multiplier Column (3x, 5x, 1x) + 3x3 Grid */
+        .keno-board {
+            position: relative;
+            z-index: 5;
+            margin: 0 8px;
+            background: linear-gradient(180deg, #092617 0%, #05160d 100%);
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 0 22px rgba(0, 0, 0, 0.65), inset 0 0 14px rgba(0, 0, 0, 0.75);
+            display: grid;
+            grid-template-columns: 58px 1fr;
+            gap: 6px;
+        }
+
+        .mult-col {
+            display: grid;
+            grid-template-rows: repeat(3, 88px);
+            gap: 5px;
+        }
+
+        .mult-box {
+            border-radius: 8px;
+            background: rgba(5, 19, 12, 0.85);
+            border: 1.5px solid rgba(245, 184, 46, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 900;
+            font-style: italic;
+            color: #ffe066;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .mult-box.active {
+            border: 2.5px solid var(--crimson-glow);
+            background: linear-gradient(180deg, #1a5b38, #0c301c);
+            box-shadow: 0 0 14px rgba(255, 46, 99, 0.78);
+            transform: scale(1.03);
+        }
+
+        .keno-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 88px);
+            gap: 5px;
+        }
+
+        .keno-slot {
+            background: linear-gradient(180deg, #0d311e 0%, #071b11 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .keno-slot.win-slot {
+            border: 2px solid var(--gold-bright);
+            box-shadow: inset 0 0 14px rgba(255, 227, 133, 0.45), 0 0 12px rgba(245, 184, 46, 0.65);
+            animation: slotPulse 0.7s infinite alternate;
+        }
+
+        @keyframes slotPulse {
+            from { transform: scale(0.98); }
+            to { transform: scale(1.03); }
+        }
+
+        .keno-slot.spinning .tile-content {
+            animation: spinShake 0.13s linear infinite;
+        }
+
+        @keyframes spinShake {
+            0% { transform: translateY(-14px); filter: blur(1px); }
+            50% { transform: translateY(0px); filter: blur(1.2px); }
+            100% { transform: translateY(14px); filter: blur(1px); }
+        }
+
+        .tile-content {
+            width: 74px;
+            height: 74px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Center Action Area: Re-spin Circle | HOLD & SPIN | Bet ($) Circle */
+        .action-cluster {
+            position: relative;
+            z-index: 5;
+            margin: auto 18px 14px;
+            padding-top: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .side-ring-btn {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #175434 0%, #092415 80%);
+            border: 2.5px solid var(--gold);
+            color: var(--gold-bright);
+            font-size: 24px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+            transition: transform 0.12s ease;
+        }
+
+        .side-ring-btn:active {
+            transform: scale(0.94);
+        }
+
+        .side-ring-btn.active {
+            background: radial-gradient(circle at 35% 30%, #ff7043 0%, #9e0e34 85%);
+            color: #fff;
+        }
+
+        .hold-spin-btn {
+            width: 122px;
+            height: 122px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #195c39 0%, #082113 85%);
+            border: 3px solid var(--gold);
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75), inset 0 0 12px rgba(245, 184, 46, 0.25);
+            transition: transform 0.12s ease;
+        }
+
+        .hold-spin-btn:active,
+        .hold-spin-btn.holding {
+            transform: scale(0.95);
+            box-shadow: 0 0 24px rgba(245, 184, 46, 0.7);
+        }
+
+        .hold-arrows-ring {
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            border: 3px dashed rgba(255, 255, 255, 0.85);
+            pointer-events: none;
+        }
+
+        .hold-text {
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            line-height: 1.05;
+            z-index: 2;
+        }
+
+        .amp-text {
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--gold-bright);
+            margin: 1px 0;
+            z-index: 2;
+        }
+
+        .lightning-badge {
+            position: absolute;
+            top: -12px;
+            right: -6px;
+            color: #ff9800;
+            font-size: 24px;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+            z-index: 4;
+        }
+
+        /* Bottom Footer: Menu | ሂሳብ (ETB) | ውርርድ (ETB) | Sound */
+        .bottom-footer {
+            position: relative;
+            z-index: 10;
+            padding: 8px 10px 14px;
+            display: grid;
+            grid-template-columns: 34px 1fr 1fr 34px;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-icon-btn {
+            background: transparent;
+            border: none;
+            color: #d7ece0;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-pill-box {
+            background: rgba(6, 23, 14, 0.85);
+            border: 1.5px solid var(--gold);
+            border-radius: 10px;
+            padding: 6px 8px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .stat-pill-lbl {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--gold);
+            line-height: 1.1;
+        }
+
+        .stat-pill-val {
+            font-size: 13px;
+            font-weight: 900;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.84);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 150;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 370px;
+            background: #0e2c1c;
+            border: 1.5px solid var(--gold);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 9px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="keno-shell">
+        <div class="clover-pattern"></div>
+
+        <!-- Top System Bar -->
+        <div class="top-bar">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-btn" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="user-badge" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-chip">
+                    <span class="br-circle">Br</span>
+                    <span id="topBalText">0.00</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert ("Insufficient balance" / Win) -->
+        <div class="toast-box hidden" id="toastBox">
+            <span id="toastText">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- MULTI HOT KENO Title -->
+        <div class="keno-title-wrap">
+            <div class="keno-main-title">MULTI HOT</div>
+            <div class="keno-sub-title">KENO</div>
+        </div>
+
+        <!-- MULTIPLIER & 5 LINES FIXED -->
+        <div class="board-meta-row">
+            <span class="mult-label">MULTIPLIER</span>
+            <span class="lines-label">5 LINES FIXED</span>
+        </div>
+
+        <!-- Main Board: Multiplier Column (3x, 5x, 1x) + 3x3 Tiles -->
+        <div class="keno-board">
+            <div class="mult-col">
+                <div class="mult-box" id="m-0">3x</div>
+                <div class="mult-box active" id="m-1">5x</div>
+                <div class="mult-box" id="m-2">1x</div>
+            </div>
+            <div class="keno-grid" id="kenoGrid"></div>
+        </div>
+
+        <!-- Action Buttons: Re-spin / Auto | HOLD & SPIN | Bet ($) -->
+        <div class="action-cluster">
+            <button type="button" class="side-ring-btn" id="autoToggleBtn" onclick="toggleAutoMode()" title="Auto Spin">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+
+            <button
+                type="button"
+                class="hold-spin-btn"
+                id="holdSpinBtn"
+                onmousedown="startHoldCharge()"
+                onmouseup="releaseHoldSpin()"
+                onmouseleave="cancelHoldCharge()"
+                ontouchstart="event.preventDefault(); startHoldCharge();"
+                ontouchend="event.preventDefault(); releaseHoldSpin();"
+            >
+                <i class="fa-solid fa-bolt lightning-badge"></i>
+                <div class="hold-arrows-ring"></div>
+                <span class="hold-text">HOLD</span>
+                <span class="amp-text">&amp;</span>
+                <span class="hold-text">SPIN</span>
+            </button>
+
+            <button type="button" class="side-ring-btn" onclick="cycleBet()" title="Change Bet">
+                $
+            </button>
+        </div>
+
+        <!-- Footer: Menu | ሂሳብ | ውርርድ | Sound -->
+        <div class="bottom-footer">
+            <button type="button" class="footer-icon-btn" onclick="openModal(true)" title="Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="stat-pill-box">
+                <div class="stat-pill-lbl">ሂሳብ</div>
+                <div class="stat-pill-val" id="footerBalText">0.00 ETB</div>
+            </div>
+
+            <div class="stat-pill-box" onclick="cycleBet()">
+                <div class="stat-pill-lbl">ውርርድ</div>
+                <div class="stat-pill-val" id="footerBetText">10.00 ETB</div>
+            </div>
+
+            <button type="button" class="footer-icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="Sound">
+                <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-backdrop" id="demoModal" onclick="if(event.target===this) openModal(false)">
+        <div class="modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;color:var(--gold-bright);">MULTI HOT KENO • Rules</strong>
+                <button type="button" onclick="openModal(false)" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:12px;color:var(--text-muted);line-height:1.45;">
+                • <b>HOLD &amp; SPIN</b> ን ተጭነው ሲለቁ ወይም ሲነኩ 3x3 ቦርዱ ይሽከረከራል።<br>
+                • የግራ <b>3x / 5x / 1x</b> አሸናፊ መስመሮችን ያባዛል፤ <b>WILD</b> ደግሞ ተለዋጭ ምልክት ነው።<br>
+                • ባላንስ በቂ ካልሆነ <b>«Insufficient balance»</b> ይላል።
+            </p>
+            <button type="button" class="modal-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            <button type="button" class="modal-btn" style="background:#194a30;color:#fff;" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const BET_OPTIONS = [5, 10, 15, 25, 50, 100];
+        let betIdx = 1; // Default 10.00 ETB
+        let isSpinning = false;
+        let autoMode = false;
+        let soundOn = true;
+        let activeMultIdx = 1; // 0: 3x, 1: 5x, 2: 1x
+        let holdTimer = null;
+        let holdBoosted = false;
+        let toastTimer = null;
+
+        const TILES = [
+            { id: "n5", label: "5", color: "#e8f5e9", ring: "#66bb6a" },
+            { id: "n11", label: "11", color: "#ce93d8", ring: "#ab47bc" },
+            { id: "n13", label: "13", color: "#ef5350", ring: "#ef5350" },
+            { id: "wild", label: "WILD", color: "#ffd54f", ring: "#ffb300" },
+            { id: "dollar", label: "$$", color: "#ffe082", ring: "#fbc02d" },
+            { id: "n8", label: "8", color: "#90a4ae", ring: "#607d8b" },
+            { id: "n9", label: "9", color: "#ba68c8", ring: "#8e24aa" },
+            { id: "n3", label: "3", color: "#ef5350", ring: "#d32f2f" },
+            { id: "n21", label: "21", color: "#ffd54f", ring: "#fbc02d" }
+        ];
+
+        const PAYLINES = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 4, 8],
+            [6, 4, 2]
+        ];
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function saveAppState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            const bet = BET_OPTIONS[betIdx];
+            document.getElementById("topBalText").textContent = bal.toFixed(2);
+            document.getElementById("footerBalText").textContent = `${bal.toFixed(2)} ETB`;
+            document.getElementById("footerBetText").textContent = `${bet.toFixed(2)} ETB`;
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+        }
+
+        function showToast(msg, isWin = false) {
+            const box = document.getElementById("toastBox");
+            document.getElementById("toastText").textContent = msg;
+            box.classList.toggle("win", isWin);
+            box.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add("hidden"), 2800);
+        }
+
+        function hideToast() {
+            document.getElementById("toastBox").classList.add("hidden");
+        }
+
+        function openModal(show) {
+            document.getElementById("demoModal").classList.toggle("open", show);
+        }
+
+        function cycleBet() {
+            if (isSpinning) return;
+            betIdx = (betIdx + 1) % BET_OPTIONS.length;
+            syncUI();
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById("soundIcon").className = soundOn
+                ? "fa-solid fa-volume-high"
+                : "fa-solid fa-volume-xmark";
+            showToast(soundOn ? "Sound ON" : "Sound OFF", soundOn);
+        }
+
+        function setMultRow(idx) {
+            activeMultIdx = idx;
+            [0, 1, 2].forEach(i => {
+                document.getElementById(`m-${i}`).classList.toggle("active", i === idx);
+            });
+        }
+
+        function renderTileArt(tile) {
+            if (tile.id === "wild") {
+                return `<svg width="68" height="68" viewBox="0 0 80 80">
+                    <polygon points="18,32 26,14 40,26 54,14 62,32" fill="#ffd54f" stroke="#e65100" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="26" cy="13" r="3" fill="#ff1744"/>
+                    <circle cx="40" cy="11" r="3.5" fill="#00e5ff"/>
+                    <circle cx="54" cy="13" r="3" fill="#ff1744"/>
+                    <text x="40" y="54" text-anchor="middle" font-size="22" font-weight="900" font-style="italic" fill="#ffca28" stroke="#b71c1c" stroke-width="2">WILD</text>
+                </svg>`;
+            }
+            if (tile.id === "dollar") {
+                return `<svg width="64" height="64" viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="24" fill="#0b3b22" stroke="#ffe082" stroke-width="2.5"/>
+                    <text x="32" y="43" text-anchor="middle" font-size="30" font-weight="900" fill="#ffd54f" stroke="#ff8f00" stroke-width="1.5">$</text>
+                </svg>`;
+            }
+            if (tile.id === "n21") {
+                return `<svg width="64" height="64" viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="24" fill="#0b3b22" stroke="#ffd54f" stroke-width="2.5"/>
+                    <path d="M18 36 Q22 18 32 18 Q42 18 46 36 Z" fill="#ffd54f" stroke="#f57f17" stroke-width="2"/>
+                    <text x="32" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="#fff59d" stroke="#d84315" stroke-width="1.5">21</text>
+                </svg>`;
+            }
+            return `<svg width="64" height="64" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="24" fill="#0b3b22" stroke="${tile.ring}" stroke-width="2.5"/>
+                <text x="32" y="42" text-anchor="middle" font-size="26" font-weight="900" fill="${tile.color}" stroke="#04140b" stroke-width="1.6">${tile.label}</text>
+            </svg>`;
+        }
+
+        function drawGrid(board, winSet = []) {
+            const grid = document.getElementById("kenoGrid");
+            grid.innerHTML = "";
+            board.forEach((tile, idx) => {
+                const div = document.createElement("div");
+                div.className = "keno-slot" + (winSet.includes(idx) ? " win-slot" : "");
+                div.id = `k-slot-${idx}`;
+                div.innerHTML = `<div class="tile-content">${renderTileArt(tile)}</div>`;
+                grid.appendChild(div);
+            });
+        }
+
+        function toggleAutoMode() {
+            if (autoMode) {
+                autoMode = false;
+                document.getElementById("autoToggleBtn").classList.remove("active");
+                showToast("Auto Spin stopped");
+                return;
+            }
+            const bet = BET_OPTIONS[betIdx];
+            if (Number(appState.balance || 0) < bet) {
+                showToast("Insufficient balance");
+                return;
+            }
+            autoMode = true;
+            document.getElementById("autoToggleBtn").classList.add("active");
+            showToast("Auto Spin ON", true);
+            if (!isSpinning) runKenoSpin(false);
+        }
+
+        function startHoldCharge() {
+            if (isSpinning) return;
+            const bet = BET_OPTIONS[betIdx];
+            if (Number(appState.balance || 0) < bet) {
+                showToast("Insufficient balance");
+                return;
+            }
+            holdBoosted = false;
+            document.getElementById("holdSpinBtn").classList.add("holding");
+            holdTimer = setTimeout(() => {
+                holdBoosted = true;
+                showToast("Turbo Hold Boost!", true);
+            }, 350);
+        }
+
+        function releaseHoldSpin() {
+            clearTimeout(holdTimer);
+            document.getElementById("holdSpinBtn").classList.remove("holding");
+            if (!isSpinning) {
+                runKenoSpin(holdBoosted);
+            }
+        }
+
+        function cancelHoldCharge() {
+            clearTimeout(holdTimer);
+            document.getElementById("holdSpinBtn").classList.remove("holding");
+        }
+
+        function runKenoSpin(fastMode = false) {
+            if (isSpinning) return;
+
+            const bet = BET_OPTIONS[betIdx];
+            const bal = Number(appState.balance || 0);
+
+            if (bal < bet) {
+                autoMode = false;
+                document.getElementById("autoToggleBtn").classList.remove("active");
+                showToast("Insufficient balance");
+                return;
+            }
+
+            isSpinning = true;
+            appState.balance = Number((bal - bet).toFixed(2));
+            saveAppState();
+
+            for (let i = 0; i < 9; i++) {
+                const slot = document.getElementById(`k-slot-${i}`);
+                if (slot) {
+                    slot.classList.remove("win-slot");
+                    slot.classList.add("spinning");
+                }
+            }
+
+            const interval = setInterval(() => {
+                for (let i = 0; i < 9; i++) {
+                    const rand = TILES[Math.floor(Math.random() * TILES.length)];
+                    const slot = document.getElementById(`k-slot-${i}`);
+                    if (slot) {
+                        slot.innerHTML = `<div class="tile-content">${renderTileArt(rand)}</div>`;
+                    }
+                }
+            }, 75);
+
+            const pickedMultRow = Math.floor(Math.random() * 3);
+            setMultRow(pickedMultRow);
+
+            const duration = fastMode ? 480 : 1000;
+
+            setTimeout(() => {
+                clearInterval(interval);
+
+                const finalBoard = Array.from({ length: 9 }, () =>
+                    TILES[Math.floor(Math.random() * TILES.length)]
+                );
+
+                const multVals = [3, 5, 1];
+                const mult = multVals[pickedMultRow];
+
+                let winTotal = 0;
+                const winIndices = new Set();
+
+                PAYLINES.forEach(line => {
+                    const [a, b, c] = line;
+                    const tA = finalBoard[a];
+                    const tB = finalBoard[b];
+                    const tC = finalBoard[c];
+
+                    const nonWilds = [tA, tB, tC].filter(t => t.id !== "wild");
+                    const allSameOrWild =
+                        nonWilds.length === 0 ||
+                        nonWilds.every(t => t.id === nonWilds[0].id);
+
+                    if (allSameOrWild) {
+                        const base = nonWilds.length > 0 ? nonWilds[0] : tA;
+                        const factor = base.id === "dollar" ? 10 : base.id === "n21" ? 8 : 3;
+                        winTotal += bet * factor * mult;
+                        winIndices.add(a);
+                        winIndices.add(b);
+                        winIndices.add(c);
+                    }
+                });
+
+                drawGrid(finalBoard, Array.from(winIndices));
+
+                if (winTotal > 0) {
+                    const roundedWin = Number(winTotal.toFixed(2));
+                    appState.balance = Number((Number(appState.balance || 0) + roundedWin).toFixed(2));
+                    saveAppState();
+                    showToast(`Win! +${roundedWin.toFixed(2)} ETB`, true);
+                }
+
+                isSpinning = false;
+
+                if (autoMode) {
+                    setTimeout(() => {
+                        if (autoMode && !isSpinning) {
+                            runKenoSpin(fastMode);
+                        }
+                    }, 700);
+                }
+            }, duration);
+        }
+
+        const initialKenoBoard = [
+            TILES[0], TILES[1], TILES[2],
+            TILES[3], TILES[4], TILES[5],
+            TILES[6], TILES[7], TILES[8]
+        ];
+        drawGrid(initialKenoBoard, []);
+        syncUI();
+    </script>
+</body>
+</html>

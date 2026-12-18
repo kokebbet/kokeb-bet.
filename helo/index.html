@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Bubbles</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #05070a;
+            --surface-dark: #10141c;
+            --stage-card: #161b24;
+            --inner-panel: #1d232e;
+            --btn-slate: #2b3342;
+            --play-green: #58c926;
+            --gold: #f5b82e;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .bub-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--surface-dark);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* BUBBLES Top Strip */
+        .bubbles-title-strip {
+            background: #12161f;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .bubbles-brand-logo {
+            font-size: 20px;
+            font-weight: 950;
+            letter-spacing: 0.7px;
+            color: #f8fafc;
+            display: flex;
+            align-items: flex-start;
+            gap: 2px;
+        }
+
+        .bubbles-brand-logo span.reg-mark {
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        .bubbles-bal-capsule {
+            background: #222834;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            padding: 5px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #f3f4f6;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .etb-grey-chip {
+            background: #9ca3af;
+            color: #111827;
+            font-size: 8px;
+            font-weight: 950;
+            padding: 2px 4px;
+            border-radius: 50%;
+        }
+
+        /* Main Bubbles Arena Card */
+        .bubbles-arena-card {
+            margin: 10px 10px 8px;
+            background: var(--stage-card);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 295px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .latest-coeff-box {
+            width: 100%;
+            background: #1b212c;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 8px;
+            padding: 11px 10px;
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #d1d5db;
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .bub-hist-badge {
+            background: #2b3445;
+            color: #93c5fd;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        /* Center Bubble Pod with Sad, Heart-Eyes & ? Bubble */
+        .bubble-center-stage {
+            position: relative;
+            width: 100%;
+            height: 132px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .side-trail-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #818cf8;
+            opacity: 0.65;
+        }
+
+        .bubble-pod-housing {
+            background: #262d3b;
+            border: 2px solid #374151;
+            border-radius: 999px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+            transition: transform 0.2s ease;
+        }
+
+        .bubble-pod-housing.spinning-active {
+            transform: scale(1.07);
+            border-color: #60a5fa;
+        }
+
+        .bubble-slot-circle {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bubble-slot-circle.sad-slot {
+            background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.22), rgba(51, 65, 85, 0.85));
+            border: 1.5px solid rgba(148, 163, 184, 0.45);
+        }
+
+        .bubble-slot-circle.heart-slot {
+            background: radial-gradient(circle at 30% 25%, rgba(251, 113, 133, 0.35), rgba(30, 41, 59, 0.9));
+            border: 2px solid rgba(244, 114, 182, 0.65);
+            box-shadow: 0 0 14px rgba(244, 114, 182, 0.35);
+        }
+
+        .bubble-slot-circle.q-bubble-slot {
+            background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55), rgba(148, 163, 184, 0.35) 65%, rgba(226, 232, 240, 0.65));
+            border: 1.5px solid rgba(255, 255, 255, 0.65);
+            color: #e2e8f0;
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        /* Hello! Status Box */
+        .hello-status-box {
+            width: 100%;
+            max-width: 245px;
+            background: #1b212c;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 12px 14px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 800;
+            color: #f3f4f6;
+        }
+
+        /* Target & Chance Row */
+        .target-chance-grid {
+            padding: 0 10px 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .tc-stat-card {
+            background: var(--stage-card);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .tc-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #9ca3af;
+        }
+
+        .tc-val {
+            font-size: 16px;
+            font-weight: 900;
+            color: #f9fafb;
+            margin-top: 3px;
+        }
+
+        /* Bottom Bet & Play Deck */
+        .bub-bottom-panel {
+            margin: 0 10px 14px;
+            background: var(--stage-card);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .min-bet-max-row {
+            background: #1c222d;
+            border-radius: 8px;
+            padding: 5px;
+            display: grid;
+            grid-template-columns: 58px 1fr 58px;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mm-dark-btn {
+            height: 36px;
+            background: var(--btn-slate);
+            border: none;
+            border-radius: 6px;
+            color: #e5e7eb;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .bet-num-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 900;
+            outline: none;
+        }
+
+        .two-adj-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .adj-box-btn {
+            background: #1c222d;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            height: 44px;
+            color: #f3f4f6;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .green-play-cta {
+            width: 100%;
+            height: 48px;
+            background: var(--play-green);
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(88, 201, 38, 0.35);
+        }
+
+        .green-play-cta:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div class="bub-shell">
+        <!-- Top System Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.75</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- BUBBLES Brand & Balance Strip -->
+        <div class="bubbles-title-strip">
+            <div class="bubbles-brand-logo">
+                BUBBLES<span class="reg-mark">®</span>
+            </div>
+            <div class="bubbles-bal-capsule">
+                <span id="subBarBal">0.75</span>
+                <span class="etb-grey-chip">ETB</span>
+            </div>
+            <button type="button" style="background:none;border:none;color:#e5e7eb;font-size:17px;cursor:pointer;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Main Bubbles Stage -->
+        <div class="bubbles-arena-card">
+            <div class="latest-coeff-box" id="latestCoeffBox">
+                The latest coefficients will be displayed here
+            </div>
+
+            <div class="bubble-center-stage">
+                <span class="side-trail-dot" style="left:16px;top:64px;"></span>
+                <span class="side-trail-dot" style="left:48px;top:68px;"></span>
+                <span class="side-trail-dot" style="right:48px;top:68px;"></span>
+                <span class="side-trail-dot" style="right:16px;top:64px;"></span>
+
+                <div class="bubble-pod-housing" id="bubblePodHousing">
+                    <div class="bubble-slot-circle sad-slot" id="slotLeft">😔</div>
+                    <div class="bubble-slot-circle heart-slot" id="slotMid">😍</div>
+                    <div class="bubble-slot-circle q-bubble-slot" id="slotRight">?</div>
+                </div>
+            </div>
+
+            <div class="hello-status-box" id="helloStatusBox">Hello!</div>
+        </div>
+
+        <!-- Target & Chance Row -->
+        <div class="target-chance-grid">
+            <div class="tc-stat-card">
+                <div class="tc-label">Target</div>
+                <div class="tc-val" id="targetDisplayVal">2x</div>
+            </div>
+            <div class="tc-stat-card">
+                <div class="tc-label">Chance</div>
+                <div class="tc-val" id="chanceDisplayVal">48.25%</div>
+            </div>
+        </div>
+
+        <!-- Bottom Bet & Play Panel -->
+        <div class="bub-bottom-panel">
+            <div class="min-bet-max-row">
+                <button type="button" class="mm-dark-btn" onclick="setMinBet()">MIN</button>
+                <input
+                    type="number"
+                    step="1"
+                    min="1"
+                    class="bet-num-input"
+                    id="betAmountInput"
+                    value="50"
+                    onchange="syncBetInput()"
+                >
+                <button type="button" class="mm-dark-btn" onclick="setMaxBet()">MAX</button>
+            </div>
+
+            <div class="two-adj-inputs">
+                <button type="button" class="adj-box-btn" id="multAdjBtn" onclick="cycleTargetMult()">2 x</button>
+                <button type="button" class="adj-box-btn" id="chanceAdjBtn" onclick="cycleTargetMult()">48.25 %</button>
+            </div>
+
+            <button type="button" class="green-play-cta" id="playBubblesBtn" onclick="playBubblesRound()">
+                Play
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const TARGET_PRESETS = [
+            { mult: 1.5,  chance: 64.30 },
+            { mult: 2.0,  chance: 48.25 },
+            { mult: 3.0,  chance: 32.15 },
+            { mult: 5.0,  chance: 19.30 },
+            { mult: 10.0, chance: 9.65 }
+        ];
+
+        let presetIdx = 1; // Default 2x / 48.25%
+        let betAmount = 50;
+        let coeffHistory = [];
+        let isSpinning = false;
+        let toastTimer = null;
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0.75,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("subBarBal").textContent = bal.toFixed(2);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            const preset = TARGET_PRESETS[presetIdx];
+            document.getElementById("targetDisplayVal").textContent = `${preset.mult}x`;
+            document.getElementById("chanceDisplayVal").textContent = `${preset.chance.toFixed(2)}%`;
+            document.getElementById("multAdjBtn").textContent = `${preset.mult} x`;
+            document.getElementById("chanceAdjBtn").textContent = `${preset.chance.toFixed(2)} %`;
+
+            const coeffBox = document.getElementById("latestCoeffBox");
+            if (coeffHistory.length > 0) {
+                coeffBox.innerHTML = coeffHistory.slice(-6).map(c =>
+                    `<span class="bub-hist-badge">${c.toFixed(2)}x</span>`
+                ).join("");
+            } else {
+                coeffBox.textContent = "The latest coefficients will be displayed here";
+            }
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function syncBetInput() {
+            const val = parseFloat(document.getElementById("betAmountInput").value);
+            betAmount = (!Number.isNaN(val) && val > 0) ? Number(val.toFixed(2)) : 10;
+            document.getElementById("betAmountInput").value = String(betAmount);
+        }
+
+        function setMinBet() {
+            betAmount = 10;
+            document.getElementById("betAmountInput").value = "10";
+        }
+
+        function setMaxBet() {
+            const bal = Number(appState.balance || 0);
+            betAmount = bal > 0 ? Number(bal.toFixed(2)) : 50;
+            document.getElementById("betAmountInput").value = String(betAmount);
+        }
+
+        function cycleTargetMult() {
+            if (isSpinning) return;
+            presetIdx = (presetIdx + 1) % TARGET_PRESETS.length;
+            syncUI();
+        }
+
+        function playBubblesRound() {
+            if (isSpinning) return;
+            syncBetInput();
+
+            const bal = Number(appState.balance || 0);
+            if (bal < betAmount || betAmount <= 0) {
+                showToast("Insufficient balance");
+                return;
+            }
+
+            const preset = TARGET_PRESETS[presetIdx];
+            appState.balance = Number((bal - betAmount).toFixed(2));
+            isSpinning = true;
+            saveState();
+
+            const pod = document.getElementById("bubblePodHousing");
+            const helloBox = document.getElementById("helloStatusBox");
+            const slotLeft = document.getElementById("slotLeft");
+            const slotMid = document.getElementById("slotMid");
+            const slotRight = document.getElementById("slotRight");
+
+            pod.classList.add("spinning-active");
+            helloBox.textContent = "Bubbling...";
+
+            let ticks = 0;
+            const spinInterval = setInterval(() => {
+                ticks += 1;
+                const liveFactor = (1 + Math.random() * (preset.mult * 1.4)).toFixed(2);
+                helloBox.textContent = `${liveFactor}x`;
+                slotLeft.textContent = ticks % 2 === 0 ? "🫧" : "😔";
+                slotRight.textContent = ticks % 2 === 0 ? "✨" : "?";
+
+                if (ticks >= 8) {
+                    clearInterval(spinInterval);
+                    pod.classList.remove("spinning-active");
+
+                    const won = Math.random() * 100 < preset.chance;
+                    const landedCoeff = won
+                        ? Number((preset.mult + Math.random() * 0.8).toFixed(2))
+                        : Number((Math.max(1.01, preset.mult * 0.65)).toFixed(2));
+
+                    coeffHistory.push(landedCoeff);
+
+                    if (won) {
+                        const payout = Number((betAmount * preset.mult).toFixed(2));
+                        appState.balance = Number((Number(appState.balance || 0) + payout).toFixed(2));
+                        slotMid.textContent = "🤩";
+                        slotRight.textContent = "💎";
+                        helloBox.textContent = `+${payout.toFixed(2)} ETB`;
+                        saveState();
+                        showToast(`Won ${payout.toFixed(2)} ETB at ${preset.mult}x!`, true);
+                    } else {
+                        slotMid.textContent = "😔";
+                        slotRight.textContent = "💥";
+                        helloBox.textContent = "Popped!";
+                        saveState();
+                        showToast(`Bubble popped (${landedCoeff.toFixed(2)}x)`);
+                    }
+
+                    setTimeout(() => {
+                        slotLeft.textContent = "😔";
+                        slotMid.textContent = "😍";
+                        slotRight.textContent = "?";
+                        helloBox.textContent = "Hello!";
+                        isSpinning = false;
+                    }, 1200);
+                }
+            }, 90);
+        }
+
+        syncUI();
+    </script>
+</body>
+</html>
+```[cite: 13]
+
+<FollowUp label="Would you like the center bubbles to float and bounce continuously in the background before pressing Play?" query="Make the bubbles in the center pod gently float and bounce continuously in Bubbles."/>

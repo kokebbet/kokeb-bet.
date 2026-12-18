@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Chicken Roast</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #050608;
+            --top-bar-bg: #222634;
+            --stage-bg: #3f455e;
+            --lane-line: rgba(203, 213, 225, 0.55);
+            --disc-bg: #4b526e;
+            --disc-border: #5c6587;
+            --deck-bg: #252836;
+            --btn-slate: #3b4054;
+            --play-green: #38c172;
+            --gold: #f5b82e;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .cr-app {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--deck-bg);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* CHICKEN ROAST Game Top Bar */
+        .roast-header {
+            background: var(--top-bar-bg);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            z-index: 25;
+        }
+
+        .roast-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .roast-title-text {
+            font-size: 14px;
+            font-weight: 950;
+            line-height: 1.02;
+            letter-spacing: 0.4px;
+            color: #ffffff;
+        }
+
+        .roast-bal-chip {
+            background: #3d4257;
+            border-radius: 7px;
+            padding: 7px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #e5e7eb;
+        }
+
+        .roast-menu-btn {
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 6px;
+        }
+
+        /* Main Stage */
+        .roast-stage {
+            position: relative;
+            flex: 1;
+            min-height: 410px;
+            background: var(--stage-bg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Subtle Wall Brick Blocks */
+        .wall-brick {
+            position: absolute;
+            width: 34px;
+            height: 18px;
+            border-radius: 4px;
+            background: rgba(24, 27, 39, 0.25);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Live wins • Online: 0 */
+        .live-status-bar {
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #cbd5e1;
+            z-index: 15;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            display: inline-block;
+        }
+
+        /* Columns & Dashed Dividers */
+        .columns-grid {
+            position: relative;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 92px 1fr 1fr;
+            z-index: 5;
+        }
+
+        .start-tunnel-col {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 10px;
+        }
+
+        .tunnel-arch {
+            width: 68px;
+            height: 238px;
+            background: #2c3042;
+            border: 2px solid #232736;
+            border-radius: 36px 36px 0 0;
+            box-shadow: inset 0 8px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        .lane-column {
+            position: relative;
+            border-left: 2px dashed var(--lane-line);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 42px 8px 0;
+        }
+
+        /* Circular Multiplier Disc (1.60x / 2.74x) */
+        .odd-disc {
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 42%, #555e7d, #454c66 72%, #3d435c);
+            border: 2.5px solid var(--disc-border);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28), inset 0 2px 4px rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            font-weight: 800;
+            color: #e2e8f0;
+            z-index: 8;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .odd-disc.cleared {
+            background: radial-gradient(circle at 50% 42%, #15803d, #166534);
+            border-color: #4ade80;
+            color: #ffffff;
+        }
+
+        /* Bottom Oven Grate + Dormant-then-Bursting Flame */
+        .oven-grate-wrap {
+            position: relative;
+            width: 112px;
+            height: 76px;
+            background: #303548;
+            border: 2px solid #252938;
+            border-bottom: none;
+            border-radius: 56px 56px 0 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-evenly;
+            padding: 0 14px 4px;
+            overflow: visible;
+            z-index: 9;
+        }
+
+        .grate-rib {
+            width: 5px;
+            height: 44px;
+            border-radius: 3px;
+            background: #232736;
+        }
+
+        .roast-flame-jet {
+            position: absolute;
+            bottom: 2px;
+            width: 56px;
+            height: 78px;
+            opacity: 0;
+            transform: scaleY(0.15);
+            transform-origin: bottom center;
+            transition: opacity 0.12s ease;
+            pointer-events: none;
+            z-index: 12;
+        }
+
+        .oven-grate-wrap.burning .roast-flame-jet {
+            opacity: 1;
+            animation: roastFlameFlicker 0.22s infinite alternate;
+        }
+
+        @keyframes roastFlameFlicker {
+            0% { transform: scaleY(0.84) scaleX(0.95) skewX(-3deg); }
+            50% { transform: scaleY(1.16) scaleX(1.06) skewX(3deg); }
+            100% { transform: scaleY(0.95) scaleX(0.98) skewX(-2deg); }
+        }
+
+        /* Floor Horizon Line */
+        .stage-floor-line {
+            height: 6px;
+            background: #303445;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 14;
+        }
+
+        /* Chicken Character (Blinking Eyes + Hopping) */
+        .roast-chicken {
+            position: absolute;
+            left: 10px;
+            bottom: 8px;
+            width: 82px;
+            height: 88px;
+            z-index: 22;
+            transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.25s ease;
+            animation: roastChickenIdle 0.85s ease-in-out infinite alternate;
+        }
+
+        @keyframes roastChickenIdle {
+            0% { transform: translateY(0px) rotate(-1.5deg); }
+            100% { transform: translateY(-4px) rotate(2deg); }
+        }
+
+        .roast-chicken.hopping {
+            animation: roastChickenHop 0.28s ease;
+        }
+
+        @keyframes roastChickenHop {
+            0% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.15) translateY(-16px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        .roast-eyelid {
+            transform-origin: center 34px;
+            animation: roastBlinkLoop 3.2s infinite;
+        }
+
+        @keyframes roastBlinkLoop {
+            0%, 45%, 49%, 93%, 97%, 100% { transform: scaleY(0); }
+            47%, 95% { transform: scaleY(1); }
+        }
+
+        /* Bottom Betting Deck (Matches Screenshot) */
+        .roast-bottom-deck {
+            background: var(--deck-bg);
+            padding: 10px 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 30;
+        }
+
+        .bet-stepper-bar {
+            background: #2f3344;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            height: 42px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .minmax-btn {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            letter-spacing: 0.4px;
+        }
+
+        .bet-center-value {
+            font-size: 15px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .quick-chip-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+        }
+
+        .chip-btn {
+            background: var(--btn-slate);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 7px;
+            padding: 9px 4px;
+            color: #e2e8f0;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .chip-btn.selected {
+            background: #4e5673;
+            border-color: #93c5fd;
+            color: #ffffff;
+        }
+
+        .mode-select-box {
+            width: 100%;
+            background: var(--btn-slate);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #f1f5f9;
+            font-size: 13px;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .play-action-row {
+            display: grid;
+            grid-template-columns: 64px 1fr;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .side-replay-btn {
+            background: var(--btn-slate);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            color: #cbd5e1;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-roast-play-btn {
+            background: var(--play-green);
+            border: none;
+            border-radius: 8px;
+            height: 46px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(56, 193, 114, 0.35);
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+
+        .main-roast-play-btn.cashout-mode {
+            background: #d97706;
+        }
+
+        .main-roast-play-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Rules Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 150;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: #232736;
+            border: 1.5px solid var(--gold);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="cr-app">
+        <!-- Top System Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.00</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- CHICKEN ROAST Header -->
+        <div class="roast-header">
+            <div class="roast-brand">
+                <svg width="26" height="28" viewBox="0 0 32 34">
+                    <path d="M16 2 C24 10 29 18 27 26 C25 31 21 33 16 33 C11 33 7 31 5 26 C3 18 8 10 16 2 Z" fill="#f97316"/>
+                    <path d="M16 11 C21 17 24 22 22 28 C20 31 18 32 16 32 C14 32 12 31 10 28 C8 22 11 17 16 11 Z" fill="#facc15"/>
+                </svg>
+                <div class="roast-title-text">
+                    CHICKEN<br>ROAST
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div class="roast-bal-chip" id="roastChipBal">0.28 ETB</div>
+                <button type="button" class="roast-menu-btn" onclick="toggleRulesModal(true)" title="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Game Stage -->
+        <div class="roast-stage">
+            <!-- Wall Brick Accents -->
+            <div class="wall-brick" style="left:110px;top:70px;"></div>
+            <div class="wall-brick" style="left:365px;top:110px;"></div>
+            <div class="wall-brick" style="left:108px;top:245px;"></div>
+            <div class="wall-brick" style="left:348px;top:232px;"></div>
+
+            <!-- Live wins • Online: 0 -->
+            <div class="live-status-bar">
+                <span>Live wins</span>
+                <span class="online-dot"></span>
+                <span>Online: <strong id="onlineCount">0</strong></span>
+            </div>
+
+            <!-- Columns: Start Tunnel + Multiplier Discs & Oven Grates -->
+            <div class="columns-grid">
+                <div class="start-tunnel-col">
+                    <div class="tunnel-arch"></div>
+                </div>
+
+                <!-- Column 1 -->
+                <div class="lane-column" id="laneCol-0">
+                    <div class="odd-disc" id="oddDisc-0">1.60x</div>
+                    <div class="oven-grate-wrap" id="ovenGrate-0">
+                        <svg class="roast-flame-jet" viewBox="0 0 60 80">
+                            <path d="M30 3 C45 20 55 37 51 56 C49 68 40 76 30 76 C20 76 11 68 9 56 C5 37 15 20 30 3 Z" fill="#ef4444"/>
+                            <path d="M30 18 C40 32 46 45 43 58 C41 67 36 73 30 73 C24 73 19 67 17 58 C14 45 20 32 30 18 Z" fill="#f97316"/>
+                            <path d="M30 36 C36 46 39 55 37 64 C35 69 32 71 30 71 C28 71 25 69 23 64 C21 55 24 46 30 36 Z" fill="#facc15"/>
+                        </svg>
+                        <div class="grate-rib"></div>
+                        <div class="grate-rib"></div>
+                        <div class="grate-rib"></div>
+                        <div class="grate-rib"></div>
+                        <div class="grate-rib"></div>
+                    </div>
+                </div>
+
+                <!-- Column 2 -->
+                <div class="lane-column" id="laneCol-1">
+                    <div class="odd-disc" id="oddDisc-1">2.74x</div>
+                    <div class="oven-grate-wrap" id="ovenGrate-1">
+                        <svg class="roast-flame-jet" viewBox="0 0 60 80">
+                            <path d="M30 3 C45 20 55 37 51 56 C49 68 40 76 30 76 C20 76 11 68 9 56 C5 37 15 20 30 3 Z" fill="#ef4444"/>
+                            <path d="M30 18 C40 32 46 45 43 58 C41 67 36 73 30 73 C24 73 19 67 17 58 C14 45 20 32 30 18 Z" fill="#f97316"/>
+                            <path d="M30 36 C36 46 39 55 37 64 C35 69 32 71 30 71 C28 71 25 69 23 64 C21 55 24 46 30 36 Z" fill="#facc15"/>
+                        </svg>
+                        <div class="grate-rib"></div>
+                        <div class="grate-rib"></div>
+                        <div class="grate-rib"></div>
+                        <div class="grate-rib"></div>
+                        <div class="grate-rib"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chicken Character (Blinking Eyes + Hopping) -->
+            <div class="roast-chicken" id="roastChicken">
+                <svg width="82" height="88" viewBox="0 0 90 96">
+                    <!-- Yellow Feet -->
+                    <path d="M32 76 L26 88 M32 76 L34 89 M32 76 L40 87" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M56 76 L52 88 M56 76 L60 89 M56 76 L66 87" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+
+                    <!-- White Feathered Body -->
+                    <ellipse cx="44" cy="60" rx="25" ry="20" fill="#ffffff" stroke="#1e293b" stroke-width="2.4"/>
+                    <path d="M18 54 Q8 64 20 74 Q28 70 25 58 Z" fill="#f1f5f9" stroke="#1e293b" stroke-width="2"/>
+
+                    <!-- Head -->
+                    <circle cx="48" cy="36" r="20" fill="#ffffff" stroke="#1e293b" stroke-width="2.4"/>
+
+                    <!-- Red Comb / Cap -->
+                    <path d="M34 20 Q36 8 44 14 Q49 6 55 13 Q61 10 60 21 Z" fill="#ef4444" stroke="#1e293b" stroke-width="2"/>
+
+                    <!-- Eyes -->
+                    <circle cx="42" cy="35" r="6" fill="#fef9c3" stroke="#1e293b" stroke-width="1.8"/>
+                    <circle cx="43" cy="35" r="2.2" fill="#111827"/>
+                    <circle cx="56" cy="35" r="6" fill="#fef9c3" stroke="#1e293b" stroke-width="1.8"/>
+                    <circle cx="57" cy="35" r="2.2" fill="#111827"/>
+
+                    <!-- Blinking Eyelids -->
+                    <rect class="roast-eyelid" x="36" y="29" width="26" height="12" rx="4" fill="#fde047"/>
+
+                    <!-- Open Beak & Red Wattle -->
+                    <polygon points="46,39 57,39 51,46" fill="#f97316" stroke="#1e293b" stroke-width="1.8"/>
+                    <ellipse cx="52" cy="49" rx="4" ry="5.5" fill="#ef4444" stroke="#1e293b" stroke-width="1.6"/>
+                </svg>
+            </div>
+
+            <div class="stage-floor-line"></div>
+        </div>
+
+        <!-- Bottom Control Panel -->
+        <div class="roast-bottom-deck">
+            <div class="bet-stepper-bar">
+                <button type="button" class="minmax-btn" onclick="setMinBet()">MIN</button>
+                <span class="bet-center-value" id="betDisplayVal">10</span>
+                <button type="button" class="minmax-btn" onclick="setMaxBet()">MAX</button>
+            </div>
+
+            <div class="quick-chip-grid">
+                <button type="button" class="chip-btn" onclick="selectChipBet(5)">5 ETB</button>
+                <button type="button" class="chip-btn selected" onclick="selectChipBet(10)">10 ETB</button>
+                <button type="button" class="chip-btn" onclick="selectChipBet(20)">20 ETB</button>
+                <button type="button" class="chip-btn" onclick="selectChipBet(50)">50 ETB</button>
+                <button type="button" class="chip-btn" onclick="selectChipBet(100)">100 ETB</button>
+                <button type="button" class="chip-btn" onclick="selectChipBet(200)">200 ETB</button>
+                <button type="button" class="chip-btn" onclick="selectChipBet(400)">400 ETB</button>
+                <button type="button" class="chip-btn" onclick="selectChipBet(500)">500 ETB</button>
+            </div>
+
+            <select class="mode-select-box" id="riskModeSelect" onchange="updateMultiplierDiscs()">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+                <option value="extreme" selected>Extreme</option>
+            </select>
+
+            <div class="play-action-row">
+                <button type="button" class="side-replay-btn" onclick="resetBoardView()" title="Reset">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button type="button" class="main-roast-play-btn" id="roastPlayBtn" onclick="onRoastPlayClick()">
+                    Play
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal" onclick="if(event.target===this) toggleRulesModal(false)">
+        <div class="modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;color:#fde047;">Chicken Roast • Rules</strong>
+                <button type="button" onclick="toggleRulesModal(false)" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:12px;color:#cbd5e1;line-height:1.45;">
+                • Choose your stake and press <b>Play</b> to advance across multiplier discs (`1.60x`, `2.74x`...).<br>
+                • Flames stay off for a while, then burst out of the oven grates — avoid stepping into active flames!<br>
+                • When your balance is insufficient, <b>«Insufficient balance»</b> is displayed.
+            </p>
+            <button type="button" class="modal-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            <button type="button" class="modal-btn" style="background:#3b4054;color:#fff;" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const CHIP_OPTIONS = [5, 10, 20, 50, 100, 200, 400, 500];
+        const RISK_ODDS = {
+            easy: [1.08, 1.24, 1.45, 1.72, 2.08, 2.55],
+            medium: [1.22, 1.58, 2.10, 2.85, 3.95, 5.60],
+            hard: [1.40, 2.05, 3.10, 4.80, 7.60, 12.20],
+            extreme: [1.60, 2.74, 4.85, 8.80, 16.40, 31.00]
+        };
+
+        let selectedBet = 10;
+        let roundActive = false;
+        let currentStep = 0;
+        let activeStake = 0;
+        let toastTimer = null;
+
+        // Flame state per lane: dormant for a while, then erupts & flickers
+        let ovenBurning = [false, false];
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncRoastUI();
+        }
+
+        function getCurrentMultiplier(step) {
+            const mode = document.getElementById("riskModeSelect").value;
+            const list = RISK_ODDS[mode] || RISK_ODDS.extreme;
+            if (step <= 0) return 1.0;
+            if (step <= list.length) return list[step - 1];
+            const extra = step - list.length;
+            return Number((list[list.length - 1] * Math.pow(1.4, extra)).toFixed(2));
+        }
+
+        function syncRoastUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("roastChipBal").textContent = `${bal.toFixed(2)} ETB`;
+            document.getElementById("betDisplayVal").textContent = String(selectedBet);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            document.querySelectorAll(".chip-btn").forEach(btn => {
+                const val = parseInt(btn.textContent, 10);
+                btn.classList.toggle("selected", val === selectedBet);
+            });
+
+            const playBtn = document.getElementById("roastPlayBtn");
+            if (roundActive && currentStep > 0) {
+                const payout = (activeStake * getCurrentMultiplier(currentStep)).toFixed(2);
+                playBtn.textContent = `Cashout ${payout} ETB`;
+                playBtn.classList.add("cashout-mode");
+            } else {
+                playBtn.textContent = "Play";
+                playBtn.classList.remove("cashout-mode");
+            }
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function toggleRulesModal(open) {
+            document.getElementById("rulesModal").classList.toggle("open", open);
+        }
+
+        function selectChipBet(val) {
+            if (roundActive) return;
+            selectedBet = val;
+            syncRoastUI();
+        }
+
+        function setMinBet() {
+            if (roundActive) return;
+            selectedBet = CHIP_OPTIONS[0];
+            syncRoastUI();
+        }
+
+        function setMaxBet() {
+            if (roundActive) return;
+            selectedBet = CHIP_OPTIONS[CHIP_OPTIONS.length - 1];
+            syncRoastUI();
+        }
+
+        function updateMultiplierDiscs() {
+            const baseIdx = Math.max(0, currentStep - 1);
+            const m0 = getCurrentMultiplier(baseIdx + 1);
+            const m1 = getCurrentMultiplier(baseIdx + 2);
+
+            const d0 = document.getElementById("oddDisc-0");
+            const d1 = document.getElementById("oddDisc-1");
+
+            d0.textContent = `${m0.toFixed(2)}x`;
+            d1.textContent = `${m1.toFixed(2)}x`;
+
+            d0.classList.toggle("cleared", currentStep >= baseIdx + 1);
+            d1.classList.toggle("cleared", currentStep >= baseIdx + 2);
+        }
+
+        function moveChickenToStep(step) {
+            const chicken = document.getElementById("roastChicken");
+            chicken.classList.remove("hopping");
+            void chicken.offsetWidth;
+            chicken.classList.add("hopping");
+
+            if (step === 0) {
+                chicken.style.left = "10px";
+            } else if (step % 2 === 1) {
+                chicken.style.left = "138px";
+            } else {
+                chicken.style.left = "276px";
+            }
+        }
+
+        function resetBoardView() {
+            if (roundActive) return;
+            currentStep = 0;
+            moveChickenToStep(0);
+            updateMultiplierDiscs();
+            syncRoastUI();
+        }
+
+        /* Flames stay dormant for a while, then burst up and flicker */
+        function scheduleRoastFlame(laneIndex) {
+            const grate = document.getElementById(`ovenGrate-${laneIndex}`);
+            ovenBurning[laneIndex] = false;
+            grate.classList.remove("burning");
+
+            const offMs = 2300 + laneIndex * 1150 + Math.floor(Math.random() * 1400);
+            setTimeout(() => {
+                ovenBurning[laneIndex] = true;
+                grate.classList.add("burning");
+
+                const onMs = 1350 + Math.floor(Math.random() * 650);
+                setTimeout(() => {
+                    scheduleRoastFlame(laneIndex);
+                }, onMs);
+            }, offMs);
+        }
+
+        function onRoastPlayClick() {
+            if (roundActive && currentStep > 0) {
+                const mult = getCurrentMultiplier(currentStep);
+                const payout = Number((activeStake * mult).toFixed(2));
+                appState.balance = Number((Number(appState.balance || 0) + payout).toFixed(2));
+                roundActive = false;
+                saveState();
+                showToast(`Roasted & Won +${payout.toFixed(2)} ETB (${mult.toFixed(2)}x)`, true);
+
+                setTimeout(() => {
+                    currentStep = 0;
+                    moveChickenToStep(0);
+                    updateMultiplierDiscs();
+                    syncRoastUI();
+                }, 900);
+                return;
+            }
+
+            const bal = Number(appState.balance || 0);
+            if (!roundActive) {
+                if (bal < selectedBet) {
+                    showToast("Insufficient balance");
+                    return;
+                }
+                appState.balance = Number((bal - selectedBet).toFixed(2));
+                activeStake = selectedBet;
+                roundActive = true;
+                currentStep = 0;
+                saveState();
+            }
+
+            const nextStep = currentStep + 1;
+            const targetLane = (nextStep % 2 === 1) ? 0 : 1;
+            const hitFlame = ovenBurning[targetLane];
+
+            currentStep = nextStep;
+            moveChickenToStep(currentStep);
+            updateMultiplierDiscs();
+
+            if (hitFlame) {
+                roundActive = false;
+                showToast(`Roasted by flame at ${getCurrentMultiplier(currentStep).toFixed(2)}x!`);
+                setTimeout(() => {
+                    currentStep = 0;
+                    moveChickenToStep(0);
+                    updateMultiplierDiscs();
+                    syncRoastUI();
+                }, 1050);
+            } else {
+                syncRoastUI();
+            }
+        }
+
+        scheduleRoastFlame(0);
+        scheduleRoastFlame(1);
+        updateMultiplierDiscs();
+        syncRoastUI();
+    </script>
+</body>
+</html>
+```[cite: 8]
+
+<FollowUp label="Would you like the flame bursts to happen slightly more often or stay off a bit longer?" query="Make the oven flames burst up slightly more frequently in Chicken Roast."/>

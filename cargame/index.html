@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Police Chase 3D</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #050608;
+            --stage-black: #090b0e;
+            --panel-dark: #14171c;
+            --card-dark: #1b1f26;
+            --cyan-car: #22d3ee;
+            --bet-green: #2e8b4e;
+            --cash-gold: #eab308;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .pch-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--stage-black);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* Game Sub-Header */
+        .game-id-bar {
+            background: #0c0f14;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .bolt-logo-mark {
+            font-size: 24px;
+            font-weight: 950;
+            font-style: italic;
+            color: #38bdf8;
+            text-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+            line-height: 1;
+        }
+
+        .id-bal-pill {
+            background: #1a1e26;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #e5e7eb;
+        }
+
+        .round-id-pill {
+            background: #1a1e26;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #d1d5db;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* 3D Chase Arena */
+        .chase-3d-stage {
+            position: relative;
+            height: 295px;
+            background: linear-gradient(180deg, #07090d 0%, #101622 62%, #18202c 100%);
+            overflow: hidden;
+            perspective: 750px;
+        }
+
+        .city-skyline {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 86px;
+            height: 78px;
+            background:
+                linear-gradient(90deg,
+                    transparent 0%, #0d121b 6%, #131b29 14%, #0b0f17 23%,
+                    #162032 34%, #0c1018 46%, #141d2e 58%, #0c1018 71%,
+                    #151f30 84%, #0b0f17 95%, transparent 100%);
+            opacity: 0.92;
+            z-index: 2;
+        }
+
+        .speed-hud-wrap {
+            position: absolute;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 24;
+            pointer-events: none;
+        }
+
+        .speed-arc-ticks {
+            width: 140px;
+            height: 36px;
+            margin: 0 auto -12px;
+            border-top: 2.5px dashed rgba(56, 189, 248, 0.65);
+            border-radius: 140px 140px 0 0;
+        }
+
+        .live-x-readout {
+            font-size: 38px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            text-shadow: 0 4px 16px rgba(34, 211, 238, 0.45);
+        }
+
+        .live-x-readout.crashed {
+            color: #f87171;
+            text-shadow: 0 4px 16px rgba(239, 68, 68, 0.65);
+        }
+
+        .phase-sub-status {
+            font-size: 12px;
+            font-weight: 800;
+            color: #7dd3fc;
+            margin-top: 2px;
+        }
+
+        .road-3d-deck {
+            position: absolute;
+            left: -10%;
+            right: -10%;
+            bottom: 0;
+            height: 96px;
+            background: linear-gradient(180deg, #1a202c 0%, #0f131a 100%);
+            border-top: 2px solid rgba(56, 189, 248, 0.25);
+            transform: rotateX(22deg);
+            transform-origin: bottom center;
+            z-index: 4;
+        }
+
+        .road-lane-stripe {
+            position: absolute;
+            top: 44px;
+            left: 0;
+            width: 200%;
+            height: 4px;
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.35) 0px,
+                rgba(255, 255, 255, 0.35) 38px,
+                transparent 38px,
+                transparent 76px
+            );
+            animation: roadStripeScroll 0.45s linear infinite;
+        }
+
+        @keyframes roadStripeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-76px); }
+        }
+
+        .police-unit-1 {
+            position: absolute;
+            left: 8px;
+            bottom: 58px;
+            width: 158px;
+            height: 78px;
+            z-index: 12;
+            will-change: transform;
+        }
+
+        .police-unit-2 {
+            position: absolute;
+            left: 24px;
+            bottom: 16px;
+            width: 176px;
+            height: 86px;
+            z-index: 16;
+            will-change: transform;
+        }
+
+        .cyan-racer-3d {
+            position: absolute;
+            left: 176px;
+            bottom: 34px;
+            width: 215px;
+            height: 92px;
+            z-index: 19;
+            will-change: transform;
+            filter: drop-shadow(0 8px 14px rgba(34, 211, 238, 0.35));
+        }
+
+        .siren-flash {
+            animation: sirenBlink 0.26s infinite alternate;
+        }
+
+        @keyframes sirenBlink {
+            0% { fill: #3b82f6; }
+            100% { fill: #ef4444; }
+        }
+
+        .minimap-badge {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            width: 68px;
+            height: 54px;
+            background: rgba(17, 24, 39, 0.85);
+            border: 1.5px solid rgba(148, 163, 184, 0.45);
+            border-radius: 8px;
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 900;
+            color: #facc15;
+            overflow: hidden;
+        }
+
+        .stake-controls-panel {
+            padding: 10px 10px 8px;
+            background: var(--panel-dark);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stake-row-grid {
+            background: var(--card-dark);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 5px;
+            display: grid;
+            grid-template-columns: 42px 1fr 42px 48px 54px;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .sq-step-btn {
+            height: 36px;
+            background: #252a34;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 7px;
+            color: #e5e7eb;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .mod-sq-btn {
+            height: 36px;
+            background: var(--bet-green);
+            border: none;
+            border-radius: 7px;
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .stake-val-readout {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 950;
+            color: #ffffff;
+        }
+
+        .big-bet-action-btn {
+            height: 52px;
+            background: var(--bet-green);
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 950;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(46, 139, 78, 0.35);
+        }
+
+        .big-bet-action-btn.cashout-state {
+            background: var(--cash-gold);
+            color: #111827;
+        }
+
+        .hist-cards-row {
+            background: #0d1015;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .hist-mult-box {
+            background: #181c24;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #38bdf8;
+            flex-shrink: 0;
+        }
+
+        .hist-mult-box.high {
+            color: #a855f7;
+        }
+
+        .bottom-tabs-bar {
+            background: #12151b;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 900;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .live-table-wrap {
+            background: #0e1116;
+            padding: 8px 12px 16px;
+            flex: 1;
+        }
+
+        .live-cols-hdr {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr 0.8fr 1fr;
+            font-size: 11px;
+            font-weight: 700;
+            color: #6b7280;
+            padding-bottom: 6px;
+        }
+
+        .live-player-row {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr 0.8fr 1fr;
+            font-size: 12px;
+            font-weight: 800;
+            color: #d1d5db;
+            padding: 6px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+        }
+    </style>
+</head>
+<body>
+    <div class="pch-shell">
+        <!-- Top System Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.75</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Game ID & Balance Bar -->
+        <div class="game-id-bar">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span class="bolt-logo-mark"><i class="fa-solid fa-bolt"></i></span>
+                <div class="id-bal-pill" id="gameBarBal">0.75 ETB</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div class="round-id-pill">
+                    <span>ID: <span id="liveRoundId">896701922</span></span>
+                    <i class="fa-solid fa-circle-check" style="color:#38bdf8;font-size:12px;"></i>
+                </div>
+                <button type="button" style="background:none;border:none;color:#e5e7eb;font-size:16px;cursor:pointer;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3D Police Chase Stage -->
+        <div class="chase-3d-stage" id="chase3dStage">
+            <div class="city-skyline"></div>
+
+            <div class="speed-hud-wrap">
+                <div class="speed-arc-ticks"></div>
+                <div class="live-x-readout" id="liveXReadout">x1.00</div>
+                <div class="phase-sub-status" id="phaseSubStatus">STARTING FROM 3...</div>
+            </div>
+
+            <!-- 3D Road -->
+            <div class="road-3d-deck">
+                <div class="road-lane-stripe"></div>
+            </div>
+
+            <!-- 3D Police Car 1 -->
+            <div class="police-unit-1" id="policeUnit1">
+                <svg width="158" height="78" viewBox="0 0 170 84">
+                    <ellipse cx="85" cy="70" rx="68" ry="8" fill="rgba(0,0,0,0.55)"/>
+                    <path d="M18 46 L36 32 L118 32 L152 44 L154 62 L16 62 Z" fill="#111827" stroke="#374151" stroke-width="1.5"/>
+                    <rect x="54" y="32" width="54" height="30" fill="#f8fafc"/>
+                    <text x="60" y="51" font-size="11" font-weight="950" fill="#111827">POLICE</text>
+                    <rect class="siren-flash" x="72" y="25" width="18" height="7" rx="2"/>
+                    <circle cx="44" cy="62" r="11" fill="#090d16" stroke="#4b5563" stroke-width="2.5"/>
+                    <circle cx="130" cy="62" r="11" fill="#090d16" stroke="#4b5563" stroke-width="2.5"/>
+                </svg>
+            </div>
+
+            <!-- 3D Police Car 2 -->
+            <div class="police-unit-2" id="policeUnit2">
+                <svg width="176" height="86" viewBox="0 0 185 90">
+                    <ellipse cx="92" cy="76" rx="74" ry="9" fill="rgba(0,0,0,0.6)"/>
+                    <path d="M16 48 L38 30 L126 30 L166 44 L168 66 L14 66 Z" fill="#111827" stroke="#374151" stroke-width="1.6"/>
+                    <rect x="58" y="30" width="60" height="36" fill="#ffffff"/>
+                    <text x="64" y="53" font-size="12" font-weight="950" fill="#0f172a">POLICE</text>
+                    <rect class="siren-flash" x="78" y="23" width="20" height="7" rx="2"/>
+                    <circle cx="46" cy="66" r="12" fill="#090d16" stroke="#64748b" stroke-width="2.5"/>
+                    <circle cx="142" cy="66" r="12" fill="#090d16" stroke="#64748b" stroke-width="2.5"/>
+                </svg>
+            </div>
+
+            <!-- 3D Cyan Sports Car with Lightning Bolt -->
+            <div class="cyan-racer-3d" id="cyanRacer3d">
+                <svg width="215" height="92" viewBox="0 0 225 96">
+                    <ellipse cx="115" cy="80" rx="88" ry="10" fill="rgba(34,211,238,0.28)"/>
+                    <polygon points="10,28 28,28 34,48 12,48" fill="#0891b2"/>
+                    <path d="M16 54 Q52 28 118 32 Q178 36 212 56 L210 72 L18 72 Z" fill="url(#cyan3dGrad)" stroke="#a5f3fc" stroke-width="1.5"/>
+                    <path d="M68 38 Q104 28 140 38 L128 50 L74 50 Z" fill="#0f172a" opacity="0.88"/>
+                    <polygon points="112,45 128,45 118,56 132,56 108,72 116,58 104,58" fill="#facc15"/>
+                    <circle cx="56" cy="70" r="14" fill="#090d16" stroke="#22d3ee" stroke-width="3"/>
+                    <circle cx="56" cy="70" r="6" fill="#cbd5e1"/>
+                    <circle cx="174" cy="70" r="14" fill="#090d16" stroke="#22d3ee" stroke-width="3"/>
+                    <circle cx="174" cy="70" r="6" fill="#cbd5e1"/>
+                    <defs>
+                        <linearGradient id="cyan3dGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#67e8f9"/>
+                            <stop offset="55%" stop-color="#06b6d4"/>
+                            <stop offset="100%" stop-color="#0e7490"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <div class="minimap-badge">
+                <i class="fa-solid fa-location-dot" style="color:#facc15;margin-right:2px;"></i> P
+            </div>
+        </div>
+
+        <!-- Stake Stepper & BET / CASHOUT Button -->
+        <div class="stake-controls-panel">
+            <div class="stake-row-grid">
+                <button type="button" class="sq-step-btn" onclick="stepStake(-1)">-</button>
+                <div class="stake-val-readout" id="stakeValDisplay">2</div>
+                <button type="button" class="sq-step-btn" onclick="stepStake(1)">+</button>
+                <button type="button" class="mod-sq-btn" onclick="multiplyStake(2)">X2</button>
+                <button type="button" class="mod-sq-btn" onclick="setMaxStake()">MAX</button>
+            </div>
+
+            <button type="button" class="big-bet-action-btn" id="mainBetBtn" onclick="handleBetOrCashout()">
+                BET
+            </button>
+        </div>
+
+        <!-- History Coefficients Strip -->
+        <div class="hist-cards-row" id="histCardsRow"></div>
+
+        <!-- Tabs & Live Bets Table -->
+        <div class="bottom-tabs-bar">
+            <span style="color:#facc15;"><i class="fa-solid fa-play" style="font-size:10px;margin-right:4px;"></i>ALL BETS <span id="allBetsCount">4</span></span>
+            <span style="color:#9ca3af;"><i class="fa-solid fa-clock-rotate-left" style="margin-right:4px;"></i>HISTORY</span>
+            <span style="color:#9ca3af;"><i class="fa-solid fa-check" style="margin-right:4px;"></i>RESULTS</span>
+            <i class="fa-solid fa-crown" style="color:#facc15;"></i>
+        </div>
+
+        <div class="live-table-wrap">
+            <div class="live-cols-hdr">
+                <span>Player</span>
+                <span>Bet</span>
+                <span>Odd</span>
+                <span>Win</span>
+            </div>
+            <div id="livePlayersRows"></div>
+        </div>
+    </div>
+
+    <script>
+        /*
+         * Fixed Cycle Logic:
+         * - Countdown starts from 3 (3 -> 2 -> 1 -> 0)
+         * - Every time a run starts, odd ALWAYS resets to 1.00 and climbs upward
+         * - When it reaches target crash odd, it crashes/stops, logs to history,
+         *   and starts a fresh round counting from 3 -> resetting odd to 1.00
+         */
+        let stakeVal = 2;
+        let roundId = 896701922;
+        let cyclePhase = "COUNTDOWN"; // "COUNTDOWN" | "RUNNING" | "CRASHED"
+        let countdownVal = 3; // Starts from 3
+        let currentOdd = 1.00; // Always starts at 1.00 on every run
+        let crashAtOdd = 2.65;
+        let userBetPlaced = false;
+        let userBetStake = 0;
+        let userCashedOut = false;
+        let toastTimer = null;
+
+        let historyOdds = [6.45, 1.58, 3.24, 5.94, 7.69, 25.08];
+        let liveRows = [
+            { player: "5***1", bet: 390, odd: "-", win: "-" },
+            { player: "8***4", bet: 50, odd: "2.20x", win: "110.00" },
+            { player: "2***9", bet: 25, odd: "-", win: "-" },
+            { player: "7***3", bet: 100, odd: "3.15x", win: "315.00" }
+        ];
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0.75,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("gameBarBal").textContent = `${bal.toFixed(2)} ETB`;
+            document.getElementById("stakeValDisplay").textContent = String(stakeVal);
+            document.getElementById("liveRoundId").textContent = String(roundId);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            const btn = document.getElementById("mainBetBtn");
+            if (userBetPlaced && !userCashedOut && cyclePhase === "RUNNING") {
+                const cashNow = (userBetStake * currentOdd).toFixed(2);
+                btn.textContent = `CASHOUT (${cashNow})`;
+                btn.classList.add("cashout-state");
+            } else {
+                btn.textContent = "BET";
+                btn.classList.remove("cashout-state");
+            }
+
+            const oddEl = document.getElementById("liveXReadout");
+            const subEl = document.getElementById("phaseSubStatus");
+            if (cyclePhase === "COUNTDOWN") {
+                oddEl.textContent = "x1.00";
+                oddEl.classList.remove("crashed");
+                subEl.textContent = `COUNTDOWN: ${countdownVal}`;
+            } else if (cyclePhase === "RUNNING") {
+                oddEl.textContent = `x${currentOdd.toFixed(2)}`;
+                oddEl.classList.remove("crashed");
+                subEl.textContent = "CLIMBING FROM 1.00";
+            } else {
+                oddEl.textContent = `x${currentOdd.toFixed(2)}`;
+                oddEl.classList.add("crashed");
+                subEl.textContent = "CRASHED / STOPPED";
+            }
+        }
+
+        function renderHistory() {
+            const box = document.getElementById("histCardsRow");
+            box.innerHTML = historyOdds.slice(-8).map(v =>
+                `<div class="hist-mult-box ${v >= 5 ? "high" : ""}">${v.toFixed(2)}</div>`
+            ).join("");
+        }
+
+        function renderLiveTable() {
+            document.getElementById("allBetsCount").textContent = String(liveRows.length);
+            document.getElementById("livePlayersRows").innerHTML = liveRows.map(r =>
+                `<div class="live-player-row">
+                    <span>${r.player}</span>
+                    <span>${r.bet}</span>
+                    <span>${r.odd}</span>
+                    <span>${r.win}</span>
+                </div>`
+            ).join("");
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function stepStake(d) {
+            if (userBetPlaced && !userCashedOut && cyclePhase === "RUNNING") return;
+            stakeVal = Math.max(1, stakeVal + d);
+            syncUI();
+        }
+
+        function multiplyStake(m) {
+            if (userBetPlaced && !userCashedOut && cyclePhase === "RUNNING") return;
+            stakeVal = Math.max(1, Number((stakeVal * m).toFixed(2)));
+            syncUI();
+        }
+
+        function setMaxStake() {
+            if (userBetPlaced && !userCashedOut && cyclePhase === "RUNNING") return;
+            const b = Math.floor(Number(appState.balance || 0));
+            stakeVal = Math.max(1, b || 2);
+            syncUI();
+        }
+
+        function handleBetOrCashout() {
+            if (userBetPlaced && !userCashedOut && cyclePhase === "RUNNING") {
+                const winAmt = Number((userBetStake * currentOdd).toFixed(2));
+                appState.balance = Number((Number(appState.balance || 0) + winAmt).toFixed(2));
+                userCashedOut = true;
+                saveState();
+                showToast(`Cashed out at x${currentOdd.toFixed(2)} • +${winAmt.toFixed(2)} ETB`, true);
+                return;
+            }
+
+            if (userBetPlaced && cyclePhase === "RUNNING") {
+                showToast("Already in this round");
+                return;
+            }
+
+            const bal = Number(appState.balance || 0);
+            if (bal < stakeVal) {
+                showToast("Insufficient balance");
+                return;
+            }
+
+            appState.balance = Number((bal - stakeVal).toFixed(2));
+            userBetPlaced = true;
+            userBetStake = stakeVal;
+            userCashedOut = false;
+            saveState();
+            showToast(`Bet ${stakeVal} ETB placed!`, true);
+        }
+
+        function update3dCarsVisual(t) {
+            const cyan = document.getElementById("cyanRacer3d");
+            const p1 = document.getElementById("policeUnit1");
+            const p2 = document.getElementById("policeUnit2");
+
+            if (cyclePhase === "RUNNING") {
+                const surgeX = Math.sin(t * 0.004) * 16 + Math.min(28, (currentOdd - 1) * 6);
+                const bounceY = Math.sin(t * 0.025) * 2.5;
+                cyan.style.transform = `translate(${surgeX}px, ${bounceY}px)`;
+                p1.style.transform = `translate(${Math.cos(t * 0.005) * 10}px, ${-bounceY * 0.6}px)`;
+                p2.style.transform = `translate(${Math.sin(t * 0.006) * 12}px, ${bounceY * 0.8}px)`;
+            } else if (cyclePhase === "CRASHED") {
+                cyan.style.transform = `translate(32px, 4px) rotate(-3deg)`;
+            } else {
+                cyan.style.transform = `translate(0px, 0px)`;
+                p1.style.transform = `translate(0px, 0px)`;
+                p2.style.transform = `translate(0px, 0px)`;
+            }
+        }
+
+        function beginRunFromOne() {
+            currentOdd = 1.00;
+            crashAtOdd = Number((1.45 + Math.random() * 5.2).toFixed(2));
+            cyclePhase = "RUNNING";
+            syncUI();
+        }
+
+        function enterCountdownFromThree() {
+            roundId += 1;
+            currentOdd = 1.00;
+            countdownVal = 3;
+            userBetPlaced = false;
+            userBetStake = 0;
+            userCashedOut = false;
+            cyclePhase = "COUNTDOWN";
+            syncUI();
+        }
+
+        let lastAnimTs = null;
+        function autonomousLoop(now) {
+            if (lastAnimTs === null) lastAnimTs = now;
+            const dt = Math.min(0.05, (now - lastAnimTs) / 1000);
+            lastAnimTs = now;
+
+            if (cyclePhase === "RUNNING") {
+                currentOdd = Number((currentOdd + dt * 0.75).toFixed(2));
+                if (currentOdd >= crashAtOdd) {
+                    currentOdd = crashAtOdd;
+                    cyclePhase = "CRASHED";
+                    historyOdds.push(currentOdd);
+                    renderHistory();
+                    setTimeout(() => {
+                        enterCountdownFromThree();
+                    }, 1500);
+                }
+            }
+
+            update3dCarsVisual(now);
+            syncUI();
+            requestAnimationFrame(autonomousLoop);
+        }
+
+        setInterval(() => {
+            if (cyclePhase === "COUNTDOWN") {
+                if (countdownVal > 1) {
+                    countdownVal -= 1;
+                    syncUI();
+                } else {
+                    countdownVal = 0;
+                    beginRunFromOne();
+                }
+            }
+        }, 1000);
+
+        renderHistory();
+        renderLiveTable();
+        syncUI();
+        requestAnimationFrame(autonomousLoop);
+    </script>
+</body>
+</html>

@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Chicken Road Vegas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #050608;
+            --vegas-road: #32364a;
+            --carpet-red: #c92a42;
+            --carpet-border: #f59e0b;
+            --gold: #f5b82e;
+            --green-play: #22c55e;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .crv-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: #141619;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* Vegas Street Stage */
+        .vegas-stage {
+            position: relative;
+            flex: 1;
+            min-height: 460px;
+            background: linear-gradient(180deg, #2b2f42 0%, #353a50 55%, #2d3145 100%);
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Logo: CHICKEN ROAD Vegas */
+        .vegas-logo-wrap {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            z-index: 28;
+            pointer-events: none;
+            transform: rotate(-5deg);
+        }
+
+        .vegas-logo-chicken {
+            font-size: 25px;
+            font-weight: 950;
+            line-height: 0.9;
+            color: #facc15;
+            -webkit-text-stroke: 2px #1d4ed8;
+            text-shadow: 0 3px 0 #1e1b4b;
+        }
+
+        .vegas-logo-road {
+            font-size: 15px;
+            font-weight: 950;
+            line-height: 0.95;
+            color: #f97316;
+            -webkit-text-stroke: 1.2px #1e1b4b;
+            text-align: center;
+        }
+
+        .vegas-logo-script {
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-size: 21px;
+            font-weight: 900;
+            color: #e879f9;
+            -webkit-text-stroke: 1px #4a044e;
+            text-shadow: 0 0 10px rgba(232, 121, 249, 0.65);
+            margin-left: 14px;
+        }
+
+        .vegas-menu-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(15, 18, 28, 0.45);
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Left Vegas Sidewalk & Rope Stanchions */
+        .vegas-left-walk {
+            width: 92px;
+            flex-shrink: 0;
+            background: #474d66;
+            border-right: 3px solid #1e2230;
+            position: relative;
+            z-index: 12;
+        }
+
+        .palm-frond-cluster {
+            position: absolute;
+            top: 108px;
+            left: -6px;
+            width: 96px;
+            height: 92px;
+            background: radial-gradient(circle at 30% 40%, #22c55e, #15803d 70%, #14532d);
+            border-radius: 0 70% 60% 20%;
+            opacity: 0.9;
+        }
+
+        .goto-sign-badge {
+            position: absolute;
+            top: 212px;
+            left: -2px;
+            width: 66px;
+            background: #5b2169;
+            border: 2.5px solid #f472b6;
+            border-radius: 8px;
+            padding: 6px 4px;
+            color: #f9a8d4;
+            font-size: 13px;
+            font-weight: 950;
+            line-height: 1.05;
+            text-align: center;
+            box-shadow: 0 0 12px rgba(244, 114, 182, 0.45);
+            z-index: 14;
+        }
+
+        .stanchion-post {
+            position: absolute;
+            width: 14px;
+            height: 24px;
+            background: linear-gradient(90deg, #fde047, #ca8a04);
+            border: 1.5px solid #422006;
+            border-radius: 4px;
+            z-index: 15;
+        }
+
+        .velvet-rope-curve {
+            position: absolute;
+            top: 86px;
+            left: 76px;
+            width: 14px;
+            height: 190px;
+            border-right: 5px solid #dc2626;
+            border-radius: 0 0 24px 0;
+            z-index: 14;
+        }
+
+        /* Red VIP Carpet Strip Across Road (under moving cars) */
+        .vip-red-carpet {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 256px;
+            height: 78px;
+            background: #c92a42;
+            border-top: 4px solid #f59e0b;
+            border-bottom: 4px solid #f59e0b;
+            z-index: 9;
+            pointer-events: none;
+        }
+
+        /* Road Lanes with Dashed Lines */
+        .vegas-lanes-area {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+            z-index: 8;
+        }
+
+        .vegas-lane-col {
+            position: relative;
+            border-right: 3px dashed rgba(255, 255, 255, 0.62);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .vegas-lane-col:last-child {
+            border-right: none;
+        }
+
+        /* Gold Star on Carpet (under moving cars) */
+        .carpet-gold-star {
+            position: absolute;
+            top: 266px;
+            width: 58px;
+            height: 58px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Continuously Moving White Limousine ABOVE Red Carpet */
+        .limo-car-actor {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 118px;
+            height: 265px;
+            top: -280px;
+            z-index: 22;
+            will-change: top;
+            pointer-events: none;
+        }
+
+        /* Dressed Chicken with Sunglasses (Blinking Eyes + Hopping) */
+        .vegas-chicken-actor {
+            position: absolute;
+            left: 6px;
+            top: 245px;
+            width: 86px;
+            height: 92px;
+            z-index: 26;
+            transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s ease;
+            animation: vegasChickenBounce 0.85s ease-in-out infinite alternate;
+        }
+
+        @keyframes vegasChickenBounce {
+            0% { transform: translateY(0px) rotate(-1.5deg); }
+            100% { transform: translateY(-4px) rotate(2deg); }
+        }
+
+        .vegas-chicken-actor.hopping {
+            animation: vegasChickenJump 0.28s ease;
+        }
+
+        @keyframes vegasChickenJump {
+            0% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.15) translateY(-16px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        .vegas-eyelid {
+            transform-origin: center 35px;
+            animation: vegasBlinkLoop 3.2s infinite;
+        }
+
+        @keyframes vegasBlinkLoop {
+            0%, 45%, 49%, 93%, 97%, 100% { transform: scaleY(0); }
+            47%, 95% { transform: scaleY(1); }
+        }
+
+        /* Bottom Control Deck */
+        .vegas-bottom-deck {
+            background: #141619;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 10px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 35;
+        }
+
+        .top-metrics-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .metric-card {
+            background: #1f2226;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 8px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .metric-card.cashout-ready {
+            background: linear-gradient(180deg, #b45309, #92400e);
+            border-color: #fbbf24;
+            cursor: pointer;
+        }
+
+        .metric-lbl {
+            font-size: 11px;
+            font-weight: 800;
+            color: #d1d5db;
+            letter-spacing: 0.4px;
+        }
+
+        .metric-val {
+            font-size: 13px;
+            font-weight: 900;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .etb-mini-dot {
+            background: #ffffff;
+            color: #111;
+            font-size: 7px;
+            font-weight: 950;
+            padding: 2px 3px;
+            border-radius: 50%;
+        }
+
+        .action-controls-row {
+            display: grid;
+            grid-template-columns: 1fr 84px 1fr;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-box {
+            background: #1f2226;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 6px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 62px;
+        }
+
+        .ctrl-title {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #9ca3af;
+            letter-spacing: 0.4px;
+        }
+
+        .ctrl-main-val {
+            font-size: 13.5px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .step-arrows-col {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .step-arrow-btn {
+            width: 24px;
+            height: 22px;
+            border-radius: 5px;
+            background: #2b2f36;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .big-green-play {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #4ade80 0%, #22c55e 55%, #15803d 100%);
+            border: 4px solid #1e2329;
+            color: #ffffff;
+            font-size: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(34, 197, 94, 0.45);
+        }
+
+        .last-win-footer {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #9ca3af;
+            padding-top: 2px;
+        }
+
+        /* Rules Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 150;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: #1a1d22;
+            border: 1.5px solid var(--gold);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="crv-shell">
+        <!-- Top System Header -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.00</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Chicken Road Vegas Stage -->
+        <div class="vegas-stage">
+            <!-- Logo: CHICKEN ROAD Vegas -->
+            <div class="vegas-logo-wrap">
+                <div class="vegas-logo-chicken">CHICKEN</div>
+                <div class="vegas-logo-road">ROAD</div>
+                <div class="vegas-logo-script">Vegas</div>
+            </div>
+
+            <!-- Menu Button -->
+            <button type="button" class="vegas-menu-btn" onclick="toggleRulesModal(true)" title="Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <!-- Left Vegas Sidewalk -->
+            <div class="vegas-left-walk">
+                <div class="palm-frond-cluster"></div>
+                <div class="goto-sign-badge">GO<br>to →</div>
+                <div class="stanchion-post" style="left:72px;top:68px;"></div>
+                <div class="velvet-rope-curve"></div>
+                <div class="stanchion-post" style="left:72px;top:358px;"></div>
+            </div>
+
+            <!-- Red VIP Carpet Across Road (cars drive OVER this) -->
+            <div class="vip-red-carpet"></div>
+
+            <!-- Two Lanes with Gold Stars & Continuously Passing White Limousines OVER the Carpet -->
+            <div class="vegas-lanes-area">
+                <div class="vegas-lane-col" id="vegasLane-0">
+                    <svg class="carpet-gold-star" viewBox="0 0 60 60">
+                        <polygon points="30,4 37,22 57,22 41,34 47,53 30,42 13,53 19,34 3,22 23,22" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+                    </svg>
+                    <div class="limo-car-actor" id="limoCar-0"></div>
+                </div>
+
+                <div class="vegas-lane-col" id="vegasLane-1">
+                    <svg class="carpet-gold-star" viewBox="0 0 60 60">
+                        <polygon points="30,4 37,22 57,22 41,34 47,53 30,42 13,53 19,34 3,22 23,22" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+                    </svg>
+                    <div class="limo-car-actor" id="limoCar-1"></div>
+                </div>
+            </div>
+
+            <!-- Dressed Chicken with Sunglasses (Blinking Eyes + Hopping) -->
+            <div class="vegas-chicken-actor" id="vegasChicken">
+                <svg width="86" height="92" viewBox="0 0 94 100">
+                    <path d="M34 82 L28 94 M34 82 L40 94" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M58 82 L54 94 M58 82 L64 94" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+
+                    <ellipse cx="46" cy="64" rx="26" ry="20" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+                    <path d="M22 58 Q46 50 70 58 L67 74 Q46 66 25 74 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+                    <circle cx="46" cy="64" r="7" fill="#dc2626" stroke="#f59e0b" stroke-width="2"/>
+                    <path d="M20 56 Q10 66 22 76 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+
+                    <circle cx="48" cy="36" r="19" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+
+                    <path d="M28 28 Q30 10 52 12 Q66 14 66 28 Q56 20 38 22 Z" fill="#18181b" stroke="#09090b" stroke-width="1.8"/>
+
+                    <circle cx="41" cy="35" r="5" fill="#fef9c3"/>
+                    <circle cx="55" cy="35" r="5" fill="#fef9c3"/>
+                    <rect class="vegas-eyelid" x="35" y="30" width="26" height="10" rx="3" fill="#fde047"/>
+
+                    <rect x="33" y="30" width="16" height="11" rx="3" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
+                    <rect x="51" y="30" width="16" height="11" rx="3" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
+                    <line x1="49" y1="34" x2="51" y2="34" stroke="#78350f" stroke-width="2"/>
+
+                    <polygon points="45,41 55,41 50,48" fill="#f97316" stroke="#1e293b" stroke-width="1.8"/>
+                    <ellipse cx="52" cy="51" rx="4" ry="5" fill="#dc2626"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Bottom Control Deck -->
+        <div class="vegas-bottom-deck">
+            <div class="top-metrics-row">
+                <div class="metric-card">
+                    <span class="metric-lbl">BALANCE</span>
+                    <span class="metric-val">
+                        <span id="deckBalText">0</span>
+                        <span class="etb-mini-dot">ETB</span>
+                    </span>
+                </div>
+
+                <div class="metric-card" id="cashoutCard" onclick="cashoutVegasRound()">
+                    <span class="metric-lbl">CASHOUT</span>
+                    <span class="metric-val" id="cashoutValText">-</span>
+                </div>
+            </div>
+
+            <div class="action-controls-row">
+                <div class="control-box">
+                    <div>
+                        <div class="ctrl-title">BET</div>
+                        <div class="ctrl-main-val">
+                            <span class="etb-mini-dot">ETB</span>
+                            <span id="betAmountText">2</span>
+                        </div>
+                    </div>
+                    <div class="step-arrows-col">
+                        <button type="button" class="step-arrow-btn" onclick="adjustBet(1)"><i class="fa-solid fa-chevron-up"></i></button>
+                        <button type="button" class="step-arrow-btn" onclick="adjustBet(-1)"><i class="fa-solid fa-chevron-down"></i></button>
+                    </div>
+                </div>
+
+                <button type="button" class="big-green-play" id="mainPlayBtn" onclick="handleVegasPlayOrAdvance()">
+                    <i class="fa-solid fa-play" style="margin-left:3px;"></i>
+                </button>
+
+                <div class="control-box">
+                    <div class="step-arrows-col">
+                        <button type="button" class="step-arrow-btn" onclick="adjustDifficulty(1)"><i class="fa-solid fa-chevron-up"></i></button>
+                        <button type="button" class="step-arrow-btn" onclick="adjustDifficulty(-1)"><i class="fa-solid fa-chevron-down"></i></button>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="ctrl-title">DIFFICULTY</div>
+                        <div class="ctrl-main-val" style="justify-content:flex-end;" id="difficultyText">EASY</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="last-win-footer" id="lastWinText">LAST WIN: -</div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal" onclick="if(event.target===this) toggleRulesModal(false)">
+        <div class="modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;color:#fde047;">Chicken Road Vegas • Rules</strong>
+                <button type="button" onclick="toggleRulesModal(false)" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:12px;color:#d1d5db;line-height:1.45;">
+                • Press the green <b>Play</b> button to cross each Vegas lane (`1.03x`, `1.12x`...).<br>
+                • Long white limousines continuously drive over the red carpet and loop back from the top.<br>
+                • When your balance is insufficient, <b>«Insufficient balance»</b> is displayed.
+            </p>
+            <button type="button" class="modal-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            <button type="button" class="modal-btn" style="background:#2b2f36;color:#fff;" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const BET_AMOUNTS = [2, 5, 10, 20, 50, 100];
+        const DIFFICULTIES = [
+            { name: "EASY", odds: [1.03, 1.12, 1.24, 1.38, 1.56, 1.78], speedPx: 270 },
+            { name: "MEDIUM", odds: [1.15, 1.38, 1.72, 2.18, 2.80, 3.65], speedPx: 365 },
+            { name: "HARD", odds: [1.35, 1.85, 2.65, 3.90, 5.80, 8.90], speedPx: 470 }
+        ];
+
+        let betIdx = 0;
+        let diffIdx = 0;
+        let roundActive = false;
+        let currentStep = 0;
+        let activeStake = 0;
+        let lastWinAmount = null;
+        let toastTimer = null;
+
+        const LIMO_HEIGHT = 265;
+        const ROAD_BOTTOM_Y = 520;
+        const SPAWN_TOP_Y = -280;
+
+        let limoY = [110, 295];
+        let lastFrameTime = null;
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function getWhiteLimoSvg() {
+            return `
+            <svg width="118" height="265" viewBox="0 0 120 270">
+                <rect x="20" y="6" width="80" height="10" rx="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.2"/>
+                <rect x="24" y="18" width="14" height="7" rx="2" fill="#fef08a" stroke="#1e293b" stroke-width="1.8"/>
+                <rect x="82" y="18" width="14" height="7" rx="2" fill="#fef08a" stroke="#1e293b" stroke-width="1.8"/>
+
+                <path d="M20 24 Q14 135 20 246 L100 246 Q106 135 100 24 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.6"/>
+
+                <path d="M28 42 L92 42 L86 62 L34 62 Z" fill="#334155" stroke="#1e293b" stroke-width="2"/>
+
+                <rect x="30" y="64" width="60" height="154" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                <rect x="23" y="74" width="6" height="44" rx="2" fill="#334155"/>
+                <rect x="23" y="126" width="6" height="44" rx="2" fill="#334155"/>
+                <rect x="23" y="176" width="6" height="32" rx="2" fill="#334155"/>
+
+                <rect x="91" y="74" width="6" height="44" rx="2" fill="#334155"/>
+                <rect x="91" y="126" width="6" height="44" rx="2" fill="#334155"/>
+                <rect x="91" y="176" width="6" height="32" rx="2" fill="#334155"/>
+
+                <path d="M34 218 L86 218 L92 236 L28 236 Z" fill="#334155" stroke="#1e293b" stroke-width="2"/>
+                <rect x="24" y="242" width="14" height="7" rx="2" fill="#ef4444" stroke="#1e293b" stroke-width="1.8"/>
+                <rect x="82" y="242" width="14" height="7" rx="2" fill="#ef4444" stroke="#1e293b" stroke-width="1.8"/>
+                <rect x="20" y="250" width="80" height="10" rx="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.2"/>
+            </svg>`;
+        }
+
+        function renderLimousines() {
+            document.getElementById("limoCar-0").innerHTML = getWhiteLimoSvg();
+            document.getElementById("limoCar-1").innerHTML = getWhiteLimoSvg();
+        }
+
+        function applyLimoPositions() {
+            const l0 = document.getElementById("limoCar-0");
+            const l1 = document.getElementById("limoCar-1");
+            if (l0) l0.style.top = `${limoY[0]}px`;
+            if (l1) l1.style.top = `${limoY[1]}px`;
+        }
+
+        function vegasTrafficLoop(timestamp) {
+            if (lastFrameTime === null) lastFrameTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+            lastFrameTime = timestamp;
+
+            const speed0 = DIFFICULTIES[diffIdx].speedPx;
+            const speed1 = DIFFICULTIES[diffIdx].speedPx * 1.12;
+
+            limoY[0] += speed0 * dt;
+            limoY[1] += speed1 * dt;
+
+            if (limoY[0] > ROAD_BOTTOM_Y) {
+                limoY[0] = SPAWN_TOP_Y;
+            }
+
+            if (limoY[1] > ROAD_BOTTOM_Y) {
+                limoY[1] = SPAWN_TOP_Y;
+            }
+
+            applyLimoPositions();
+            requestAnimationFrame(vegasTrafficLoop);
+        }
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("deckBalText").textContent = String(Math.floor(bal));
+            document.getElementById("betAmountText").textContent = String(BET_AMOUNTS[betIdx]);
+            document.getElementById("difficultyText").textContent = DIFFICULTIES[diffIdx].name;
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            const cashCard = document.getElementById("cashoutCard");
+            const cashVal = document.getElementById("cashoutValText");
+
+            if (roundActive && currentStep > 0) {
+                const mult = getStepMultiplier(currentStep);
+                const payout = (activeStake * mult).toFixed(2);
+                cashCard.classList.add("cashout-ready");
+                cashVal.innerHTML = `${payout} <span class="etb-mini-dot">ETB</span>`;
+            } else {
+                cashCard.classList.remove("cashout-ready");
+                cashVal.textContent = "-";
+            }
+
+            document.getElementById("lastWinText").textContent = lastWinAmount !== null
+                ? `LAST WIN: ${lastWinAmount.toFixed(2)} ETB`
+                : "LAST WIN: -";
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function toggleRulesModal(open) {
+            document.getElementById("rulesModal").classList.toggle("open", open);
+        }
+
+        function adjustBet(delta) {
+            if (roundActive) return;
+            betIdx = Math.max(0, Math.min(BET_AMOUNTS.length - 1, betIdx + delta));
+            syncUI();
+        }
+
+        function adjustDifficulty(delta) {
+            if (roundActive) return;
+            diffIdx = (diffIdx + delta + DIFFICULTIES.length) % DIFFICULTIES.length;
+            syncUI();
+        }
+
+        function getStepMultiplier(step) {
+            const list = DIFFICULTIES[diffIdx].odds;
+            if (step <= 0) return 1.0;
+            if (step <= list.length) return list[step - 1];
+            const extra = step - list.length;
+            return Number((list[list.length - 1] * Math.pow(1.25, extra)).toFixed(2));
+        }
+
+        function moveVegasChicken(step) {
+            const hero = document.getElementById("vegasChicken");
+            hero.classList.remove("hopping");
+            void hero.offsetWidth;
+            hero.classList.add("hopping");
+
+            if (step === 0) {
+                hero.style.left = "6px";
+            } else if (step % 2 === 1) {
+                hero.style.left = "145px";
+            } else {
+                hero.style.left = "285px";
+            }
+        }
+
+        function handleVegasPlayOrAdvance() {
+            const bal = Number(appState.balance || 0);
+            const stake = BET_AMOUNTS[betIdx];
+
+            if (!roundActive) {
+                if (bal < stake) {
+                    showToast("Insufficient balance");
+                    return;
+                }
+                appState.balance = Number((bal - stake).toFixed(2));
+                activeStake = stake;
+                roundActive = true;
+                currentStep = 0;
+                saveState();
+            }
+
+            const nextStep = currentStep + 1;
+            const targetLane = (nextStep % 2 === 1) ? 0 : 1;
+
+            const carTop = limoY[targetLane];
+            const carBottom = carTop + LIMO_HEIGHT;
+            const chickenTop = 230;
+            const chickenBottom = 325;
+            const hitLimo = (carBottom >= chickenTop && carTop <= chickenBottom);
+
+            currentStep = nextStep;
+            moveVegasChicken(currentStep);
+
+            if (hitLimo) {
+                roundActive = false;
+                showToast(`Hit by white limousine at ${getStepMultiplier(currentStep).toFixed(2)}x!`);
+                setTimeout(() => {
+                    currentStep = 0;
+                    moveVegasChicken(0);
+                    syncUI();
+                }, 1050);
+            } else {
+                syncUI();
+            }
+        }
+
+        function cashoutVegasRound() {
+            if (!roundActive || currentStep <= 0) return;
+
+            const mult = getStepMultiplier(currentStep);
+            const payout = Number((activeStake * mult).toFixed(2));
+            appState.balance = Number((Number(appState.balance || 0) + payout).toFixed(2));
+            lastWinAmount = payout;
+            roundActive = false;
+            saveState();
+
+            showToast(`Cashed out ${mult.toFixed(2)}x • +${payout.toFixed(2)} ETB`, true);
+
+            setTimeout(() => {
+                currentStep = 0;
+                moveVegasChicken(0);
+                syncUI();
+            }, 900);
+        }
+
+        renderLimousines();
+        applyLimoPositions();
+        syncUI();
+        requestAnimationFrame(vegasTrafficLoop);
+    </script>
+</body>
+</html>
+```[cite: 11]
+
+<FollowUp label="Would you like the white limousines to move faster or slower over the red carpet?" query="Make the white limousines move slightly faster over the red carpet in Chicken Road Vegas."/>

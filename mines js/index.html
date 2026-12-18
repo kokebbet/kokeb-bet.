@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mines</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #07162b;
+            --bg-panel: #0d2240;
+            --tile-blue: #2f7ae5;
+            --tile-blue-hover: #3f8bf5;
+            --tile-blue-shadow: #174b99;
+            --accent-blue: #2979ff;
+            --accent-cyan: #40c4ff;
+            --btn-green: #58b927;
+            --btn-green-hover: #66cc33;
+            --danger-red: #e53935;
+            --text-white: #ffffff;
+            --text-muted: #90b4e0;
+            --border-soft: rgba(100, 181, 246, 0.22);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(180deg, #040f21 0%, #071b38 55%, #040e1f 100%);
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .game-shell {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background: var(--bg-main);
+            padding: 10px 12px 18px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 0 36px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Top Game Bar (No Deposit Button) */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 2px 0;
+        }
+
+        .left-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-home-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            color: var(--text-white);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .back-home-btn:active {
+            transform: scale(0.95);
+        }
+
+        .game-title {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            color: #ffffff;
+        }
+
+        .balance-pill {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            border-radius: 9px;
+            padding: 6px 11px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .balance-pill .etb-tag {
+            background: rgba(64, 196, 255, 0.18);
+            color: var(--accent-cyan);
+            font-size: 9.5px;
+            font-weight: 900;
+            padding: 2px 5px;
+            border-radius: 999px;
+            border: 1px solid rgba(64, 196, 255, 0.4);
+        }
+
+        .menu-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Multiplier Strip */
+        .multiplier-strip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 1px;
+            scrollbar-width: none;
+        }
+
+        .multiplier-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .mult-chip {
+            background: var(--bg-panel);
+            border: 1px solid rgba(100, 181, 246, 0.25);
+            color: #d7e8ff;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .mult-chip.active {
+            background: linear-gradient(180deg, #2979ff, #0d47a1);
+            border-color: var(--accent-cyan);
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(41, 121, 255, 0.45);
+        }
+
+        .mult-arrow {
+            color: #5578a8;
+            font-size: 9.5px;
+            flex-shrink: 0;
+        }
+
+        /* Insufficient Funds Toast Banner */
+        .error-toast {
+            position: fixed;
+            top: 62px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 396px;
+            background: var(--danger-red);
+            color: #ffffff;
+            padding: 12px 14px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 500;
+            box-shadow: 0 8px 22px rgba(229, 57, 53, 0.45);
+            animation: popDown 0.2s ease;
+        }
+
+        .error-toast.hidden {
+            display: none;
+        }
+
+        @keyframes popDown {
+            from { opacity: 0; transform: translate(-50%, -8px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        .error-toast-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .error-toast-left i {
+            font-size: 17px;
+        }
+
+        .error-toast-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+            padding: 2px 5px;
+        }
+
+        /* 5x5 Mines Grid (Compact Size) */
+        .mines-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            padding: 2px 0;
+        }
+
+        .mine-tile {
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            background: linear-gradient(180deg, var(--tile-blue) 0%, #2165c7 100%);
+            border: 1px solid rgba(144, 202, 249, 0.35);
+            box-shadow: 0 3px 0 var(--tile-blue-shadow);
+            color: #ffffff;
+            font-size: 19px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.12s ease;
+        }
+
+        .mine-tile:hover:not(.revealed) {
+            background: linear-gradient(180deg, var(--tile-blue-hover) 0%, #2673de 100%);
+        }
+
+        .mine-tile:active:not(.revealed) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 var(--tile-blue-shadow);
+        }
+
+        .mine-tile.revealed.gem {
+            background: linear-gradient(180deg, #00c853 0%, #1b5e20 100%);
+            border-color: #69f0ae;
+            box-shadow: 0 3px 0 #0d3b12;
+            cursor: default;
+        }
+
+        .mine-tile.revealed.bomb {
+            background: linear-gradient(180deg, #ff1744 0%, #8e0000 100%);
+            border-color: #ff8a80;
+            box-shadow: 0 3px 0 #4a0000;
+            cursor: default;
+        }
+
+        .mine-tile.revealed.dimmed {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        /* Bet Controls Section (Compact Size) */
+        .section-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #b7cde8;
+            margin-bottom: 4px;
+        }
+
+        .bet-input-row {
+            display: grid;
+            grid-template-columns: 56px 1fr 56px;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .side-btn {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            color: #c8defa;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 9px 0;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .side-btn:hover {
+            border-color: var(--accent-cyan);
+            color: #ffffff;
+        }
+
+        .bet-amount-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 8px;
+        }
+
+        .bet-amount-box input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            text-align: center;
+            font-size: 14.5px;
+            font-weight: 800;
+            outline: none;
+        }
+
+        .preset-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .preset-btn {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 8px 6px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: 0.15s;
+        }
+
+        .preset-btn.active {
+            border-color: var(--accent-cyan);
+            background: rgba(41, 121, 255, 0.25);
+        }
+
+        .etb-mini-badge {
+            background: #2c476e;
+            color: #dbeafe;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1.5px 5px;
+            border-radius: 999px;
+        }
+
+        /* Bombs Selector (Compact Size) */
+        .bombs-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr) 44px;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .bomb-btn {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 9px 0;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .bomb-btn.active {
+            background: var(--tile-blue);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(47, 122, 229, 0.45);
+        }
+
+        .custom-bomb-btn {
+            background: var(--tile-blue);
+            border: 1px solid var(--accent-cyan);
+            color: #ffffff;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-bomb-input-wrap {
+            display: none;
+            margin-bottom: 8px;
+            gap: 6px;
+        }
+
+        .custom-bomb-input-wrap.show {
+            display: flex;
+        }
+
+        .custom-bomb-input-wrap input {
+            flex: 1;
+            background: var(--bg-panel);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 8px;
+            padding: 8px 10px;
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .custom-bomb-input-wrap button {
+            background: var(--accent-blue);
+            border: none;
+            border-radius: 8px;
+            padding: 0 14px;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Main Play / Cash Out Button (Compact Size) */
+        .main-action-btn {
+            width: 100%;
+            background: linear-gradient(180deg, var(--btn-green-hover) 0%, var(--btn-green) 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12.5px;
+            color: #ffffff;
+            font-size: 15.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(88, 185, 39, 0.35);
+            transition: transform 0.12s ease, opacity 0.2s ease;
+        }
+
+        .main-action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .main-action-btn.cashout-mode {
+            background: linear-gradient(180deg, #40c4ff 0%, #0288d1 100%);
+            box-shadow: 0 4px 14px rgba(0, 176, 255, 0.4);
+        }
+
+        /* Info Modal for Menu Button */
+        .info-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 10, 24, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 600;
+        }
+
+        .info-modal.show {
+            display: flex;
+        }
+
+        .info-card {
+            width: 100%;
+            max-width: 350px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .info-card h3 {
+            font-size: 16px;
+            color: var(--accent-cyan);
+        }
+
+        .info-card p {
+            font-size: 12.5px;
+            color: #cfe3ff;
+            line-height: 1.5;
+        }
+
+        .info-card button {
+            background: var(--accent-blue);
+            color: #ffffff;
+            border: none;
+            border-radius: 9px;
+            padding: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-shell">
+        <!-- Top Header (No Deposit Button) -->
+        <header class="top-bar">
+            <div class="left-group">
+                <button type="button" class="back-home-btn" onclick="goBackHome()" title="Back">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <h1 class="game-title">Mines</h1>
+            </div>
+
+            <div class="balance-pill" id="balancePill">
+                <span id="balanceValue">0</span>
+                <span class="etb-tag">ETB</span>
+            </div>
+
+            <button type="button" class="menu-btn" onclick="toggleInfoModal(true)" title="Rules">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </header>
+
+        <!-- Multiplier Strip -->
+        <div class="multiplier-strip" id="multiplierStrip"></div>
+
+        <!-- Insufficient Funds Banner -->
+        <div class="error-toast hidden" id="errorToast">
+            <div class="error-toast-left">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span id="errorToastText">Insufficient funds</span>
+            </div>
+            <button type="button" class="error-toast-close" onclick="hideErrorToast()">✕</button>
+        </div>
+
+        <!-- 5x5 Tiles Grid -->
+        <div class="mines-grid" id="minesGrid"></div>
+
+        <!-- Bet Amount Controls -->
+        <div>
+            <div class="section-label">Bet amount</div>
+            <div class="bet-input-row">
+                <button type="button" class="side-btn" onclick="setMinBet()">MIN</button>
+                <div class="bet-amount-box">
+                    <input type="number" id="betAmountInput" value="50" min="1" step="1" oninput="onManualBetInput()">
+                </div>
+                <button type="button" class="side-btn" onclick="setMaxBet()">MAX</button>
+            </div>
+
+            <div class="preset-row">
+                <button type="button" class="preset-btn" data-preset="30" onclick="selectPresetBet(30, this)">
+                    <span>30</span>
+                    <span class="etb-mini-badge">ETB</span>
+                </button>
+                <button type="button" class="preset-btn active" data-preset="50" onclick="selectPresetBet(50, this)">
+                    <span>50</span>
+                    <span class="etb-mini-badge">ETB</span>
+                </button>
+                <button type="button" class="preset-btn" data-preset="150" onclick="selectPresetBet(150, this)">
+                    <span>150</span>
+                    <span class="etb-mini-badge">ETB</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Number of Bombs Controls -->
+        <div>
+            <div class="section-label">Number of bombs</div>
+            <div class="bombs-row">
+                <button type="button" class="bomb-btn active" data-bombs="3" onclick="selectBombs(3, this)">3</button>
+                <button type="button" class="bomb-btn" data-bombs="5" onclick="selectBombs(5, this)">5</button>
+                <button type="button" class="bomb-btn" data-bombs="10" onclick="selectBombs(10, this)">10</button>
+                <button type="button" class="bomb-btn" data-bombs="24" onclick="selectBombs(24, this)">24</button>
+                <button type="button" class="custom-bomb-btn" onclick="toggleCustomBombInput()" title="Custom bombs">
+                    <i class="fa-solid fa-pencil"></i>
+                </button>
+            </div>
+
+            <div class="custom-bomb-input-wrap" id="customBombWrap">
+                <input type="number" id="customBombInput" min="1" max="24" placeholder="Bombs (1 - 24)">
+                <button type="button" onclick="applyCustomBombs()">Set</button>
+            </div>
+        </div>
+
+        <!-- Play / Cash Out Button -->
+        <button type="button" class="main-action-btn" id="mainActionBtn" onclick="handleMainAction()">Play</button>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="info-modal" id="infoModal" onclick="if(event.target===this) toggleInfoModal(false)">
+        <div class="info-card">
+            <h3>Mines</h3>
+            <p>Select your bet amount and number of bombs (1 to 24), then press <strong>Play</strong>. Reveal safe tiles to increase your multiplier and press <strong>Cash Out</strong> before hitting a bomb.</p>
+            <p>If your balance is insufficient, pressing tiles or <strong>Play</strong> will show <strong>Insufficient funds</strong>.</p>
+            <button type="button" onclick="toggleInfoModal(false)">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL_TILES = 25;
+        const MIN_BET = 5;
+
+        let userData = JSON.parse(localStorage.getItem("edilbit_user")) || {
+            name: "Player",
+            balance: 0
+        };
+
+        let bombCount = 3;
+        let roundActive = false;
+        let currentBet = 50;
+        let bombPositions = new Set();
+        let revealedSafe = new Set();
+        let multipliers = [];
+        let errorTimer = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            syncBalanceUI();
+            buildMultiplierStrip();
+            renderIdleGrid();
+        });
+
+        function saveUserBalance() {
+            localStorage.setItem("edilbit_user", JSON.stringify(userData));
+            syncBalanceUI();
+        }
+
+        function syncBalanceUI() {
+            const bal = Number(userData.balance || 0);
+            document.getElementById("balanceValue").textContent = Number.isInteger(bal) ? bal : bal.toFixed(2);
+        }
+
+        function goBackHome() {
+            window.location.href = "../index.html";
+        }
+
+        function showErrorToast(message = "Insufficient funds") {
+            const toast = document.getElementById("errorToast");
+            document.getElementById("errorToastText").textContent = message;
+            toast.classList.remove("hidden");
+            clearTimeout(errorTimer);
+            errorTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3200);
+        }
+
+        function hideErrorToast() {
+            document.getElementById("errorToast").classList.add("hidden");
+        }
+
+        function toggleInfoModal(show) {
+            document.getElementById("infoModal").classList.toggle("show", show);
+        }
+
+        function getBetAmount() {
+            const val = parseFloat(document.getElementById("betAmountInput").value);
+            return isNaN(val) || val <= 0 ? 0 : val;
+        }
+
+        function hasEnoughFunds(amount) {
+            const bal = Number(userData.balance || 0);
+            return bal > 0 && amount > 0 && bal >= amount;
+        }
+
+        function setMinBet() {
+            if (roundActive) return;
+            document.getElementById("betAmountInput").value = MIN_BET;
+            clearPresetActive();
+        }
+
+        function setMaxBet() {
+            if (roundActive) return;
+            const bal = Math.floor(Number(userData.balance || 0));
+            document.getElementById("betAmountInput").value = bal > 0 ? bal : MIN_BET;
+            clearPresetActive();
+        }
+
+        function selectPresetBet(amount, btn) {
+            if (roundActive) return;
+            document.getElementById("betAmountInput").value = amount;
+            clearPresetActive();
+            btn.classList.add("active");
+        }
+
+        function clearPresetActive() {
+            document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+        }
+
+        function onManualBetInput() {
+            const val = parseFloat(document.getElementById("betAmountInput").value);
+            document.querySelectorAll(".preset-btn").forEach(b => {
+                b.classList.toggle("active", Number(b.dataset.preset) === val);
+            });
+        }
+
+        function selectBombs(count, btn) {
+            if (roundActive) return;
+            bombCount = count;
+            document.querySelectorAll(".bomb-btn").forEach(b => b.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+            buildMultiplierStrip();
+        }
+
+        function toggleCustomBombInput() {
+            if (roundActive) return;
+            const wrap = document.getElementById("customBombWrap");
+            wrap.classList.toggle("show");
+            if (wrap.classList.contains("show")) {
+                document.getElementById("customBombInput").value = bombCount;
+                document.getElementById("customBombInput").focus();
+            }
+        }
+
+        function applyCustomBombs() {
+            if (roundActive) return;
+            const raw = parseInt(document.getElementById("customBombInput").value, 10);
+            if (isNaN(raw) || raw < 1 || raw > 24) {
+                showErrorToast("Bombs must be between 1 and 24");
+                return;
+            }
+            bombCount = raw;
+            document.querySelectorAll(".bomb-btn").forEach(b => {
+                b.classList.toggle("active", Number(b.dataset.bombs) === bombCount);
+            });
+            document.getElementById("customBombWrap").classList.remove("show");
+            buildMultiplierStrip();
+        }
+
+        function calculateMultipliers(bombs) {
+            const safeTotal = TOTAL_TILES - bombs;
+            const list = [];
+            let mult = 1.0;
+            for (let step = 1; step <= safeTotal; step++) {
+                const remainingTiles = TOTAL_TILES - (step - 1);
+                const remainingSafe = safeTotal - (step - 1);
+                mult = mult * (remainingTiles / remainingSafe) * 0.97;
+                list.push(Number(mult.toFixed(2)));
+            }
+            return list;
+        }
+
+        function buildMultiplierStrip() {
+            multipliers = calculateMultipliers(bombCount);
+            const strip = document.getElementById("multiplierStrip");
+            strip.innerHTML = "";
+
+            const visibleCount = Math.min(multipliers.length, 10);
+            for (let i = 0; i < visibleCount; i++) {
+                const chip = document.createElement("div");
+                chip.className = "mult-chip" + (roundActive && revealedSafe.size - 1 === i ? " active" : "");
+                chip.textContent = `x${multipliers[i].toFixed(2)}`;
+                strip.appendChild(chip);
+
+                if (i < visibleCount - 1) {
+                    const arrow = document.createElement("i");
+                    arrow.className = "fa-solid fa-play mult-arrow";
+                    strip.appendChild(arrow);
+                }
+            }
+        }
+
+        function renderIdleGrid() {
+            const grid = document.getElementById("minesGrid");
+            grid.innerHTML = "";
+
+            for (let i = 0; i < TOTAL_TILES; i++) {
+                const tile = document.createElement("button");
+                tile.type = "button";
+                tile.className = "mine-tile";
+                tile.textContent = "?";
+                tile.onclick = () => onTileClick(i, tile);
+                grid.appendChild(tile);
+            }
+        }
+
+        function handleMainAction() {
+            if (!roundActive) {
+                startRound();
+            } else {
+                cashOutRound();
+            }
+        }
+
+        function startRound() {
+            const bet = getBetAmount();
+            if (bet < MIN_BET) {
+                showErrorToast(`Minimum bet is ${MIN_BET} ETB`);
+                return;
+            }
+
+            if (!hasEnoughFunds(bet)) {
+                showErrorToast("Insufficient funds");
+                return;
+            }
+
+            hideErrorToast();
+            currentBet = bet;
+            userData.balance = Number((Number(userData.balance) - currentBet).toFixed(2));
+            saveUserBalance();
+
+            bombPositions.clear();
+            revealedSafe.clear();
+
+            while (bombPositions.size < bombCount) {
+                bombPositions.add(Math.floor(Math.random() * TOTAL_TILES));
+            }
+
+            roundActive = true;
+            setControlsDisabled(true);
+            renderIdleGrid();
+            buildMultiplierStrip();
+            updateMainButton();
+        }
+
+        function onTileClick(index, tileElement) {
+            const bet = getBetAmount();
+            if (!roundActive) {
+                if (!hasEnoughFunds(bet > 0 ? bet : MIN_BET)) {
+                    showErrorToast("Insufficient funds");
+                } else {
+                    showErrorToast("Press Play to start a round");
+                }
+                return;
+            }
+
+            if (revealedSafe.has(index) || tileElement.classList.contains("revealed")) {
+                return;
+            }
+
+            if (bombPositions.has(index)) {
+                roundActive = false;
+                revealAllBoard(index);
+                setControlsDisabled(false);
+                updateMainButton();
+                showErrorToast("Boom! You hit a bomb.");
+            } else {
+                revealedSafe.add(index);
+                tileElement.classList.add("revealed", "gem");
+                tileElement.innerHTML = '<i class="fa-regular fa-gem"></i>';
+                buildMultiplierStrip();
+                updateMainButton();
+
+                if (revealedSafe.size === TOTAL_TILES - bombCount) {
+                    cashOutRound();
+                }
+            }
+        }
+
+        function getCurrentMultiplier() {
+            if (revealedSafe.size === 0) return 1;
+            const idx = Math.min(revealedSafe.size - 1, multipliers.length - 1);
+            return multipliers[idx] || 1;
+        }
+
+        function updateMainButton() {
+            const btn = document.getElementById("mainActionBtn");
+            if (!roundActive) {
+                btn.classList.remove("cashout-mode");
+                btn.textContent = "Play";
+            } else {
+                btn.classList.add("cashout-mode");
+                if (revealedSafe.size === 0) {
+                    btn.textContent = `Pick a tile (${currentBet} ETB)`;
+                } else {
+                    const payout = (currentBet * getCurrentMultiplier()).toFixed(2);
+                    btn.textContent = `Cash Out ${payout} ETB`;
+                }
+            }
+        }
+
+        function cashOutRound() {
+            if (!roundActive) return;
+
+            const payout = revealedSafe.size > 0
+                ? Number((currentBet * getCurrentMultiplier()).toFixed(2))
+                : currentBet;
+
+            userData.balance = Number((Number(userData.balance) + payout).toFixed(2));
+            saveUserBalance();
+
+            roundActive = false;
+            revealAllBoard(-1);
+            setControlsDisabled(false);
+            updateMainButton();
+            showErrorToast(`Cashed out +${payout} ETB!`);
+        }
+
+        function revealAllBoard(explodedIndex) {
+            const tiles = document.querySelectorAll(".mine-tile");
+            tiles.forEach((tile, idx) => {
+                if (idx === explodedIndex) {
+                    tile.classList.add("revealed", "bomb");
+                    tile.innerHTML = '<i class="fa-solid fa-bomb"></i>';
+                } else if (bombPositions.has(idx)) {
+                    tile.classList.add("revealed", "bomb", "dimmed");
+                    tile.innerHTML = '<i class="fa-solid fa-bomb"></i>';
+                } else if (!revealedSafe.has(idx)) {
+                    tile.classList.add("revealed", "dimmed");
+                    tile.innerHTML = '<i class="fa-regular fa-gem"></i>';
+                }
+            });
+        }
+
+        function setControlsDisabled(disabled) {
+            document.getElementById("betAmountInput").disabled = disabled;
+            document.getElementById("customBombInput").disabled = disabled;
+            document.querySelectorAll(".side-btn, .preset-btn, .bomb-btn, .custom-bomb-btn").forEach(btn => {
+                btn.disabled = disabled;
+                btn.style.opacity = disabled ? "0.6" : "1";
+                btn.style.pointerEvents = disabled ? "none" : "auto";
+            });
+        }
+    </script>
+</body>
+</html>

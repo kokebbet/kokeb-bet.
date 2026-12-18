@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Stairs</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #050608;
+            --board-black: #0f1113;
+            --panel-dark: #181a1d;
+            --tile-off: #26292d;
+            --tile-safe: #22c55e;
+            --tile-trap: #ef4444;
+            --gold: #f5b82e;
+            --bet-green: #38c16c;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .st-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--board-black);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* Game Title & Balance Bar (STAIRS) */
+        .stairs-top-bar {
+            background: #141619;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .stairs-brand-title {
+            font-size: 22px;
+            font-weight: 950;
+            letter-spacing: 1px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .stairs-mini-icon {
+            display: inline-flex;
+            flex-direction: column;
+            gap: 2px;
+            margin: 0 1px;
+        }
+
+        .stairs-mini-icon span {
+            width: 8px;
+            height: 4px;
+            background: #f97316;
+            border-radius: 1px;
+        }
+
+        .stairs-bal-box {
+            background: #22252a;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 13.5px;
+            font-weight: 900;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .etb-circle-tag {
+            background: #d1d5db;
+            color: #111827;
+            font-size: 8px;
+            font-weight: 950;
+            padding: 2px 4px;
+            border-radius: 50%;
+        }
+
+        .menu-ham-btn {
+            background: none;
+            border: none;
+            color: #e5e7eb;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Stairs Board Canvas */
+        .stairs-board-area {
+            position: relative;
+            flex: 1;
+            min-height: 360px;
+            background: #0d0f11;
+            padding: 14px 12px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 6px;
+            overflow: hidden;
+        }
+
+        .stair-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            position: relative;
+        }
+
+        .stair-step-btn {
+            width: 24px;
+            height: 11px;
+            background: var(--tile-off);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.14s ease;
+        }
+
+        .stair-step-btn.active-row {
+            background: #373c44;
+            border-color: rgba(250, 204, 21, 0.55);
+            box-shadow: 0 0 6px rgba(250, 204, 21, 0.25);
+        }
+
+        .stair-step-btn.safe-step {
+            background: var(--tile-safe);
+            border-color: #86efac;
+        }
+
+        .stair-step-btn.trap-step {
+            background: var(--tile-trap);
+            border-color: #fca5a5;
+        }
+
+        /* Climber Character */
+        .stairs-climber {
+            position: absolute;
+            bottom: 10px;
+            left: 16px;
+            width: 30px;
+            height: 34px;
+            z-index: 25;
+            transition: left 0.22s ease, bottom 0.22s ease;
+            pointer-events: none;
+        }
+
+        /* Multiplier Pills Bar (x1.49 | x2.36 | x3.86 | x6.57) */
+        .mult-pills-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            padding: 8px 10px;
+            background: #0d0f11;
+        }
+
+        .mult-pill-card {
+            background: #181a1e;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 7px;
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: #9ca3af;
+        }
+
+        .mult-pill-card.reached {
+            background: #143624;
+            border-color: #22c55e;
+            color: #4ade80;
+        }
+
+        /* Bottom Bet Deck (MIN | 50 | MAX + 1..7 + BET) */
+        .stairs-bet-deck {
+            background: #16181b;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px 14px 0 0;
+            padding: 12px 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stake-input-bar {
+            background: #23262b;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            height: 44px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .min-max-txt {
+            font-size: 12px;
+            font-weight: 800;
+            color: #6b7280;
+            cursor: pointer;
+            letter-spacing: 0.4px;
+        }
+
+        .stake-center-val {
+            font-size: 15px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .mines-count-row {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .count-num-btn {
+            height: 40px;
+            background: #1d2024;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .count-num-btn.selected {
+            background: #2a2e35;
+            border-color: #9ca3af;
+            color: #ffffff;
+        }
+
+        .main-stairs-bet-btn {
+            height: 48px;
+            background: var(--bet-green);
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 950;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(56, 193, 108, 0.35);
+        }
+
+        .main-stairs-bet-btn.cashout-mode {
+            background: #eab308;
+            color: #111827;
+            box-shadow: 0 4px 14px rgba(234, 179, 8, 0.35);
+        }
+
+        /* Rules Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 150;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: #181a1e;
+            border: 1.5px solid var(--gold);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="st-shell">
+        <!-- Top System Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.75</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- STAIRS Header & Balance -->
+        <div class="stairs-top-bar">
+            <div class="stairs-brand-title">
+                STA<span class="stairs-mini-icon"><span></span><span></span><span></span></span>RS
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div class="stairs-bal-box">
+                    <span id="stairsBalText">0.75</span>
+                    <span class="etb-circle-tag">ETB</span>
+                </div>
+                <button type="button" class="menu-ham-btn" onclick="toggleRulesModal(true)" title="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stairs Grid + Climber -->
+        <div class="stairs-board-area" id="stairsBoardArea">
+            <div id="stairRowsContainer" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+            <div class="stairs-climber" id="stairsClimber">
+                <svg width="30" height="34" viewBox="0 0 32 36">
+                    <circle cx="16" cy="11" r="6" fill="#fde68a" stroke="#78350f" stroke-width="1.5"/>
+                    <path d="M10 8 Q16 2 22 8 Z" fill="#f59e0b"/>
+                    <rect x="11" y="18" width="10" height="9" rx="2" fill="#38bdf8"/>
+                    <line x1="13" y1="27" x2="10" y2="34" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="19" y1="27" x2="22" y2="34" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Multiplier Pills (x1.49 | x2.36 | x3.86 | x6.57) -->
+        <div class="mult-pills-row">
+            <div class="mult-pill-card" id="multPill-0">x1.49</div>
+            <div class="mult-pill-card" id="multPill-1">x2.36</div>
+            <div class="mult-pill-card" id="multPill-2">x3.86</div>
+            <div class="mult-pill-card" id="multPill-3">x6.57</div>
+        </div>
+
+        <!-- Bottom Control Deck -->
+        <div class="stairs-bet-deck">
+            <div class="stake-input-bar">
+                <span class="min-max-txt" onclick="setMinStake()">MIN</span>
+                <span class="stake-center-val" id="stakeValText">50</span>
+                <span class="min-max-txt" onclick="setMaxStake()">MAX</span>
+            </div>
+
+            <div class="mines-count-row" id="trapsCountRow"></div>
+
+            <button type="button" class="main-stairs-bet-btn" id="stairsActionBtn" onclick="handleStairsAction()">
+                BET
+            </button>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal" onclick="if(event.target===this) toggleRulesModal(false)">
+        <div class="modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;color:#fde047;">Stairs • Rules</strong>
+                <button type="button" onclick="toggleRulesModal(false)" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:12px;color:#d1d5db;line-height:1.45;">
+                • Choose how many traps (<b>1–7</b>) and your stake, then tap <b>BET</b>.<br>
+                • Climb step by step (`x1.49`, `x2.36`, `x3.86`, `x6.57`) and tap <b>CASHOUT</b> anytime.<br>
+                • When your balance is insufficient, <b>«Insufficient balance»</b> is displayed.
+            </p>
+            <button type="button" class="modal-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            <button type="button" class="modal-btn" style="background:#26292d;color:#fff;" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL_ROWS = 12;
+        const COLS_PER_ROW = 8;
+        const MULTIPLIER_TIERS = [1.49, 2.36, 3.86, 6.57];
+
+        let stakeAmount = 50;
+        let selectedTraps = 7;
+        let roundActive = false;
+        let currentClimbRow = 0; // 0 means not started, 1..TOTAL_ROWS climbed
+        let activeStake = 0;
+        let rowTraps = [];
+        let toastTimer = null;
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0.75,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function getCurrentMultiplier() {
+            if (currentClimbRow <= 0) return 1.0;
+            const idx = Math.min(MULTIPLIER_TIERS.length - 1, Math.floor((currentClimbRow - 1) / 3));
+            return Number((MULTIPLIER_TIERS[idx] * (1 + (currentClimbRow - 1) * 0.12)).toFixed(2));
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("stairsBalText").textContent = bal.toFixed(2);
+            document.getElementById("stakeValText").textContent = String(stakeAmount);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            const actionBtn = document.getElementById("stairsActionBtn");
+            if (roundActive) {
+                const mult = getCurrentMultiplier();
+                const cashAmt = (activeStake * mult).toFixed(2);
+                actionBtn.textContent = `CASHOUT (${cashAmt} ETB)`;
+                actionBtn.classList.add("cashout-mode");
+            } else {
+                actionBtn.textContent = "BET";
+                actionBtn.classList.remove("cashout-mode");
+            }
+
+            const reachedTier = currentClimbRow > 0 ? Math.floor((currentClimbRow - 1) / 3) : -1;
+            for (let i = 0; i < 4; i++) {
+                const pill = document.getElementById(`multPill-${i}`);
+                if (pill) pill.classList.toggle("reached", roundActive && i <= reachedTier);
+            }
+
+            updateClimberPosition();
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function toggleRulesModal(open) {
+            document.getElementById("rulesModal").classList.toggle("open", open);
+        }
+
+        function setMinStake() {
+            if (roundActive) return;
+            stakeAmount = 10;
+            syncUI();
+        }
+
+        function setMaxStake() {
+            if (roundActive) return;
+            const bal = Math.floor(Number(appState.balance || 0));
+            stakeAmount = Math.max(10, bal || 50);
+            syncUI();
+        }
+
+        function buildTrapSelectorButtons() {
+            const row = document.getElementById("trapsCountRow");
+            row.innerHTML = "";
+            for (let n = 1; n <= 7; n++) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `count-num-btn ${n === selectedTraps ? "selected" : ""}`;
+                btn.textContent = String(n);
+                btn.onclick = () => {
+                    if (roundActive) return;
+                    selectedTraps = n;
+                    buildTrapSelectorButtons();
+                };
+                row.appendChild(btn);
+            }
+        }
+
+        function generateRowTraps() {
+            rowTraps = [];
+            for (let r = 0; r < TOTAL_ROWS; r++) {
+                const trapCount = Math.max(1, Math.min(COLS_PER_ROW - 1, Math.ceil((selectedTraps / 7) * 3)));
+                const set = new Set();
+                while (set.size < trapCount) {
+                    set.add(Math.floor(Math.random() * COLS_PER_ROW));
+                }
+                rowTraps.push(set);
+            }
+        }
+
+        function buildStairsGrid() {
+            const container = document.getElementById("stairRowsContainer");
+            container.innerHTML = "";
+
+            // Render top row first (row index TOTAL_ROWS - 1 down to 0)
+            for (let r = TOTAL_ROWS - 1; r >= 0; r--) {
+                const rowDiv = document.createElement("div");
+                rowDiv.className = "stair-row";
+                rowDiv.style.marginLeft = `${(r % 2) * 10}px`;
+
+                for (let c = 0; c < COLS_PER_ROW; c++) {
+                    const stepBtn = document.createElement("button");
+                    stepBtn.type = "button";
+                    stepBtn.className = "stair-step-btn";
+                    stepBtn.id = `step-${r}-${c}`;
+                    stepBtn.onclick = () => handleStepClick(r, c);
+                    rowDiv.appendChild(stepBtn);
+                }
+                container.appendChild(rowDiv);
+            }
+            refreshStairTiles();
+        }
+
+        function refreshStairTiles() {
+            for (let r = 0; r < TOTAL_ROWS; r++) {
+                for (let c = 0; c < COLS_PER_ROW; c++) {
+                    const el = document.getElementById(`step-${r}-${c}`);
+                    if (!el) continue;
+                    el.classList.remove("active-row", "safe-step", "trap-step");
+                    if (roundActive && r === currentClimbRow) {
+                        el.classList.add("active-row");
+                    }
+                }
+            }
+        }
+
+        function updateClimberPosition() {
+            const climber = document.getElementById("stairsClimber");
+            if (!climber) return;
+            const bottomPx = 12 + currentClimbRow * 17;
+            const leftPx = 18 + ((currentClimbRow * 24) % 210);
+            climber.style.bottom = `${bottomPx}px`;
+            climber.style.left = `${leftPx}px`;
+        }
+
+        function handleStepClick(rowIdx, colIdx) {
+            if (!roundActive || rowIdx !== currentClimbRow) return;
+
+            const el = document.getElementById(`step-${rowIdx}-${colIdx}`);
+            const isTrap = rowTraps[rowIdx] && rowTraps[rowIdx].has(colIdx);
+
+            if (isTrap) {
+                if (el) el.classList.add("trap-step");
+                roundActive = false;
+                showToast("Stepped on a trap! Round lost.");
+                setTimeout(() => {
+                    currentClimbRow = 0;
+                    buildStairsGrid();
+                    syncUI();
+                }, 900);
+            } else {
+                if (el) el.classList.add("safe-step");
+                currentClimbRow += 1;
+                if (currentClimbRow >= TOTAL_ROWS) {
+                    cashoutStairsWin();
+                } else {
+                    refreshStairTiles();
+                    syncUI();
+                }
+            }
+        }
+
+        function cashoutStairsWin() {
+            if (!roundActive) return;
+            const mult = getCurrentMultiplier();
+            const payout = Number((activeStake * mult).toFixed(2));
+            appState.balance = Number((Number(appState.balance || 0) + payout).toFixed(2));
+            roundActive = false;
+            saveState();
+            showToast(`Cashed out ${mult.toFixed(2)}x • +${payout.toFixed(2)} ETB`, true);
+            setTimeout(() => {
+                currentClimbRow = 0;
+                buildStairsGrid();
+                syncUI();
+            }, 900);
+        }
+
+        function handleStairsAction() {
+            if (roundActive) {
+                if (currentClimbRow > 0) {
+                    cashoutStairsWin();
+                } else {
+                    showToast("Climb at least 1 step before cashing out");
+                }
+                return;
+            }
+
+            const bal = Number(appState.balance || 0);
+            if (bal < stakeAmount) {
+                showToast("Insufficient balance");
+                return;
+            }
+
+            appState.balance = Number((bal - stakeAmount).toFixed(2));
+            activeStake = stakeAmount;
+            roundActive = true;
+            currentClimbRow = 0;
+            generateRowTraps();
+            saveState();
+            buildStairsGrid();
+            showToast("Round started! Tap a highlighted step to climb", true);
+        }
+
+        buildTrapSelectorButtons();
+        buildStairsGrid();
+        syncUI();
+    </script>
+</body>
+</html>

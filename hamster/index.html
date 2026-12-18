@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hamster Run</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-top: #2a2442;
+            --bg-mid: #4e396e;
+            --bg-low: #6b4557;
+            --panel-purple: #5b4386;
+            --panel-dark: #2c2142;
+            --ring-purple: #54379e;
+            --ring-bright: #7d56d8;
+            --gold-trim: #e3b341;
+            --btn-green: #42b838;
+            --btn-green-bright: #59d44d;
+            --danger-red: #e53935;
+            --text-white: #ffffff;
+            --border-soft: rgba(255, 255, 255, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: #09080f;
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .hamster-shell {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #2d2648 0%, #563e7c 46%, #754a58 76%, #2c203d 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Top Bar (No Deposit Button) */
+        .top-bar {
+            background: rgba(18, 15, 30, 0.78);
+            backdrop-filter: blur(6px);
+            padding: 9px 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            z-index: 20;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-soft);
+            color: #ffffff;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .hamster-title {
+            font-size: 13.5px;
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: 0.4px;
+        }
+
+        .hamster-title span {
+            color: #ffb300;
+        }
+
+        .balance-pill {
+            background: #171426;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .etb-badge {
+            background: #393354;
+            color: #e6e0ff;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1.5px 5px;
+            border-radius: 999px;
+        }
+
+        .menu-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 3px;
+        }
+
+        /* Error / Result Toast */
+        .error-toast {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 396px;
+            background: var(--danger-red);
+            color: #ffffff;
+            padding: 11px 14px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 600;
+            box-shadow: 0 8px 22px rgba(229, 57, 53, 0.45);
+        }
+
+        .error-toast.hidden {
+            display: none;
+        }
+
+        .error-toast-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .error-toast-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        /* Arena Stage */
+        .arena-stage {
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 0;
+        }
+
+        /* Decorative Fairground Background */
+        .fairground-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.25;
+            overflow: hidden;
+        }
+
+        .ferris-wheel {
+            position: absolute;
+            left: -45px;
+            top: 90px;
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            border: 3px solid #d1b3ff;
+        }
+
+        .coaster-arch {
+            position: absolute;
+            right: -35px;
+            top: 75px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 3px dashed #ffb8d9;
+        }
+
+        /* Top Golden Arc & Red Pointer */
+        .top-arc-banner {
+            position: relative;
+            width: 290px;
+            height: 46px;
+            border-top: 6px solid var(--gold-trim);
+            border-left: 6px solid var(--gold-trim);
+            border-right: 6px solid var(--gold-trim);
+            border-radius: 150px 150px 0 0;
+            background: linear-gradient(180deg, #5c2d91 0%, transparent 100%);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 4px;
+            margin-bottom: -14px;
+            z-index: 8;
+        }
+
+        .red-pointer-tri {
+            width: 0;
+            height: 0;
+            border-left: 11px solid transparent;
+            border-right: 11px solid transparent;
+            border-top: 15px solid #ff2a55;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+        }
+
+        /* Spinning Wheel + Always-Running Hamster Container */
+        .hamster-wheel-wrap {
+            position: relative;
+            width: 278px;
+            height: 278px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        #hamsterWheelCanvas {
+            width: 278px;
+            height: 278px;
+            border-radius: 50%;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+        }
+
+        .lucky-wheel-tag {
+            position: absolute;
+            top: 10px;
+            background: linear-gradient(180deg, #7950f2, #5430b8);
+            border: 1.5px solid #b197fc;
+            border-radius: 999px;
+            padding: 2px 11px;
+            font-size: 9.5px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            z-index: 14;
+            pointer-events: none;
+        }
+
+        .free-bonus-tag {
+            position: absolute;
+            bottom: 6px;
+            background: linear-gradient(180deg, #6741d9, #4527a0);
+            border: 1.5px solid #b197fc;
+            border-radius: 999px;
+            padding: 2.5px 12px;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            z-index: 14;
+            pointer-events: none;
+        }
+
+        /* Running Hamster Overlay (Runs continuously inside the wheel) */
+        .running-hamster-box {
+            position: absolute;
+            width: 146px;
+            height: 118px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        .hamster-bob {
+            animation: hamsterRunBob 0.24s ease-in-out infinite alternate;
+        }
+
+        .hamster-front-leg {
+            transform-origin: 96px 76px;
+            animation: frontLegRun 0.24s ease-in-out infinite alternate;
+        }
+
+        .hamster-back-leg {
+            transform-origin: 54px 76px;
+            animation: backLegRun 0.24s ease-in-out infinite alternate-reverse;
+        }
+
+        .hamster-tongue {
+            transform-origin: 104px 55px;
+            animation: tongueFlap 0.28s ease-in-out infinite alternate;
+        }
+
+        @keyframes hamsterRunBob {
+            0% { transform: translateY(2px) rotate(-2deg); }
+            100% { transform: translateY(-4px) rotate(2deg); }
+        }
+
+        @keyframes frontLegRun {
+            0% { transform: rotate(-28deg); }
+            100% { transform: rotate(28deg); }
+        }
+
+        @keyframes backLegRun {
+            0% { transform: rotate(-26deg); }
+            100% { transform: rotate(26deg); }
+        }
+
+        @keyframes tongueFlap {
+            0% { transform: rotate(-6deg) scaleX(0.95); }
+            100% { transform: rotate(8deg) scaleX(1.08); }
+        }
+
+        /* Bottom Control Deck */
+        .bottom-deck {
+            background: rgba(34, 24, 52, 0.92);
+            border-top: 1px solid var(--border-soft);
+            padding: 10px 10px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 20;
+        }
+
+        .top-action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .buy-bonus-btn {
+            background: linear-gradient(180deg, #ffe066 0%, #f59f00 100%);
+            border: 1.5px solid #fff3bf;
+            border-radius: 10px;
+            padding: 10px;
+            color: #2b1900;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(245, 159, 0, 0.35);
+        }
+
+        .win-box {
+            background: #231a36;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 7px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .win-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #b8a8d8;
+        }
+
+        .win-val-wrap {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .coin-circle {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #e9ecef;
+            color: #212529;
+            font-size: 9.5px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-controls-row {
+            display: grid;
+            grid-template-columns: 1fr 94px 1fr;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .bet-stepper-card {
+            background: #674999;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 11px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .bet-meta-col {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .bet-caption {
+            font-size: 10.5px;
+            font-weight: 900;
+            color: #e4d8ff;
+        }
+
+        .bet-num-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .bet-num-input {
+            width: 52px;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 900;
+            outline: none;
+        }
+
+        .stepper-arrows {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .arrow-btn {
+            background: rgba(0, 0, 0, 0.25);
+            border: none;
+            color: #ffffff;
+            width: 22px;
+            height: 18px;
+            border-radius: 4px;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tap-hold-btn {
+            width: 94px;
+            height: 94px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, var(--btn-green-bright) 0%, var(--btn-green) 100%);
+            border: 4px solid #8ce99a;
+            box-shadow: 0 0 20px rgba(89, 212, 77, 0.5), inset 0 -4px 8px rgba(0, 0, 0, 0.25);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 900;
+            line-height: 1.15;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease;
+        }
+
+        .tap-hold-btn:active,
+        .tap-hold-btn.holding {
+            transform: scale(0.94);
+            box-shadow: 0 0 28px rgba(105, 240, 174, 0.85);
+        }
+
+        .auto-spin-card {
+            background: #674999;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 11px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .auto-spin-card.on {
+            background: #3b2663;
+            border-color: #69f0ae;
+            color: #69f0ae;
+        }
+
+        /* Info Modal */
+        .info-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 5, 12, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 700;
+        }
+
+        .info-modal.show {
+            display: flex;
+        }
+
+        .info-card {
+            width: 100%;
+            max-width: 340px;
+            background: #221834;
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .info-card h3 {
+            font-size: 15px;
+            color: #ffb300;
+        }
+
+        .info-card p {
+            font-size: 12px;
+            color: #e6deff;
+            line-height: 1.5;
+        }
+
+        .info-card button {
+            background: var(--btn-green);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="hamster-shell">
+        <!-- Top Header (No Deposit Button) -->
+        <header class="top-bar">
+            <div class="top-left">
+                <button type="button" class="back-btn" onclick="goBackHome()" title="Back">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="hamster-title">
+                    HAM<span>★</span>TER<br>RUN
+                </div>
+            </div>
+
+            <div class="balance-pill">
+                <span id="balanceDisplay">0.00</span>
+                <span class="etb-badge">ETB</span>
+            </div>
+
+            <button type="button" class="menu-btn" onclick="toggleInfoModal(true)" title="Rules">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </header>
+
+        <!-- Error / Win Toast -->
+        <div class="error-toast hidden" id="errorToast">
+            <div class="error-toast-left">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span id="errorToastText">Insufficient funds</span>
+            </div>
+            <button type="button" class="error-toast-close" onclick="hideErrorToast()">✕</button>
+        </div>
+
+        <!-- Arena Stage -->
+        <main class="arena-stage">
+            <div class="fairground-bg">
+                <div class="ferris-wheel"></div>
+                <div class="coaster-arch"></div>
+            </div>
+
+            <div class="top-arc-banner">
+                <div class="red-pointer-tri"></div>
+            </div>
+
+            <div class="hamster-wheel-wrap">
+                <span class="lucky-wheel-tag">LUCKY WHEEL</span>
+
+                <!-- Spinning Outer Wheel Canvas -->
+                <canvas id="hamsterWheelCanvas" width="278" height="278"></canvas>
+
+                <!-- Hamster Running Continuously Inside -->
+                <div class="running-hamster-box" id="runningHamsterEl">
+                    <svg class="hamster-bob" width="144" height="114" viewBox="0 0 144 114">
+                        <!-- Back Leg -->
+                        <g class="hamster-back-leg">
+                            <ellipse cx="52" cy="82" rx="11" ry="7" fill="#d97a2b" stroke="#5c2b0a" stroke-width="2" />
+                            <circle cx="44" cy="85" r="4" fill="#ffb59e" />
+                        </g>
+
+                        <!-- Tail -->
+                        <path d="M36 64 Q22 58 25 48" stroke="#e08a3c" stroke-width="5" fill="none" stroke-linecap="round" />
+
+                        <!-- Plump Orange Hamster Body -->
+                        <ellipse cx="68" cy="64" rx="34" ry="23" fill="#f28c28" stroke="#5c2b0a" stroke-width="2.2" />
+                        <ellipse cx="74" cy="70" rx="22" ry="12" fill="#ffe4cc" />
+
+                        <!-- Green Wristband -->
+                        <rect x="92" y="72" width="12" height="7" rx="3" fill="#51cf66" stroke="#1b4332" stroke-width="1.5" />
+
+                        <!-- Front Leg -->
+                        <g class="hamster-front-leg">
+                            <ellipse cx="100" cy="82" rx="10" ry="6.5" fill="#f28c28" stroke="#5c2b0a" stroke-width="2" />
+                            <circle cx="109" cy="83" r="4.5" fill="#ffb59e" />
+                        </g>
+
+                        <!-- Hamster Head -->
+                        <circle cx="96" cy="46" r="21" fill="#f59533" stroke="#5c2b0a" stroke-width="2.2" />
+                        <!-- Cheek Pouches -->
+                        <ellipse cx="108" cy="54" rx="11" ry="9" fill="#fff0e0" stroke="#5c2b0a" stroke-width="1.8" />
+                        <ellipse cx="86" cy="55" rx="9" ry="7" fill="#fff0e0" stroke="#5c2b0a" stroke-width="1.8" />
+
+                        <!-- Eyes -->
+                        <circle cx="97" cy="41" r="6" fill="#ffffff" stroke="#222" stroke-width="1.5" />
+                        <circle cx="99" cy="41" r="2.8" fill="#111111" />
+                        <circle cx="109" cy="42" r="5" fill="#ffffff" stroke="#222" stroke-width="1.5" />
+                        <circle cx="111" cy="42" r="2.4" fill="#111111" />
+
+                        <!-- Teeth & Panting Tongue -->
+                        <rect x="98" y="52" width="5" height="6" rx="1.5" fill="#ffffff" stroke="#333" stroke-width="1.2" />
+                        <rect x="104" y="52" width="5" height="6" rx="1.5" fill="#ffffff" stroke="#333" stroke-width="1.2" />
+                        <g class="hamster-tongue">
+                            <path d="M101 58 Q106 72 114 66 Q116 60 110 58 Z" fill="#ff5c8a" stroke="#9e1946" stroke-width="1.5" />
+                        </g>
+
+                        <!-- Red Helmet -->
+                        <path d="M74 37 Q96 14 118 36 L115 41 Q96 28 76 41 Z" fill="#e03131" stroke="#5c1111" stroke-width="2" />
+                        <path d="M77 38 Q74 52 84 58" stroke="#343a40" stroke-width="2.5" fill="none" />
+                    </svg>
+                </div>
+
+                <span class="free-bonus-tag">FREE BONUS</span>
+            </div>
+        </main>
+
+        <!-- Bottom Controls -->
+        <section class="bottom-deck">
+            <div class="top-action-row">
+                <button type="button" class="buy-bonus-btn" onclick="handleBuyBonus()">BUY BONUS</button>
+                <div class="win-box">
+                    <span class="win-label">WIN</span>
+                    <div class="win-val-wrap">
+                        <span class="coin-circle">E</span>
+                        <span id="winAmountDisplay">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-controls-row">
+                <div class="bet-stepper-card">
+                    <div class="bet-meta-col">
+                        <span class="bet-caption">BET</span>
+                        <div class="bet-num-row">
+                            <span class="coin-circle">E</span>
+                            <input type="number" class="bet-num-input" id="betAmountInput" value="12" min="1" step="1">
+                        </div>
+                    </div>
+                    <div class="stepper-arrows">
+                        <button type="button" class="arrow-btn" onclick="stepBet(1)">▲</button>
+                        <button type="button" class="arrow-btn" onclick="stepBet(-1)">▼</button>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="tap-hold-btn"
+                    id="tapHoldBtn"
+                    onpointerdown="onTapHoldStart()"
+                    onpointerup="onTapHoldEnd()"
+                    onpointerleave="onTapHoldEnd()">
+                    TAP<br>OR<br>HOLD
+                </button>
+
+                <button type="button" class="auto-spin-card" id="autoSpinBtn" onclick="toggleAutoRun()" title="Auto Run">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="info-modal" id="infoModal" onclick="if(event.target===this) toggleInfoModal(false)">
+        <div class="info-card">
+            <h3>Hamster Run</h3>
+            <p>The outer wheel keeps spinning while the hamster runs continuously inside. Tap or hold the green button (or use Auto) to spin for multipliers.</p>
+            <p>If your balance is insufficient, <strong>Insufficient funds</strong> is shown.</p>
+            <button type="button" onclick="toggleInfoModal(false)">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const WHEEL_REWARDS = [
+            1.5, 2, 0.5, 3, 1.2, 5, 1, 2.5,
+            0.5, 4, 1.5, 10, 1, 2, 0.8, 6
+        ];
+
+        const WHEEL_COLORS = [
+            "#5f3dc4", "#7048e8", "#4c2a9e", "#7950f2",
+            "#5f3dc4", "#845ef7", "#4c2a9e", "#7048e8",
+            "#4c2a9e", "#7950f2", "#5f3dc4", "#9775fa",
+            "#4c2a9e", "#7048e8", "#5f3dc4", "#7950f2"
+        ];
+
+        let userData = JSON.parse(localStorage.getItem("edilbit_user")) || {
+            name: "Player",
+            balance: 0
+        };
+
+        let wheelRotation = 0;
+        let ambientSpinSpeed = 0.014; // Wheel continuously rotates around the running hamster
+        let isSpinningRound = false;
+        let isHolding = false;
+        let autoRunActive = false;
+        let toastTimer = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            syncBalanceUI();
+            startContinuousWheelAndHamsterLoop();
+        });
+
+        function saveBalance() {
+            localStorage.setItem("edilbit_user", JSON.stringify(userData));
+            syncBalanceUI();
+        }
+
+        function syncBalanceUI() {
+            const bal = Number(userData.balance || 0);
+            document.getElementById("balanceDisplay").textContent = bal.toFixed(2);
+        }
+
+        function goBackHome() {
+            window.location.href = "../index.html";
+        }
+
+        function showErrorToast(msg = "Insufficient funds") {
+            const toast = document.getElementById("errorToast");
+            document.getElementById("errorToastText").textContent = msg;
+            toast.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add("hidden"), 3000);
+        }
+
+        function hideErrorToast() {
+            document.getElementById("errorToast").classList.add("hidden");
+        }
+
+        function toggleInfoModal(show) {
+            document.getElementById("infoModal").classList.toggle("show", show);
+        }
+
+        function getBetValue() {
+            const v = parseFloat(document.getElementById("betAmountInput").value);
+            return isNaN(v) || v <= 0 ? 0 : v;
+        }
+
+        function stepBet(delta) {
+            if (isSpinningRound) return;
+            const input = document.getElementById("betAmountInput");
+            const next = Math.max(1, (parseInt(input.value, 10) || 12) + delta);
+            input.value = next;
+        }
+
+        function hasEnoughBalance(amount) {
+            const bal = Number(userData.balance || 0);
+            return bal > 0 && amount > 0 && bal >= amount;
+        }
+
+        function onTapHoldStart() {
+            isHolding = true;
+            document.getElementById("tapHoldBtn").classList.add("holding");
+            triggerSpinRound(1);
+        }
+
+        function onTapHoldEnd() {
+            isHolding = false;
+            document.getElementById("tapHoldBtn").classList.remove("holding");
+        }
+
+        function handleBuyBonus() {
+            const baseBet = getBetValue();
+            const bonusCost = baseBet > 0 ? baseBet * 2 : 24;
+            triggerSpinRound(2, bonusCost);
+        }
+
+        function toggleAutoRun() {
+            autoRunActive = !autoRunActive;
+            const btn = document.getElementById("autoSpinBtn");
+            btn.classList.toggle("on", autoRunActive);
+            if (autoRunActive && !isSpinningRound) {
+                triggerSpinRound(1);
+            }
+        }
+
+        function triggerSpinRound(multBoost = 1, customCost = null) {
+            if (isSpinningRound) return;
+
+            const cost = customCost !== null ? customCost : getBetValue();
+            if (cost <= 0) {
+                showErrorToast("Enter a valid bet amount");
+                autoRunActive = false;
+                document.getElementById("autoSpinBtn").classList.remove("on");
+                return;
+            }
+
+            if (!hasEnoughBalance(cost)) {
+                showErrorToast("Insufficient funds");
+                autoRunActive = false;
+                document.getElementById("autoSpinBtn").classList.remove("on");
+                return;
+            }
+
+            hideErrorToast();
+            isSpinningRound = true;
+
+            userData.balance = Number((Number(userData.balance) - cost).toFixed(2));
+            saveBalance();
+
+            const targetIdx = Math.floor(Math.random() * WHEEL_REWARDS.length);
+            const rewardMult = Number((WHEEL_REWARDS[targetIdx] * multBoost).toFixed(2));
+            const winPayout = Number((cost * rewardMult).toFixed(2));
+
+            spinWheelBurstToSlot(targetIdx, () => {
+                document.getElementById("winAmountDisplay").textContent = winPayout.toFixed(2);
+                if (winPayout > 0) {
+                    userData.balance = Number((Number(userData.balance) + winPayout).toFixed(2));
+                    saveBalance();
+                }
+
+                isSpinningRound = false;
+
+                if (autoRunActive || isHolding) {
+                    setTimeout(() => {
+                        if (autoRunActive || isHolding) {
+                            triggerSpinRound(1);
+                        }
+                    }, 450);
+                }
+            });
+        }
+
+        function drawHamsterWheel(angle) {
+            const canvas = document.getElementById("hamsterWheelCanvas");
+            const ctx = canvas.getContext("2d");
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const outerR = 132;
+            const innerR = 76;
+            const sliceArc = (Math.PI * 2) / WHEEL_REWARDS.length;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Outer purple & gold rim
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerR + 3, 0, Math.PI * 2);
+            ctx.fillStyle = "#3b2175";
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#b197fc";
+            ctx.stroke();
+
+            WHEEL_REWARDS.forEach((mult, idx) => {
+                const startA = angle + idx * sliceArc - sliceArc / 2;
+                const endA = startA + sliceArc;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, outerR, startA, endA);
+                ctx.closePath();
+
+                ctx.fillStyle = WHEEL_COLORS[idx % WHEEL_COLORS.length];
+                ctx.fill();
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+
+                // Multiplier text along ring
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startA + sliceArc / 2 + Math.PI / 2);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 10.5px Arial";
+                ctx.textAlign = "center";
+                ctx.fillText(`x${mult}`, 0, -innerR - 14);
+                ctx.restore();
+            });
+
+            // Inner track chamber where the hamster runs
+            ctx.beginPath();
+            ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+            ctx.fillStyle = "#6c48c4";
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#d0bfff";
+            ctx.stroke();
+        }
+
+        function startContinuousWheelAndHamsterLoop() {
+            function loop() {
+                if (!isSpinningRound) {
+                    wheelRotation = (wheelRotation + ambientSpinSpeed) % (Math.PI * 2);
+                    drawHamsterWheel(wheelRotation);
+                }
+                requestAnimationFrame(loop);
+            }
+            requestAnimationFrame(loop);
+        }
+
+        function spinWheelBurstToSlot(targetIdx, onComplete) {
+            const sliceArc = (Math.PI * 2) / WHEEL_REWARDS.length;
+            const topPointerAngle = -Math.PI / 2;
+            const slotCenter = targetIdx * sliceArc;
+
+            let desiredMod = (topPointerAngle - slotCenter) % (Math.PI * 2);
+            if (desiredMod < 0) desiredMod += Math.PI * 2;
+
+            const currentMod = ((wheelRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            let delta = desiredMod - currentMod;
+            if (delta < 0) delta += Math.PI * 2;
+
+            const startRot = wheelRotation;
+            const finalRot = startRot + Math.PI * 2 * 4 + delta;
+            const duration = 2200;
+            const startTime = performance.now();
+
+            function anim(now) {
+                const p = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - p, 3);
+                wheelRotation = startRot + (finalRot - startRot) * eased;
+                drawHamsterWheel(wheelRotation);
+
+                if (p < 1) {
+                    requestAnimationFrame(anim);
+                } else {
+                    wheelRotation = finalRot % (Math.PI * 2);
+                    drawHamsterWheel(wheelRotation);
+                    if (onComplete) onComplete();
+                }
+            }
+
+            requestAnimationFrame(anim);
+        }
+    </script>
+</body>
+</html>

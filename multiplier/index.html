@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Lucky 5 Slot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-top: #070908;
+            --green-dark: #0a2618;
+            --green-mid: #103b25;
+            --green-bright: #195938;
+            --gold: #f5b82e;
+            --gold-bright: #ffe07d;
+            --crimson: #c81e4b;
+            --crimson-bright: #ff2e63;
+            --text-main: #ffffff;
+            --text-muted: #b7d4c4;
+            --danger: #e53935;
+            --win: #00e676;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: #040504;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .game-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 42%, #195b38 0%, #0d2e1d 55%, #07170e 100%);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Subtle Clover Pattern Background */
+        .clover-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.08;
+            background-image:
+                radial-gradient(circle at 20% 25%, #81c784 2px, transparent 2.5px),
+                radial-gradient(circle at 75% 35%, #81c784 2px, transparent 2.5px),
+                radial-gradient(circle at 40% 70%, #81c784 2px, transparent 2.5px),
+                radial-gradient(circle at 85% 80%, #81c784 2px, transparent 2.5px);
+            background-size: 90px 90px;
+            z-index: 0;
+        }
+
+        /* Top Mini Bar (Back + Balance + Deposit) */
+        .mini-header {
+            background: #060706;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 20;
+        }
+
+        .back-pill {
+            background: #1b1d1c;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1e2421;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #161918;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .deposit-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast Alert ("Insufficient balance" / Win) */
+        .alert-toast {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+        }
+
+        .alert-toast.win-toast {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .alert-toast.hidden {
+            display: none;
+        }
+
+        /* Game Top Controls */
+        .slot-top-bar {
+            position: relative;
+            z-index: 5;
+            padding: 10px 14px 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .icon-circle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(6, 22, 14, 0.75);
+            border: 1.5px solid rgba(245, 184, 46, 0.35);
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Multiplier + 5 Lines Fixed Labels */
+        .meta-labels-row {
+            position: relative;
+            z-index: 5;
+            padding: 4px 14px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+        }
+
+        .meta-multiplier {
+            color: var(--gold-bright);
+        }
+
+        .meta-lines {
+            color: #ff5252;
+        }
+
+        /* Main Slot Frame (Multiplier Column + 3x3 Reels) */
+        .slot-board-wrap {
+            position: relative;
+            z-index: 5;
+            margin: 0 10px;
+            background: linear-gradient(180deg, #0b2919 0%, #071b10 100%);
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 0 22px rgba(0, 0, 0, 0.6), inset 0 0 14px rgba(0, 0, 0, 0.75);
+            display: grid;
+            grid-template-columns: 58px 1fr;
+            gap: 6px;
+        }
+
+        /* Left Multiplier Column (3x, 5x, 1x) */
+        .mult-column {
+            display: grid;
+            grid-template-rows: repeat(3, 86px);
+            gap: 5px;
+        }
+
+        .mult-cell {
+            border-radius: 8px;
+            background: rgba(5, 18, 11, 0.85);
+            border: 1.5px solid rgba(245, 184, 46, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 900;
+            font-style: italic;
+            color: #ffe066;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .mult-cell.active-mult {
+            border: 2.5px solid var(--crimson-bright);
+            background: linear-gradient(180deg, #1b5e38, #0d331d);
+            box-shadow: 0 0 14px rgba(255, 46, 99, 0.75);
+            transform: scale(1.03);
+        }
+
+        /* 3x3 Reels Grid */
+        .reels-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 86px);
+            gap: 5px;
+        }
+
+        .reel-cell {
+            background: linear-gradient(180deg, #0e331f 0%, #081f13 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reel-cell.win-cell {
+            border: 2px solid var(--gold-bright);
+            box-shadow: inset 0 0 14px rgba(255, 224, 125, 0.45), 0 0 12px rgba(245, 184, 46, 0.6);
+            animation: pulseWin 0.75s infinite alternate;
+        }
+
+        @keyframes pulseWin {
+            from { transform: scale(0.98); }
+            to { transform: scale(1.03); }
+        }
+
+        .reel-cell.spinning .symbol-art {
+            animation: reelBlurSpin 0.14s linear infinite;
+        }
+
+        @keyframes reelBlurSpin {
+            0% { transform: translateY(-18px) scale(0.95); filter: blur(1px); }
+            50% { transform: translateY(0px) scale(1.02); filter: blur(1.5px); }
+            100% { transform: translateY(18px) scale(0.95); filter: blur(1px); }
+        }
+
+        .symbol-art {
+            width: 66px;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 3-Column Wallet / Win / Credit Strip */
+        .stats-strip {
+            position: relative;
+            z-index: 5;
+            margin: 12px 14px 8px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+        }
+
+        .stat-col {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .stat-icon {
+            color: var(--gold);
+            font-size: 16px;
+        }
+
+        .stat-val {
+            font-size: 13px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.15;
+        }
+
+        .stat-unit {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        /* Hexagonal Action Buttons Row (Auto | 2x | Turbo/Quick) */
+        .hex-row {
+            position: relative;
+            z-index: 5;
+            margin: 6px 24px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hex-btn {
+            width: 66px;
+            height: 74px;
+            background: linear-gradient(180deg, #13472b 0%, #092416 100%);
+            clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+            border: none;
+            color: var(--gold-bright);
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.12s ease;
+        }
+
+        .hex-btn:active {
+            transform: scale(0.94);
+        }
+
+        .hex-btn.active-mode {
+            background: linear-gradient(180deg, #ff7043 0%, #c81e4b 100%);
+            color: #fff;
+        }
+
+        /* Bottom Bet & Big Spin Control Cluster */
+        .bottom-controls {
+            position: relative;
+            z-index: 5;
+            margin: auto 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 118px;
+        }
+
+        .bet-bar {
+            width: 100%;
+            height: 72px;
+            background: linear-gradient(180deg, #134a2d 0%, #092415 100%);
+            border: 2px solid var(--gold);
+            border-radius: 18px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .step-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            font-size: 20px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bet-side-text {
+            font-size: 13px;
+            font-weight: 900;
+            color: #e8f5e9;
+            text-align: center;
+            line-height: 1.15;
+            width: 66px;
+        }
+
+        /* Center Crimson/Gold Shield Spin Button */
+        .spin-shield-btn {
+            position: absolute;
+            top: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 116px;
+            height: 112px;
+            background: linear-gradient(180deg, #ff2a5f 0%, #9e0e34 100%);
+            clip-path: polygon(10% 0%, 90% 0%, 100% 35%, 50% 100%, 0% 35%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 10px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+            transition: transform 0.12s ease;
+        }
+
+        .spin-shield-btn:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+
+        .spin-amt-num {
+            font-size: 24px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        .spin-amt-lbl {
+            font-size: 11px;
+            font-weight: 900;
+            color: #ffe082;
+            margin-top: 2px;
+        }
+
+        .spin-chevron {
+            color: var(--gold-bright);
+            font-size: 16px;
+            margin-top: 2px;
+        }
+
+        /* Info / Rules Modal */
+        .info-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 120;
+        }
+
+        .info-modal.open {
+            display: flex;
+        }
+
+        .info-card {
+            width: 100%;
+            max-width: 370px;
+            background: #102a1c;
+            border: 1.5px solid var(--gold);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-action-btn {
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 9px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-shell">
+        <div class="clover-bg"></div>
+
+        <!-- Top System Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="userAvatarChar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill" onclick="toggleInfoModal(true)" title="Wallet details">
+                    <span class="br-badge">Br</span>
+                    <span id="headerBalText">0.00</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="deposit-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Notification ("Insufficient balance" / Win) -->
+        <div class="alert-toast hidden" id="alertToast">
+            <span id="alertToastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Home & Menu Icons -->
+        <div class="slot-top-bar">
+            <button type="button" class="icon-circle-btn" onclick="window.location.href='../index.html'" title="Home">
+                <i class="fa-solid fa-house"></i>
+            </button>
+            <button type="button" class="icon-circle-btn" onclick="toggleInfoModal(true)" title="Rules & Balance">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- MULTIPLIER & 5 LINES FIXED -->
+        <div class="meta-labels-row">
+            <span class="meta-multiplier">MULTIPLIER</span>
+            <span class="meta-lines">5 LINES FIXED</span>
+        </div>
+
+        <!-- Slot Board: 3 Multiplier Cells + 3x3 Reels -->
+        <div class="slot-board-wrap">
+            <div class="mult-column">
+                <div class="mult-cell" id="mult-0">3x</div>
+                <div class="mult-cell active-mult" id="mult-1">5x</div>
+                <div class="mult-cell" id="mult-2">1x</div>
+            </div>
+            <div class="reels-grid" id="reelsGrid"></div>
+        </div>
+
+        <!-- Balance | Last Win | Credit Row -->
+        <div class="stats-strip">
+            <div class="stat-col">
+                <i class="fa-solid fa-wallet stat-icon"></i>
+                <div>
+                    <div class="stat-val" id="stripBalVal">0.00</div>
+                    <div class="stat-unit">ETB</div>
+                </div>
+            </div>
+
+            <div class="stat-col">
+                <i class="fa-solid fa-trophy stat-icon"></i>
+                <div>
+                    <div class="stat-val" id="stripWinVal">0.00</div>
+                    <div class="stat-unit">ETB</div>
+                </div>
+            </div>
+
+            <div class="stat-col">
+                <i class="fa-solid fa-award stat-icon"></i>
+                <div>
+                    <div class="stat-val" id="stripCreditVal">0.00</div>
+                    <div class="stat-unit">ETB</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hexagonal Action Buttons: Auto Spin | 2x Boost | Quick/Turbo -->
+        <div class="hex-row">
+            <button type="button" class="hex-btn" id="autoBtn" onclick="toggleAutoSpin()" title="Auto Spin">
+                <i class="fa-solid fa-rotate"></i>
+            </button>
+
+            <button type="button" class="hex-btn" id="boost2xBtn" onclick="toggle2xBoost()" title="2x Multiplier Boost">
+                2x
+            </button>
+
+            <button type="button" class="hex-btn" id="turboBtn" onclick="toggleTurboMode()" title="Turbo Spin">
+                <i class="fa-solid fa-download"></i>
+            </button>
+        </div>
+
+        <!-- Bottom Bet Selector (- / Prev Bet | Big Spin Shield | Next Bet / +) -->
+        <div class="bottom-controls">
+            <div class="bet-bar">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <button type="button" class="step-btn" onclick="stepBet(-1)">-</button>
+                    <div class="bet-side-text" id="prevBetLabel">8.00<br><span style="font-size:10px;color:#a5d6a7;">ETB</span></div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="bet-side-text" id="nextBetLabel">15<br><span style="font-size:10px;color:#a5d6a7;">ETB</span></div>
+                    <button type="button" class="step-btn" onclick="stepBet(1)">+</button>
+                </div>
+            </div>
+
+            <button type="button" class="spin-shield-btn" id="mainSpinBtn" onclick="handleSpinClick()">
+                <span class="spin-amt-num" id="currentBetNum">10</span>
+                <span class="spin-amt-lbl">ETB</span>
+                <i class="fa-solid fa-angles-down spin-chevron"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="info-modal" id="infoModal" onclick="if(event.target===this) toggleInfoModal(false)">
+        <div class="info-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;color:var(--gold-bright);">5 Lines Slot • Rules</strong>
+                <button type="button" onclick="toggleInfoModal(false)" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:12px;color:var(--text-muted);line-height:1.45;">
+                • Match 3 symbols on any horizontal or diagonal line to win.<br>
+                • Left multiplier column (<b>3x</b>, <b>5x</b>, <b>1x</b>) and <b>2x</b> boost multiply line wins.<br>
+                • When your balance is <b>0.00 ETB</b> or too low, <b>«Insufficient balance»</b> is displayed.
+            </p>
+            <button type="button" class="modal-action-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            <button type="button" class="modal-action-btn" style="background:#1c4730;color:#fff;" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const BET_LEVELS = [5, 8, 10, 15, 25, 50, 100];
+        let betIndex = 2; // Default 10 ETB (prev 8, next 15)
+        let isSpinning = false;
+        let autoSpinActive = false;
+        let boost2xActive = false;
+        let turboActive = false;
+        let activeMultRow = 1; // 0: 3x, 1: 5x, 2: 1x
+        let lastWinAmount = 0;
+        let toastTimer = null;
+
+        const SYMBOLS = ["seven", "dollar", "lemon", "orange", "plum", "cherry", "melon", "bell", "grape"];
+
+        const PAYOUT_TABLE = {
+            seven: 25,
+            dollar: 15,
+            bell: 10,
+            melon: 8,
+            grape: 6,
+            plum: 5,
+            orange: 4,
+            lemon: 3,
+            cherry: 2
+        };
+
+        /* 5 Fixed Paylines (0..8 indices of 3x3 grid) */
+        const PAYLINES = [
+            [0, 1, 2], // Top row
+            [3, 4, 5], // Middle row
+            [6, 7, 8], // Bottom row
+            [0, 4, 8], // Diagonal top-left to bottom-right
+            [6, 4, 2]  // Diagonal bottom-left to top-right
+        ];
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        // Force balance & credit to 0.00
+        appState.balance = 0;
+        appState.credit = 0;
+        localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncBalances();
+        }
+
+        function syncBalances() {
+            const bal = Number(appState.balance || 0);
+            const cred = Number(appState.credit || 0);
+            document.getElementById("headerBalText").textContent = bal.toFixed(2);
+            document.getElementById("stripBalVal").textContent = bal.toFixed(2);
+            document.getElementById("stripWinVal").textContent = lastWinAmount.toFixed(2);
+            document.getElementById("stripCreditVal").textContent = cred.toFixed(2);
+
+            const avatarChar = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("userAvatarChar").textContent = avatarChar;
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("alertToast");
+            document.getElementById("alertToastMsg").textContent = msg;
+            el.classList.toggle("win-toast", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+        }
+
+        function hideToast() {
+            document.getElementById("alertToast").classList.add("hidden");
+        }
+
+        function toggleInfoModal(open) {
+            document.getElementById("infoModal").classList.toggle("open", open);
+        }
+
+        function updateBetDisplay() {
+            const cur = BET_LEVELS[betIndex];
+            const prev = BET_LEVELS[Math.max(0, betIndex - 1)];
+            const next = BET_LEVELS[Math.min(BET_LEVELS.length - 1, betIndex + 1)];
+
+            document.getElementById("currentBetNum").textContent = cur;
+            document.getElementById("prevBetLabel").innerHTML = `${prev === cur ? prev.toFixed(2) : prev}<br><span style="font-size:10px;color:#a5d6a7;">ETB</span>`;
+            document.getElementById("nextBetLabel").innerHTML = `${next}<br><span style="font-size:10px;color:#a5d6a7;">ETB</span>`;
+        }
+
+        function stepBet(dir) {
+            if (isSpinning) return;
+            betIndex = Math.max(0, Math.min(BET_LEVELS.length - 1, betIndex + dir));
+            updateBetDisplay();
+        }
+
+        function getSymbolSvg(type) {
+            switch (type) {
+                case "seven":
+                    return `<svg width="58" height="58" viewBox="0 0 64 64"><defs><linearGradient id="sevG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff5252"/><stop offset="100%" stop-color="#b71c1c"/></linearGradient></defs><polygon points="10,12 54,12 30,54 18,54 38,22 10,22" fill="url(#sevG)" stroke="#ffd54f" stroke-width="3" stroke-linejoin="round"/><polygon points="20,12 58,12 36,54 24,54 44,22 20,22" fill="#ff1744" stroke="#fff59d" stroke-width="2" opacity="0.92"/></svg>`;
+                case "dollar":
+                    return `<svg width="58" height="58" viewBox="0 0 64 64"><text x="16" y="46" font-size="38" font-weight="900" fill="#ffd54f" stroke="#ff8f00" stroke-width="2">$</text><text x="34" y="48" font-size="34" font-weight="900" fill="#ffca28" stroke="#e65100" stroke-width="1.8">$</text></svg>`;
+                case "lemon":
+                    return `<svg width="58" height="58" viewBox="0 0 64 64"><ellipse cx="26" cy="34" rx="15" ry="11" transform="rotate(-22 26 34)" fill="#fdd835" stroke="#f57f17" stroke-width="2"/><ellipse cx="42" cy="36" rx="12" ry="9" fill="#ffee58" stroke="#fbc02d" stroke-width="1.8"/><circle cx="42" cy="36" r="6" fill="#fff9c4"/></svg>`;
+                case "orange":
+                    return `<svg width="58" height="58" viewBox="0 0 64 64"><circle cx="24" cy="35" r="14" fill="#fb8c00" stroke="#e65100" stroke-width="2"/><circle cx="41" cy="36" r="13" fill="#ffa726" stroke="#ef6c00" stroke-width="2"/><path d="M32 20 Q38 12 46 16 Q38 22 32 20 Z" fill="#43a047"/></svg>`;
+                case "plum":
+                    return `<svg width="58" height="58" viewBox="0 0 64 64"><ellipse cx="24" cy="36" rx="13" ry="15" fill="#4a148c" stroke="#7b1fa2" stroke-width="2"/><ellipse cx="41" cy="37" rx="12" ry="14" fill="#6a1b9a" stroke="#9c27b0" stroke-width="2"/><path d="M33 21 Q42 11 52 17 Q42 23 33 21 Z" fill="#2e7d32"/></svg>`;
+                case "cherry":
+                    return `<svg width="58" height="58" viewBox="0 0 64 64"><path d="M20 38 Q26 16 44 14" stroke="#4caf50" stroke-width="2.5" fill="none"/><path d="M36 42 Q38 22 44 14" stroke="#4caf50" stroke-width="2.5" fill="none"/><circle cx="19" cy="43" r="9" fill="#e53935" stroke="#b71c1c" stroke-width="2"/><circle cx="35" cy="45" r="9" fill="#d32f2f" stroke="#8e0000" stroke-width="2"/><circle cx="48" cy="42" r="8" fill="#f44336" stroke="#b71c1c" stroke-width="1.8"/></svg>`;
+                case "melon":
+                    return `<svg width="58" height="58" viewBox="0 0 64 64"><path d="M8 28 Q26 24 38 42 Q22 50 8 28 Z" fill="#ef5350" stroke="#388e3c" stroke-width="4"/><path d="M28 22 Q46 18 56 36 Q40 44 28 22 Z" fill="#e53935" stroke="#2e7d32" stroke-width="4"/></svg>`;
+                case "bell":
+                    return `<svg width="58" height="58" viewBox="0 0 64 64"><path d="M12 44 Q16 20 26 20 Q36 20 40 44 Z" fill="#ffd54f" stroke="#ff8f00" stroke-width="2"/><path d="M28 46 Q32 22 42 22 Q52 22 56 46 Z" fill="#ffca28" stroke="#f57f00" stroke-width="2"/></svg>`;
+                default:
+                    return `<svg width="58" height="58" viewBox="0 0 64 64"><circle cx="22" cy="28" r="6" fill="#7e57c2"/><circle cx="32" cy="28" r="6" fill="#673ab7"/><circle cx="42" cy="28" r="6" fill="#5e35b1"/><circle cx="27" cy="37" r="6" fill="#673ab7"/><circle cx="37" cy="37" r="6" fill="#512da8"/><circle cx="32" cy="46" r="6" fill="#4527a0"/><path d="M32 20 Q40 10 50 15" stroke="#43a047" stroke-width="3" fill="none"/></svg>`;
+            }
+        }
+
+        function renderCells(board, winningIndices) {
+            const grid = document.getElementById("reelsGrid");
+            grid.innerHTML = "";
+            board.forEach((sym, idx) => {
+                const cell = document.createElement("div");
+                cell.className = "reel-cell" + (winningIndices.includes(idx) ? " win-cell" : "");
+                cell.id = `reel-cell-${idx}`;
+                cell.innerHTML = `<div class="symbol-art">${getSymbolSvg(sym)}</div>`;
+                grid.appendChild(cell);
+            });
+        }
+
+        function initBoard() {
+            const initialBoard = [
+                "lemon", "plum", "dollar",
+                "orange", "seven", "cherry",
+                "melon", "bell", "grape"
+            ];
+            renderCells(initialBoard, []);
+        }
+
+        function setActiveMultiplier(rowIdx) {
+            activeMultRow = rowIdx;
+            [0, 1, 2].forEach(i => {
+                document.getElementById(`mult-${i}`).classList.toggle("active-mult", i === rowIdx);
+            });
+        }
+
+        function toggle2xBoost() {
+            if (isSpinning) return;
+            const bet = BET_LEVELS[betIndex];
+            if (!boost2xActive && Number(appState.balance || 0) < bet) {
+                showToast("Insufficient balance");
+                return;
+            }
+            boost2xActive = !boost2xActive;
+            document.getElementById("boost2xBtn").classList.toggle("active-mode", boost2xActive);
+            showToast(boost2xActive ? "2x Boost enabled" : "2x Boost disabled", boost2xActive);
+        }
+
+        function toggleTurboMode() {
+            turboActive = !turboActive;
+            document.getElementById("turboBtn").classList.toggle("active-mode", turboActive);
+            showToast(turboActive ? "Turbo Spin enabled" : "Normal Spin", turboActive);
+        }
+
+        function toggleAutoSpin() {
+            if (autoSpinActive) {
+                autoSpinActive = false;
+                document.getElementById("autoBtn").classList.remove("active-mode");
+                showToast("Auto Spin stopped");
+                return;
+            }
+            const bet = BET_LEVELS[betIndex] * (boost2xActive ? 2 : 1);
+            if (Number(appState.balance || 0) < bet) {
+                showToast("Insufficient balance");
+                return;
+            }
+            autoSpinActive = true;
+            document.getElementById("autoBtn").classList.add("active-mode");
+            showToast("Auto Spin started", true);
+            if (!isSpinning) {
+                handleSpinClick();
+            }
+        }
+
+        function handleSpinClick() {
+            if (isSpinning) return;
+
+            const baseBet = BET_LEVELS[betIndex];
+            const totalCost = boost2xActive ? baseBet * 2 : baseBet;
+            const currentBal = Number(appState.balance || 0);
+
+            if (currentBal < totalCost) {
+                autoSpinActive = false;
+                document.getElementById("autoBtn").classList.remove("active-mode");
+                showToast("Insufficient balance");
+                return;
+            }
+
+            isSpinning = true;
+            lastWinAmount = 0;
+            appState.balance = Number((currentBal - totalCost).toFixed(2));
+            saveState();
+
+            for (let i = 0; i < 9; i++) {
+                const cell = document.getElementById(`reel-cell-${i}`);
+                if (cell) {
+                    cell.classList.remove("win-cell");
+                    cell.classList.add("spinning");
+                }
+            }
+
+            const spinInterval = setInterval(() => {
+                for (let i = 0; i < 9; i++) {
+                    const randSym = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+                    const cell = document.getElementById(`reel-cell-${i}`);
+                    if (cell) {
+                        cell.innerHTML = `<div class="symbol-art">${getSymbolSvg(randSym)}</div>`;
+                    }
+                }
+            }, 75);
+
+            const pickedRow = Math.floor(Math.random() * 3);
+            setActiveMultiplier(pickedRow);
+
+            const spinDuration = turboActive ? 450 : 950;
+
+            setTimeout(() => {
+                clearInterval(spinInterval);
+
+                const finalBoard = Array.from({ length: 9 }, () =>
+                    SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]
+                );
+
+                const rowMultipliers = [3, 5, 1];
+                const colMult = rowMultipliers[pickedRow];
+                const boostMult = boost2xActive ? 2 : 1;
+
+                let totalWin = 0;
+                const winningIndices = new Set();
+
+                PAYLINES.forEach(line => {
+                    const [a, b, c] = line;
+                    if (finalBoard[a] === finalBoard[b] && finalBoard[b] === finalBoard[c]) {
+                        const sym = finalBoard[a];
+                        const factor = PAYOUT_TABLE[sym] || 2;
+                        totalWin += baseBet * factor * colMult * boostMult;
+                        winningIndices.add(a);
+                        winningIndices.add(b);
+                        winningIndices.add(c);
+                    }
+                });
+
+                renderCells(finalBoard, Array.from(winningIndices));
+
+                if (totalWin > 0) {
+                    const roundedWin = Number(totalWin.toFixed(2));
+                    lastWinAmount = roundedWin;
+                    appState.balance = Number((Number(appState.balance || 0) + roundedWin).toFixed(2));
+                    saveState();
+                    showToast(`Win! +${roundedWin.toFixed(2)} ETB`, true);
+                } else {
+                    syncBalances();
+                }
+
+                isSpinning = false;
+
+                if (autoSpinActive) {
+                    setTimeout(() => {
+                        if (autoSpinActive && !isSpinning) {
+                            handleSpinClick();
+                        }
+                    }, turboActive ? 450 : 750);
+                }
+            }, spinDuration);
+        }
+
+        initBoard();
+        updateBetDisplay();
+        syncBalances();
+    </script>
+</body>
+</html>
