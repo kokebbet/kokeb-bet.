@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ቅጠል ቢት • Wow Bow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-outer: #050609;
+            --bow-navy: #14182b;
+            --bow-violet: #23284a;
+            --bet-purple: #5b4c8c;
+            --cash-gold: #eab308;
+            --gold: #f5b82e;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-outer);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .wb-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--bow-navy);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 44px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Top Mini Header */
+        .mini-header {
+            background: #060708;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 40;
+        }
+
+        .back-pill {
+            background: #1b1d1e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1c2024;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bal-pill {
+            background: #15181b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .br-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dep-pill-btn {
+            background: #f5b82e;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-alert {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 396px;
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .toast-alert.win {
+            background: #0f7644;
+            border: 1px solid #4ade80;
+        }
+
+        .toast-alert.hidden {
+            display: none;
+        }
+
+        /* WOW BOW Info Strip */
+        .wowbow-top-bar {
+            background: #101424;
+            padding: 7px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .wow-bow-logo {
+            font-size: 15px;
+            font-weight: 950;
+            line-height: 0.95;
+            color: #facc15;
+            text-transform: uppercase;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .wow-bow-logo span {
+            color: #38bdf8;
+        }
+
+        .wb-bal-pill {
+            background: #1c2238;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+
+        .wb-id-pill {
+            background: #1e293b;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Stadium Arena with Archer & Bow */
+        .archer-stage-box {
+            position: relative;
+            height: 375px;
+            background:
+                radial-gradient(circle at 22% 38%, rgba(56, 189, 248, 0.48) 0%, transparent 42%),
+                radial-gradient(circle at 75% 42%, rgba(56, 189, 248, 0.42) 0%, transparent 44%),
+                linear-gradient(180deg, #0b1936 0%, #16376b 45%, #10254a 76%, #091326 100%);
+            overflow: hidden;
+        }
+
+        .stadium-crowd-band {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 24px;
+            height: 82px;
+            background:
+                radial-gradient(circle, rgba(255, 255, 255, 0.25) 1.5px, transparent 2px) 0 0 / 16px 14px,
+                radial-gradient(circle, rgba(56, 189, 248, 0.32) 2px, transparent 2.5px) 8px 7px / 18px 16px,
+                linear-gradient(180deg, rgba(15, 23, 42, 0.2), rgba(15, 23, 42, 0.92));
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* Digital Countdown & Live Odd Capsule */
+        .digital-timer-pod {
+            position: absolute;
+            right: 14px;
+            top: 66px;
+            background: #0a0f18;
+            border: 2.5px solid #a3e635;
+            border-radius: 999px;
+            padding: 5px 15px;
+            font-family: "Courier New", monospace;
+            font-size: 21px;
+            font-weight: 950;
+            color: #bef264;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 16px rgba(163, 230, 53, 0.45), inset 0 0 8px rgba(163, 230, 53, 0.2);
+            z-index: 25;
+        }
+
+        .digital-timer-pod.live-odd-mode {
+            border-color: #facc15;
+            color: #fde047;
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.6);
+        }
+
+        /* Thrown Arrow Projectile with Live Odd */
+        .thrown-arrow-flight {
+            position: absolute;
+            left: 175px;
+            top: 162px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            z-index: 26;
+            pointer-events: none;
+            transition: left 0.24s linear, top 0.24s linear, transform 0.28s ease;
+        }
+
+        .thrown-arrow-flight.active {
+            display: flex;
+        }
+
+        .thrown-arrow-flight.falling-down {
+            transform: rotate(118deg);
+        }
+
+        .arrow-odd-tag {
+            background: #facc15;
+            color: #111827;
+            border: 2px solid #7c2d12;
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-size: 12.5px;
+            font-weight: 950;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+        }
+
+        .thrown-arrow-flight.falling-down .arrow-odd-tag {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #7f1d1d;
+        }
+
+        .archer-character-layer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 20px;
+            height: 335px;
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        .stadium-banner-strip {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 26px;
+            background: rgba(11, 19, 38, 0.92);
+            border-top: 1px solid rgba(56, 189, 248, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            font-size: 11px;
+            font-weight: 950;
+            letter-spacing: 1px;
+            color: #38bdf8;
+            z-index: 15;
+        }
+
+        /* Bet Controls & BET Button */
+        .wb-controls-area {
+            background: var(--bow-navy);
+            padding: 10px 10px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .wb-bet-row {
+            display: grid;
+            grid-template-columns: 1fr 62px 62px;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .stepper-pill-group {
+            background: #222845;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 46px;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .wb-circle-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #333b63;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wb-bet-num {
+            font-size: 16px;
+            font-weight: 950;
+            color: #ffffff;
+        }
+
+        .wb-mod-btn {
+            height: 46px;
+            background: #2b3254;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #e2e8f0;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .wb-main-bet-btn {
+            width: 100%;
+            height: 52px;
+            background: linear-gradient(180deg, #6b5ba1 0%, var(--bet-purple) 100%);
+            border: none;
+            border-radius: 10px;
+            color: #facc15;
+            font-size: 20px;
+            font-weight: 950;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+        }
+
+        .wb-main-bet-btn.cashout-ready {
+            background: linear-gradient(180deg, #facc15 0%, var(--cash-gold) 100%);
+            color: #111827;
+        }
+
+        /* Past Odds Pill Strip */
+        .odds-history-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 4px 10px 8px;
+            scrollbar-width: none;
+        }
+
+        .odds-history-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .odd-pill-chip {
+            background: #1d223b;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 900;
+            color: #f8fafc;
+            white-space: nowrap;
+        }
+
+        .odd-pill-chip.high-odd {
+            color: #4ade80;
+            border-color: rgba(74, 222, 128, 0.45);
+        }
+
+        /* Bottom Nav Tabs */
+        .wb-bottom-tabs {
+            margin-top: auto;
+            background: #0d101d;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            padding: 8px 4px 10px;
+        }
+
+        .wb-tab-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 10.5px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .wb-tab-btn.active-tab {
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="wb-shell">
+        <!-- Top System Bar -->
+        <div class="mini-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="back-pill" onclick="window.location.href='../index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div class="avatar-circle" id="headerAvatar">L</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bal-pill">
+                    <span class="br-badge">Br</span>
+                    <span id="topBarBal">0.75</span>
+                    <i class="fa-regular fa-eye" style="font-size:11px;color:#aaa;"></i>
+                </div>
+                <button type="button" class="dep-pill-btn" onclick="window.location.href='../index.html#deposit'">Deposit</button>
+            </div>
+        </div>
+
+        <!-- Toast Alert -->
+        <div class="toast-alert hidden" id="toastAlert">
+            <span id="toastMsg">Insufficient balance</span>
+            <button type="button" onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <!-- WOW BOW Header Strip -->
+        <div class="wowbow-top-bar">
+            <div class="wow-bow-logo">WOW<br><span>BOW</span></div>
+            <div class="wb-bal-pill" id="wbStripBal">0.75 ETB</div>
+            <div class="wb-id-pill">
+                ID: 896702465 <i class="fa-solid fa-circle-check" style="color:#4ade80;"></i>
+            </div>
+            <button type="button" style="background:none;border:none;color:#facc15;font-size:18px;cursor:pointer;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Archer & Bow Stadium Stage -->
+        <div class="archer-stage-box" id="archerStageBox">
+            <div class="stadium-crowd-band"></div>
+
+            <!-- 10 -> 0 Digital Countdown / Live Odd Pod -->
+            <div class="digital-timer-pod" id="digitalTimerPod">00:10</div>
+
+            <!-- Thrown Arrow Projectile (Flies forward climbing 1.00x -> 1.xx -> 2.xx..., then falls) -->
+            <div class="thrown-arrow-flight" id="thrownArrowFlight">
+                <svg width="76" height="18" viewBox="0 0 80 20">
+                    <line x1="4" y1="10" x2="66" y2="10" stroke="#7c3aed" stroke-width="4"/>
+                    <polygon points="66,4 79,10 66,16" fill="#facc15"/>
+                    <polygon points="4,4 18,10 4,16" fill="#facc15"/>
+                </svg>
+                <span class="arrow-odd-tag" id="arrowLiveOddText">1.00x</span>
+            </div>
+
+            <!-- Archer Woman & Yellow/Purple Bow -->
+            <div class="archer-character-layer">
+                <svg viewBox="0 0 390 340" width="100%" height="335">
+                    <defs>
+                        <linearGradient id="skinTone" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#f3c5a8"/>
+                            <stop offset="100%" stop-color="#d49573"/>
+                        </linearGradient>
+                        <linearGradient id="blueOutfit" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#1d4ed8"/>
+                        </linearGradient>
+                    </defs>
+
+                    <g transform="translate(86, 102) rotate(-24)">
+                        <rect x="-8" y="0" width="18" height="78" rx="6" fill="#0284c7" stroke="#0c4a6e" stroke-width="2"/>
+                        <line x1="-2" y1="-16" x2="-2" y2="4" stroke="#7c3aed" stroke-width="3"/>
+                        <polygon points="-6,-16 2,-16 -2,-24" fill="#facc15"/>
+                        <line x1="5" y1="-14" x2="5" y2="4" stroke="#7c3aed" stroke-width="3"/>
+                        <polygon points="1,-14 9,-14 5,-22" fill="#facc15"/>
+                    </g>
+
+                    <circle cx="96" cy="112" r="14" fill="#eab308"/>
+                    <ellipse cx="118" cy="116" rx="23" ry="26" fill="#facc15"/>
+
+                    <ellipse cx="122" cy="122" rx="19" ry="23" fill="url(#skinTone)"/>
+                    <path d="M103 114 Q118 94 140 112 Q128 106 103 114 Z" fill="#fde047"/>
+                    <path d="M122 114 L144 115 L141 125 L123 123 Z" fill="#6d28d9" stroke="#1e1b4b" stroke-width="1.5"/>
+                    <path d="M128 134 Q134 137 139 134" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+                    <path d="M92 152 L148 152 L156 212 L84 212 Z" fill="url(#skinTone)"/>
+                    <path d="M88 164 Q105 186 120 166 Q135 186 152 164 L156 208 L84 208 Z" fill="url(#blueOutfit)" stroke="#e0f2fe" stroke-width="2"/>
+                    <line x1="94" y1="154" x2="144" y2="212" stroke="#1e293b" stroke-width="5"/>
+
+                    <path d="M86 212 L154 212 L152 252 L88 252 Z" fill="url(#skinTone)"/>
+                    <rect x="84" y="250" width="72" height="14" rx="3" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+                    <rect x="114" y="249" width="14" height="16" rx="2" fill="#52525b"/>
+                    <path d="M84 264 L156 264 L164 335 L122 335 L120 302 L118 335 L76 335 Z" fill="url(#blueOutfit)" stroke="#bae6fd" stroke-width="2"/>
+
+                    <!-- Right Drawing Arm (Starts forward at bow and pulls back smoothly during countdown, then releases) -->
+                    <path id="drawingArmPath" d="M92 160 L150 185 L268 152" stroke="url(#skinTone)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    <rect id="drawingWristBand" x="252" y="147" width="12" height="10" rx="3" fill="#7dd3fc"/>
+
+                    <!-- Left Extended Arm holding Bow -->
+                    <path d="M146 160 L294 156" stroke="url(#skinTone)" stroke-width="15" stroke-linecap="round"/>
+                    <rect x="276" y="149" width="12" height="14" rx="3" fill="#7dd3fc"/>
+
+                    <!-- Yellow & Purple Recurve Bow -->
+                    <path d="M276 28 Q314 90 296 156 Q312 225 270 305" stroke="#facc15" stroke-width="9" fill="none" stroke-linecap="round"/>
+                    <path d="M294 128 Q304 156 294 186" stroke="#6d28d9" stroke-width="11" fill="none" stroke-linecap="round"/>
+                    <path d="M272 292 L254 335" stroke="#4c1d95" stroke-width="7" stroke-linecap="round"/>
+
+                    <!-- Bowstring & Nocked Arrow (Moves back from front as she draws, disappears upon release) -->
+                    <polyline id="bowStringLine" points="276,28 268,152 270,305" stroke="#cbd5e1" stroke-width="1.8" fill="none"/>
+                    <g id="nockedArrowGroup">
+                        <line id="nockedArrowShaft" x1="268" y1="152" x2="458" y2="152" stroke="#6d28d9" stroke-width="4.5"/>
+                        <polygon id="nockedArrowTip" points="458,146 474,152 458,158" fill="#facc15"/>
+                        <polygon id="nockedArrowTail" points="268,145 294,152 268,159" fill="#facc15"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="stadium-banner-strip">
+                <span>ATLAS-V</span>
+                <span>ATLAS-V GAMING</span>
+                <span>ATLAS-V</span>
+            </div>
+        </div>
+
+        <!-- Bet Controls & BET/CASHOUT Button -->
+        <div class="wb-controls-area">
+            <div class="wb-bet-row">
+                <div class="stepper-pill-group">
+                    <button type="button" class="wb-circle-btn" onclick="stepStake(-1)">-</button>
+                    <span class="wb-bet-num" id="stakeValText">2</span>
+                    <button type="button" class="wb-circle-btn" onclick="stepStake(1)">+</button>
+                </div>
+
+                <button type="button" class="wb-mod-btn" onclick="doubleStake()">X2</button>
+                <button type="button" class="wb-mod-btn" onclick="maxStake()">MAX</button>
+            </div>
+
+            <button type="button" class="wb-main-bet-btn" id="wbMainActionBtn" onclick="handleBetOrCashout()">
+                BET
+            </button>
+        </div>
+
+        <!-- Past Odds Strip -->
+        <div class="odds-history-row" id="oddsHistoryRow"></div>
+
+        <!-- Bottom Tabs -->
+        <div class="wb-bottom-tabs">
+            <button type="button" class="wb-tab-btn active-tab" id="tab-GAME" onclick="switchTab('GAME')">
+                <i class="fa-solid fa-play"></i> GAME
+            </button>
+            <button type="button" class="wb-tab-btn" id="tab-HISTORY" onclick="switchTab('HISTORY')">
+                <i class="fa-solid fa-clock-rotate-left"></i> HISTORY
+            </button>
+            <button type="button" class="wb-tab-btn" id="tab-RESULTS" onclick="switchTab('RESULTS')">
+                <i class="fa-solid fa-check"></i> RESULTS
+            </button>
+            <button type="button" class="wb-tab-btn" id="tab-LEADER" onclick="switchTab('LEADER')">
+                <i class="fa-solid fa-crown"></i> LEADER
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let stakeAmount = 2;
+        let countdownSec = 10; // Counts down 10 -> 0 while woman draws hand from front to back
+        let arrowInFlight = false;
+        let arrowHasFallen = false;
+        let userPlacedBet = false;
+        let activeBetStake = 0;
+        let currentArrowOdd = 1.00; // Always starts at 1.00x (1) when released
+        let flightInterval = null;
+        let toastTimer = null;
+
+        let pastOdds = [1.46, 3.42, 1.10, 1.72, 3.81, 5.97, 1.25];
+
+        let appState = JSON.parse(localStorage.getItem("ketel_bit_full_state")) || {
+            loggedIn: false,
+            phone: "",
+            balance: 0.75,
+            credit: 0,
+            activeStreakIndex: 0,
+            registeredUsers: []
+        };
+
+        function saveState() {
+            localStorage.setItem("ketel_bit_full_state", JSON.stringify(appState));
+            syncUI();
+        }
+
+        function renderPastOdds() {
+            const row = document.getElementById("oddsHistoryRow");
+            row.innerHTML = pastOdds.slice(0, 8).map(o => `
+                <span class="odd-pill-chip ${o >= 3.0 ? "high-odd" : ""}">${o.toFixed(2)}</span>
+            `).join("");
+        }
+
+        // Updates the woman's hand pulling the bowstring from front (x=268) to full draw back (x=128)
+        function updateArcherHandPose() {
+            const armPath = document.getElementById("drawingArmPath");
+            const wristBand = document.getElementById("drawingWristBand");
+            const bowString = document.getElementById("bowStringLine");
+            const nockedGroup = document.getElementById("nockedArrowGroup");
+            const shaft = document.getElementById("nockedArrowShaft");
+            const tip = document.getElementById("nockedArrowTip");
+            const tail = document.getElementById("nockedArrowTail");
+
+            if (!armPath || !bowString) return;
+
+            if (arrowInFlight || arrowHasFallen) {
+                // Hand released the arrow: string snaps back to rest, nocked arrow hidden
+                armPath.setAttribute("d", "M92 160 L54 198 L116 150");
+                wristBand.setAttribute("x", "104");
+                wristBand.setAttribute("y", "145");
+                bowString.setAttribute("points", "276,28 272,152 270,305");
+                nockedGroup.style.display = "none";
+                return;
+            }
+
+            // Progress 0 (front, countdown=10) -> 1 (pulled all the way back, countdown=0)
+            const pullRatio = Math.min(1, Math.max(0, (10 - countdownSec) / 10));
+            const handX = Math.round(268 - pullRatio * 140); // Moves from 268 (front) -> 128 (back)
+            const elbowX = Math.round(150 - pullRatio * 96); // Elbow bends back from 150 -> 54
+            const elbowY = Math.round(185 + pullRatio * 13);
+
+            armPath.setAttribute("d", `M92 160 L${elbowX} ${elbowY} L${handX} 152`);
+            wristBand.setAttribute("x", String(handX - 12));
+            wristBand.setAttribute("y", "147");
+            bowString.setAttribute("points", `276,28 ${handX},152 270,305`);
+
+            nockedGroup.style.display = "block";
+            const tipX = handX + 190;
+            shaft.setAttribute("x1", String(handX));
+            shaft.setAttribute("x2", String(tipX));
+            tip.setAttribute("points", `${tipX},146 ${tipX + 16},152 ${tipX},158`);
+            tail.setAttribute("points", `${handX},145 ${handX + 26},152 ${handX},159`);
+        }
+
+        function syncUI() {
+            const bal = Number(appState.balance || 0);
+            document.getElementById("topBarBal").textContent = bal.toFixed(2);
+            document.getElementById("wbStripBal").textContent = `${bal.toFixed(2)} ETB`;
+            document.getElementById("stakeValText").textContent = String(stakeAmount);
+
+            const char = (appState.phone && appState.phone.trim())
+                ? appState.phone.trim().charAt(0).toUpperCase()
+                : "L";
+            document.getElementById("headerAvatar").textContent = char;
+
+            const timerPod = document.getElementById("digitalTimerPod");
+            if (arrowInFlight || arrowHasFallen) {
+                timerPod.classList.add("live-odd-mode");
+                timerPod.textContent = `${currentArrowOdd.toFixed(2)}x`;
+            } else {
+                timerPod.classList.remove("live-odd-mode");
+                timerPod.textContent = `00:${String(countdownSec).padStart(2, "0")}`;
+            }
+
+            updateArcherHandPose();
+
+            const mainBtn = document.getElementById("wbMainActionBtn");
+            if (arrowInFlight && userPlacedBet) {
+                const cashoutAmt = (activeBetStake * currentArrowOdd).toFixed(2);
+                mainBtn.textContent = `CASHOUT (${cashoutAmt})`;
+                mainBtn.classList.add("cashout-ready");
+            } else {
+                mainBtn.textContent = userPlacedBet ? "BET PLACED" : "BET";
+                mainBtn.classList.remove("cashout-ready");
+            }
+
+            renderPastOdds();
+        }
+
+        function showToast(msg, isWin = false) {
+            const el = document.getElementById("toastAlert");
+            document.getElementById("toastMsg").textContent = msg;
+            el.classList.toggle("win", isWin);
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+        }
+
+        function hideToast() {
+            document.getElementById("toastAlert").classList.add("hidden");
+        }
+
+        function stepStake(d) {
+            if (userPlacedBet) return;
+            stakeAmount = Math.max(1, stakeAmount + d);
+            syncUI();
+        }
+
+        function doubleStake() {
+            if (userPlacedBet) return;
+            stakeAmount = Math.min(500, stakeAmount * 2);
+            syncUI();
+        }
+
+        function maxStake() {
+            if (userPlacedBet) return;
+            const bal = Math.floor(Number(appState.balance || 0));
+            stakeAmount = Math.max(1, bal || 2);
+            syncUI();
+        }
+
+        function switchTab(tabName) {
+            ["GAME", "HISTORY", "RESULTS", "LEADER"].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle("active-tab", t === tabName);
+            });
+            if (tabName !== "GAME") {
+                showToast(`${tabName} • Latest odds: ${pastOdds.slice(0, 4).join(", ")}`, true);
+            }
+        }
+
+        // Woman releases the drawn arrow -> starts at 1.00x (1) and advances (1.xx, 2.xx...) until falling
+        function releaseArrowFromOne() {
+            clearInterval(flightInterval);
+            arrowInFlight = true;
+            arrowHasFallen = false;
+            currentArrowOdd = 1.00; // Always starts from 1.00x (1) when released
+
+            const arrowEl = document.getElementById("thrownArrowFlight");
+            arrowEl.classList.remove("falling-down");
+            arrowEl.classList.add("active");
+            arrowEl.style.left = "175px";
+            arrowEl.style.top = "162px";
+            document.getElementById("arrowLiveOddText").textContent = "1.00x";
+            syncUI();
+
+            // Target crash/fall odd (e.g., 1.38x, 2.45x, 4.10x...)
+            const fallOddTarget = Number((1.25 + Math.random() * 4.75).toFixed(2));
+            let leftPx = 175;
+            let topPx = 162;
+
+            flightInterval = setInterval(() => {
+                // Smooth decimal progression: 1.00 -> 1.14 -> 1.31 -> 2.05...
+                const stepInc = 0.08 + Math.random() * 0.14;
+                currentArrowOdd = Number((currentArrowOdd + stepInc).toFixed(2));
+                leftPx = Math.min(292, leftPx + 10);
+                topPx = Math.max(54, topPx - 8);
+
+                arrowEl.style.left = `${leftPx}px`;
+                arrowEl.style.top = `${topPx}px`;
+                document.getElementById("arrowLiveOddText").textContent = `${currentArrowOdd.toFixed(2)}x`;
+                syncUI();
+
+                if (currentArrowOdd >= fallOddTarget) {
+                    clearInterval(flightInterval);
+                    triggerArrowFall();
+                }
+            }, 260);
+        }
+
+        function triggerArrowFall() {
+            arrowInFlight = false;
+            arrowHasFallen = true;
+            const arrowEl = document.getElementById("thrownArrowFlight");
+            arrowEl.classList.add("falling-down");
+            arrowEl.style.top = "298px";
+
+            pastOdds.unshift(currentArrowOdd);
+            pastOdds = pastOdds.slice(0, 12);
+
+            if (userPlacedBet) {
+                userPlacedBet = false;
+                activeBetStake = 0;
+                showToast(`Arrow fell at ${currentArrowOdd.toFixed(2)}x! Restarting from 1.00x.`);
+            }
+
+            syncUI();
+
+            // After falling, hand returns to front, reloads arrow & restarts 10 -> 0 draw
+            setTimeout(() => {
+                arrowHasFallen = false;
+                currentArrowOdd = 1.00;
+                countdownSec = 10;
+                arrowEl.classList.remove("active", "falling-down");
+                syncUI();
+            }, 1300);
+        }
+
+        function handleBetOrCashout() {
+            if (arrowInFlight && userPlacedBet) {
+                clearInterval(flightInterval);
+                const payout = Number((activeBetStake * currentArrowOdd).toFixed(2));
+                appState.balance = Number((Number(appState.balance || 0) + payout).toFixed(2));
+                userPlacedBet = false;
+                activeBetStake = 0;
+                saveState();
+                showToast(`Cashed out at ${currentArrowOdd.toFixed(2)}x • +${payout.toFixed(2)} ETB`, true);
+                return;
+            }
+
+            if (userPlacedBet) return;
+
+            const bal = Number(appState.balance || 0);
+            if (bal < stakeAmount || stakeAmount <= 0) {
+                showToast("Insufficient balance");
+                return;
+            }
+
+            appState.balance = Number((bal - stakeAmount).toFixed(2));
+            activeBetStake = stakeAmount;
+            userPlacedBet = true;
+            saveState();
+
+            if (!arrowInFlight && !arrowHasFallen && countdownSec <= 1) {
+                countdownSec = 0;
+                releaseArrowFromOne();
+            } else {
+                showToast(`Bet ${stakeAmount} ETB locked! Releasing arrow at 00:00.`, true);
+            }
+        }
+
+        // Countdown from 10 down to 0 every second; woman draws hand back & releases at 0
+        setInterval(() => {
+            if (arrowInFlight || arrowHasFallen) return;
+
+            if (countdownSec > 0) {
+                countdownSec -= 1;
+                syncUI();
+            } else {
+                releaseArrowFromOne();
+            }
+        }, 1000);
+
+        syncUI();
+    </script>
+</body>
+</html>
